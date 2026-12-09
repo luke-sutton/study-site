@@ -1,47 +1,17 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { topics, notes, notesForTopic, topicById, questionCount, type NotePage } from '@/lib/content'
 import { renderNote } from '@/lib/markdown'
+import MarkdownBody from '@/components/MarkdownBody.vue'
 
 const route = useRoute()
-const router = useRouter()
 const topicId = computed(() => (route.params.topic as string) || '')
 const pageSlug = computed(() => (route.params.page as string) || '')
 const topic = computed(() => topicById(topicId.value))
 const topicNotes = computed(() => notesForTopic(topicId.value))
 const note = computed(() => topicNotes.value.find((n) => n.slug === pageSlug.value))
 const rendered = computed(() => (note.value ? renderNote(note.value.body) : null))
-
-// ---- Code tabs (same code in several languages) ----
-// Choosing a language switches every tab group on the page and is remembered.
-const prose = ref<HTMLElement | null>(null)
-const preferredLang = ref(localStorage.getItem('code-lang') ?? '')
-
-function applyCodeLang(lang: string) {
-  prose.value?.querySelectorAll<HTMLElement>('.code-tabs').forEach((group) => {
-    if (!group.querySelector(`.code-tab[data-lang="${lang}"]`)) return
-    group.querySelectorAll('.code-tab').forEach((t) => t.classList.toggle('active', (t as HTMLElement).dataset.lang === lang))
-    group.querySelectorAll('pre.code').forEach((p) => p.classList.toggle('active', (p as HTMLElement).dataset.lang === lang))
-  })
-}
-
-function onProseClick(e: MouseEvent) {
-  // Internal links inside notes (e.g. "/notes/javascript/loops") navigate without a full reload.
-  const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/"]')
-  if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-    e.preventDefault()
-    router.push(link.getAttribute('href')!)
-    return
-  }
-  const tab = (e.target as HTMLElement).closest<HTMLElement>('.code-tab')
-  if (!tab?.dataset.lang) return
-  preferredLang.value = tab.dataset.lang
-  localStorage.setItem('code-lang', tab.dataset.lang)
-  applyCodeLang(tab.dataset.lang)
-}
-
-watch(rendered, () => nextTick(() => preferredLang.value && applyCodeLang(preferredLang.value)), { immediate: true })
 
 // The programming languages share the same page names (Loops, Functions…),
 // so a language page links to the same page in the other languages.
@@ -165,7 +135,7 @@ const results = computed<Hit[]>(() => {
           </RouterLink>
         </div>
         <div class="note-body-wrap">
-          <div ref="prose" class="prose" v-html="rendered.html" @click="onProseClick"></div>
+          <MarkdownBody :html="rendered.html" />
           <nav v-if="rendered.toc.length > 2" class="toc" aria-label="On this page">
             <div class="toc-title">On this page</div>
             <a v-for="h in rendered.toc" :key="h.id" :href="`#${h.id}`" :class="`toc-${h.depth}`">{{ h.text }}</a>

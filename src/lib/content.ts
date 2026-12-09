@@ -103,3 +103,66 @@ export function questionCount(topicId: string): number {
 
 /** Topics that have quiz questions (some topics, like Interview Prep, are notes-only). */
 export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
+
+// ---------- Projects ----------
+// content/projects/NN-slug.md, starting with a small metadata block:
+// ---
+// level: 1            (1 Beginner, 2 Intermediate, 3 Advanced, 4 Expert)
+// time: 1–2 weekends
+// stack: HTML, CSS, JavaScript
+// summary: One sentence shown on the card.
+// ---
+
+export interface Project {
+  slug: string
+  order: number
+  title: string
+  level: 1 | 2 | 3 | 4
+  time: string
+  stack: string[]
+  summary: string
+  body: string
+}
+
+export const levelNames: Record<Project['level'], string> = {
+  1: 'Beginner',
+  2: 'Intermediate',
+  3: 'Advanced',
+  4: 'Expert',
+}
+
+const projectFiles = import.meta.glob('/content/projects/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+function parseProject(path: string, raw: string): Project {
+  const file = path.split('/').pop()!.replace(/\.md$/, '')
+  const m = file.match(/^(\d+)[-_ ]?(.*)$/)
+  const meta: Record<string, string> = {}
+  let rest = raw
+  const front = raw.match(/^---\n([\s\S]*?)\n---\n/)
+  if (front) {
+    rest = raw.slice(front[0].length)
+    for (const line of front[1]!.split('\n')) {
+      const i = line.indexOf(':')
+      if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim()
+    }
+  }
+  const h1 = rest.match(/^#\s+(.+)$/m)
+  return {
+    slug: (m ? m[2] : file) || file,
+    order: m ? Number(m[1]) : 999,
+    title: h1?.[1]?.trim() ?? file,
+    level: (Math.min(4, Math.max(1, Number(meta.level) || 1)) as Project['level']),
+    time: meta.time ?? '',
+    stack: (meta.stack ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    summary: meta.summary ?? '',
+    body: h1 ? rest.replace(h1[0], '') : rest,
+  }
+}
+
+export const projects: Project[] = Object.entries(projectFiles)
+  .map(([path, raw]) => parseProject(path, raw))
+  .sort((a, b) => a.order - b.order)

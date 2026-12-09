@@ -52,9 +52,25 @@ for (const t of topics) {
   if (!existsSync(dir) || !readdirSync(dir).some((f) => f.endsWith('.md'))) errors.push(`notes/${t.id}/ has no .md files`)
 }
 
+// Projects: content/projects/NN-slug.md with a metadata block and a # title
+const projectDir = join(root, 'projects')
+let projectCount = 0
+if (existsSync(projectDir)) {
+  for (const file of readdirSync(projectDir).filter((f) => f.endsWith('.md'))) {
+    const raw = readFileSync(join(projectDir, file), 'utf8')
+    const front = raw.match(/^---\n([\s\S]*?)\n---\n/)
+    if (!front) { errors.push(`projects/${file}: missing --- metadata block at the top`); continue }
+    const meta = Object.fromEntries(front[1].split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]))
+    if (![1, 2, 3, 4].includes(Number(meta.level))) errors.push(`projects/${file}: level must be 1, 2, 3 or 4`)
+    for (const key of ['time', 'stack', 'summary']) if (!meta[key]) errors.push(`projects/${file}: missing "${key}"`)
+    if (!/^#\s+\S/m.test(raw.slice(front[0].length))) errors.push(`projects/${file}: missing a "# Title" line`)
+    projectCount++
+  }
+}
+
 if (errors.length) {
   console.error(`\n✖ ${errors.length} content problem(s):\n  ` + errors.join('\n  ') + '\n')
   process.exit(1)
 }
 console.log(stats.join('\n'))
-console.log(`✔ ${total} questions OK`)
+console.log(`✔ ${total} questions OK, ${projectCount} projects OK`)
