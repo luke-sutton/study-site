@@ -69,7 +69,8 @@ function parseNote(path: string, raw: string): NotePage {
   const order = m ? Number(m[1]) : 999
   const slug = (m ? m[2] : file.replace(/\.md$/, '')) || file
   const h1 = raw.match(/^#\s+(.+)$/m)
-  const title = h1?.[1]?.trim() ?? slug.replace(/-/g, ' ')
+  // Titles are shown as plain text, so drop Markdown code backticks (e.g. "Scope, Closures & `this`")
+  const title = (h1?.[1]?.trim() ?? slug.replace(/-/g, ' ')).replace(/`/g, '')
   // Strip the first H1 from the body; the page renders the title itself.
   const body = h1 ? raw.replace(h1[0], '') : raw
   return { topic, slug, order, title, body }

@@ -11,7 +11,7 @@ git add src/app.js           # stage a file
 git add .                    # stage everything in this folder and below
 git add -p                   # stage chosen chunks interactively
 git diff --staged            # what will be committed
-git commit -m "Fix login redirect loop"
+git commit -m "Message"      # commit staged changes with a one-line message
 git commit                   # opens your editor for a longer message
 git commit -am "Message"     # stage tracked files + commit (skips untracked files)
 ```
