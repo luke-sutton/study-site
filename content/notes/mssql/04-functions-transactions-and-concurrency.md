@@ -1,26 +1,10 @@
-# Procedures, Functions, Transactions & Concurrency
+# Functions, Transactions & Concurrency
 
 > **Remember:** A **transaction** is all-or-nothing. **ACID**: Atomic, Consistent, Isolated, Durable.
 
-## Stored procedures
+## Stored procedures and views
 
-```sql
-CREATE OR ALTER PROCEDURE dbo.GetCustomerOrders
-    @CustomerId INT,
-    @From DATE = NULL                 -- default parameter
-AS
-BEGIN
-    SET NOCOUNT ON;                   -- don't send "n rows affected" messages
-    SELECT OrderId, OrderDate, Total
-    FROM dbo.Orders
-    WHERE CustomerId = @CustomerId
-      AND (@From IS NULL OR OrderDate >= @From);
-END;
-
-EXEC dbo.GetCustomerOrders @CustomerId = 7;
-```
-
-Benefits: reusable, security (grant EXECUTE without table access), plan reuse, fewer round trips.
+These have their own pages: [Stored Procedures](/notes/mssql/stored-procedures) and [Views](/notes/mssql/views).
 
 ## Functions
 
@@ -31,15 +15,6 @@ Benefits: reusable, security (grant EXECUTE without table access), plan reuse, f
 | Multi-statement TVF | A table variable | Often slow; poor estimates |
 
 Functions **can't** modify data; procedures can. Functions can be used inside `SELECT`; procedures can't.
-
-## Views
-
-```sql
-CREATE VIEW dbo.ActiveCustomers AS
-SELECT CustomerId, Name, Email FROM dbo.Customers WHERE IsActive = 1;
-```
-
-A saved query. Simplifies access and security. An **indexed view** materialises the result (with restrictions).
 
 ## Temp tables vs table variables
 
@@ -139,7 +114,7 @@ EXEC sp_executesql @sql, N'@name NVARCHAR(100)', @name = @UserInput;   -- parame
 
 ## Quick recap
 
-- Procedures can modify data; functions can't. Prefer inline TVFs.
+- Functions can't modify data (procedures can — see Stored Procedures). Prefer inline TVFs.
 - `BEGIN TRY / BEGIN TRAN / COMMIT` with `ROLLBACK` + `THROW` in CATCH; `XACT_ABORT ON`.
 - Default isolation is READ COMMITTED; RCSI/SNAPSHOT use row versioning.
 - Deadlocks: consistent access order, short transactions, retry.

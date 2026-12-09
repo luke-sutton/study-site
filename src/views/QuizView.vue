@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { questions, topics, topicById, type Difficulty, type Question } from '@/lib/content'
+import { questions, quizTopics as topics, topicById, type Difficulty, type Question } from '@/lib/content'
 import { checkText, difficultyLabels, filterQuestions, pickQuestions, shuffle, type QuizSettings } from '@/lib/quiz'
 import { highlight, renderInline } from '@/lib/markdown'
 
@@ -88,14 +88,14 @@ const langByTopic: Record<string, string> = {
   javascript: 'javascript',
   typescript: 'typescript',
   csharp: 'csharp',
-  'dotnet-api': 'csharp',
-  'dotnet-mvc': 'csharp',
+  dotnet: 'csharp',
   vue: 'xml',
   'web-fundamentals': 'http',
   python: 'python',
   html: 'xml',
   css: 'css',
   git: 'bash',
+  swift: 'swift',
   architecture: 'plaintext',
   algorithms: 'javascript',
   mssql: 'sql',

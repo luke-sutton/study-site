@@ -9,7 +9,7 @@
 - `UPDATE` = mark old version dead + insert new version. `DELETE` = mark dead.
 - Dead versions (**dead tuples**) stay in the table until **VACUUM** cleans them up.
 
-## VACUUM
+## Cleaning up with `VACUUM`
 
 | Command | Does |
 |---|---|

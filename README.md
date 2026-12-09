@@ -2,7 +2,7 @@
 
 A study site with **notes** (written in Markdown) and a **quiz** (random multiple-choice and typed-answer questions) covering:
 
-JavaScript · TypeScript · C# · Vue · .NET Web APIs · .NET MVC · Web Fundamentals · Architecture · Algorithms · MS SQL Server · PostgreSQL
+JavaScript · TypeScript · Python · C# · Swift · Vue · .NET (Minimal APIs, controller APIs, MVC) · HTML · CSS · Web Fundamentals · Architecture · Algorithms · MS SQL Server · PostgreSQL · Git · Interview Prep (notes only)
 
 Built with Vue 3 + Vite + TypeScript. It's a static site, so it runs on Netlify's free plan with no server or database.
 

@@ -50,14 +50,15 @@ export function pickQuestions(pool: Question[], count: number): Question[] {
 
 /** Normalise typed answers so small differences in case/spacing/punctuation don't matter. */
 export function normalise(s: string): string {
-  return s
+  const base = s
     .toLowerCase()
     .replace(/[`'"“”‘’]/g, '')
     .replace(/\s*([(){}[\],;:<>=.+*/-])\s*/g, '$1')
     .replace(/\s+/g, ' ')
-    .replace(/[.!?;]+$/, '')
     .trim()
-    .replace(/\(\)$/, '') // "Array.isArray()" matches "Array.isArray"
+  // Drop trailing sentence punctuation — unless the answer IS punctuation (e.g. the `??` operator).
+  const stripped = base.replace(/[.!?;]+$/, '') || base
+  return stripped.replace(/(.)\(\)$/, '$1') // "Array.isArray()" matches "Array.isArray"
 }
 
 export function checkText(input: string, answers: string[]): boolean {

@@ -1,4 +1,4 @@
-# Razor Views, Layouts & Tag Helpers
+# Razor Views
 
 > **Remember:** Razor mixes **C#** into **HTML** using `@`. Output is HTML-encoded by default, which protects against XSS.
 

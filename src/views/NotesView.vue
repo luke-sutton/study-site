@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { topics, notes, notesForTopic, topicById, type NotePage } from '@/lib/content'
+import { computed, nextTick, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { topics, notes, notesForTopic, topicById, questionCount, type NotePage } from '@/lib/content'
 import { renderNote } from '@/lib/markdown'
 
 const route = useRoute()
+const router = useRouter()
 const topicId = computed(() => (route.params.topic as string) || '')
 const pageSlug = computed(() => (route.params.page as string) || '')
 const topic = computed(() => topicById(topicId.value))
@@ -12,9 +13,39 @@ const topicNotes = computed(() => notesForTopic(topicId.value))
 const note = computed(() => topicNotes.value.find((n) => n.slug === pageSlug.value))
 const rendered = computed(() => (note.value ? renderNote(note.value.body) : null))
 
+// ---- Code tabs (same code in several languages) ----
+// Choosing a language switches every tab group on the page and is remembered.
+const prose = ref<HTMLElement | null>(null)
+const preferredLang = ref(localStorage.getItem('code-lang') ?? '')
+
+function applyCodeLang(lang: string) {
+  prose.value?.querySelectorAll<HTMLElement>('.code-tabs').forEach((group) => {
+    if (!group.querySelector(`.code-tab[data-lang="${lang}"]`)) return
+    group.querySelectorAll('.code-tab').forEach((t) => t.classList.toggle('active', (t as HTMLElement).dataset.lang === lang))
+    group.querySelectorAll('pre.code').forEach((p) => p.classList.toggle('active', (p as HTMLElement).dataset.lang === lang))
+  })
+}
+
+function onProseClick(e: MouseEvent) {
+  // Internal links inside notes (e.g. "/notes/javascript/loops") navigate without a full reload.
+  const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/"]')
+  if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+    e.preventDefault()
+    router.push(link.getAttribute('href')!)
+    return
+  }
+  const tab = (e.target as HTMLElement).closest<HTMLElement>('.code-tab')
+  if (!tab?.dataset.lang) return
+  preferredLang.value = tab.dataset.lang
+  localStorage.setItem('code-lang', tab.dataset.lang)
+  applyCodeLang(tab.dataset.lang)
+}
+
+watch(rendered, () => nextTick(() => preferredLang.value && applyCodeLang(preferredLang.value)), { immediate: true })
+
 // The programming languages share the same page names (Loops, Functions…),
 // so a language page links to the same page in the other languages.
-const LANGUAGES = ['javascript', 'typescript', 'python', 'csharp']
+const LANGUAGES = ['javascript', 'typescript', 'python', 'csharp', 'swift']
 const related = computed(() =>
   note.value && LANGUAGES.includes(topicId.value)
     ? notes.filter((n) => n.slug === note.value!.slug && n.topic !== topicId.value && LANGUAGES.includes(n.topic))
@@ -134,7 +165,7 @@ const results = computed<Hit[]>(() => {
           </RouterLink>
         </div>
         <div class="note-body-wrap">
-          <div class="prose" v-html="rendered.html"></div>
+          <div ref="prose" class="prose" v-html="rendered.html" @click="onProseClick"></div>
           <nav v-if="rendered.toc.length > 2" class="toc" aria-label="On this page">
             <div class="toc-title">On this page</div>
             <a v-for="h in rendered.toc" :key="h.id" :href="`#${h.id}`" :class="`toc-${h.depth}`">{{ h.text }}</a>
@@ -148,7 +179,7 @@ const results = computed<Hit[]>(() => {
           <RouterLink v-if="next" :to="`/notes/${topicId}/${next.slug}`" class="pager-link next">
             <span class="muted small">Next →</span>{{ next.title }}
           </RouterLink>
-          <RouterLink v-else :to="{ path: '/quiz', query: { topics: topicId } }" class="pager-link next">
+          <RouterLink v-else-if="questionCount(topicId)" :to="{ path: '/quiz', query: { topics: topicId } }" class="pager-link next">
             <span class="muted small">Finished? →</span>Quiz yourself on {{ topic?.name }}
           </RouterLink>
         </div>
@@ -164,7 +195,7 @@ const results = computed<Hit[]>(() => {
             <RouterLink :to="`/notes/${topic.id}/${n.slug}`">{{ n.title }}</RouterLink>
           </li>
         </ol>
-        <RouterLink :to="{ path: '/quiz', query: { topics: topic.id } }" class="btn btn-primary">Quiz me on {{ topic.name }}</RouterLink>
+        <RouterLink v-if="questionCount(topic.id)" :to="{ path: '/quiz', query: { topics: topic.id } }" class="btn btn-primary">Quiz me on {{ topic.name }}</RouterLink>
       </section>
 
       <!-- All topics -->

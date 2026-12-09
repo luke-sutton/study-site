@@ -25,7 +25,8 @@ import { topics, notesForTopic, questionCount, notes, questions } from '@/lib/co
         <p>{{ t.description }}</p>
         <div class="topic-card-links">
           <RouterLink :to="`/notes/${t.id}`">{{ notesForTopic(t.id).length }} notes</RouterLink>
-          <RouterLink :to="{ path: '/quiz', query: { topics: t.id } }">{{ questionCount(t.id) }} questions</RouterLink>
+          <RouterLink v-if="questionCount(t.id)" :to="{ path: '/quiz', query: { topics: t.id } }">{{ questionCount(t.id) }} questions</RouterLink>
+          <span v-else class="muted">Notes only</span>
         </div>
       </article>
     </section>

@@ -1,4 +1,4 @@
-# The MVC Pattern & Controllers
+# MVC Apps
 
 > **Remember:** **Model** = data & rules, **View** = HTML the user sees, **Controller** = receives the request, talks to the model, picks a view.
 

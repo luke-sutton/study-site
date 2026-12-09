@@ -37,7 +37,7 @@ LEFT JOIN dbo.Employees m ON m.EmployeeId = e.ManagerId;
 
 > **Gotcha:** Putting a condition on the right table in `WHERE` turns a `LEFT JOIN` into an inner join (NULL rows fail the filter). Put it in the `ON` clause instead.
 
-## APPLY
+## Per-row joins with `APPLY`
 
 `CROSS APPLY` / `OUTER APPLY` run a table expression **per row** — like a join to a function or "top N per group":
 

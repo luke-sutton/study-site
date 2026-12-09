@@ -106,6 +106,9 @@ Fix with `Include` or a projection. `AsSplitQuery()` avoids huge "cartesian expl
 
 ## Raw SQL
 
+(For stored procedures see [Calling Stored Procedures](/notes/dotnet/calling-stored-procedures).)
+
+
 ```csharp
 var results = await db.Products
     .FromSql($"SELECT * FROM Products WHERE Name LIKE {pattern}")   // parameterised — safe

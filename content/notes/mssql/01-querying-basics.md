@@ -17,7 +17,7 @@
 
 > **Gotcha:** That's why you **can't** use a `SELECT` alias in `WHERE` (it doesn't exist yet), but you **can** use it in `ORDER BY`.
 
-## SELECT
+## Selecting rows with `SELECT`
 
 ```sql
 SELECT TOP (10)
@@ -32,7 +32,7 @@ WHERE p.Price > 10
 ORDER BY p.Price DESC, p.Name;
 ```
 
-### NULL
+### Handling `NULL`
 
 `NULL` means **unknown**. Any comparison with NULL (`=`, `<>`) is unknown, not true — so `WHERE x = NULL` returns nothing. Use `IS NULL` / `IS NOT NULL`.
 
@@ -67,7 +67,7 @@ ORDER BY ProductCount DESC;
 
 Every non-aggregated column in `SELECT` must be in `GROUP BY`.
 
-## CASE
+## Conditional values with `CASE`
 
 ```sql
 SELECT Name,

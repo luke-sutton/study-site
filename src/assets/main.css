@@ -684,6 +684,53 @@ pre.code code {
   color: var(--text-muted);
 }
 
+/* ---- Code tabs ---- */
+.code-tabs {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.code-tab-bar {
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.35rem 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+  overflow-x: auto;
+}
+.code-tab {
+  padding: 0.4rem 0.85rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.code-tab:hover {
+  color: var(--text);
+}
+.code-tab.active {
+  color: var(--heading);
+  border-bottom-color: var(--brand);
+}
+.code-tabs pre.code {
+  display: none;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+.code-tabs pre.code.active {
+  display: block;
+}
+.code-tabs .code-lang {
+  display: none;
+}
+
 /* ============ Quiz ============ */
 .quiz h1 {
   margin-top: 0;

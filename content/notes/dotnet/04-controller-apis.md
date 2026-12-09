@@ -1,6 +1,43 @@
-# Routing, Model Binding & Validation
+# Controller APIs
 
-> **Remember:** **Routing** picks the endpoint, **model binding** turns request data into C# parameters, and **validation** checks those values before your code trusts them.
+> **Remember:** Controller APIs group related endpoints into classes marked `[ApiController]` that inherit **`ControllerBase`**. Attributes define routes, model binding fills parameters, and `ActionResult<T>` lets you return data or status codes.
+
+## Setup
+
+```csharp
+builder.Services.AddControllers();
+var app = builder.Build();
+app.MapControllers();
+```
+
+## A controller
+
+```csharp
+[ApiController]
+[Route("api/[controller]")]          // → /api/products
+public class ProductsController(IProductService service) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll()
+        => Ok(await service.GetAllAsync());
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<ProductDto>> Get(int id)
+    {
+        var product = await service.GetAsync(id);
+        return product is null ? NotFound() : Ok(product);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<ProductDto>> Create(CreateProductDto dto)
+    {
+        var created = await service.CreateAsync(dto);
+        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+    }
+}
+```
+
+`[ApiController]` gives you: automatic **400** responses for invalid models, binding inference (`[FromBody]` for complex types), and problem-details error responses.
 
 ## Attribute routing
 
@@ -132,7 +169,7 @@ Use Swagger UI or Scalar to browse and try endpoints.
 
 ## Quick recap
 
+- `[ApiController]` + `ControllerBase`; `AddControllers()` and `MapControllers()`.
 - Attribute routes + constraints; `[FromBody]` once per action.
 - DTOs in and out — never bind directly to entities.
-- `[ApiController]` = auto 400 on invalid models.
-- Return the right status codes; `CreatedAtAction` for POST.
+- `[ApiController]` = automatic 400 on invalid models; return the right status codes.

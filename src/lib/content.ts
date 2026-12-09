@@ -100,3 +100,6 @@ export const questions: Question[] = Object.entries(questionFiles).flatMap(([pat
 export function questionCount(topicId: string): number {
   return questions.filter((q) => q.topic === topicId).length
 }
+
+/** Topics that have quiz questions (some topics, like Interview Prep, are notes-only). */
+export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)

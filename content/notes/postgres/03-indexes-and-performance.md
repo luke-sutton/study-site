@@ -28,7 +28,7 @@ CREATE INDEX CONCURRENTLY idx_big ON big_table (col);                       -- n
 
 Postgres doesn't have "clustered indexes" like SQL Server. Tables are **heaps**; every index points to rows by physical location. (`CLUSTER` reorders a table once, but it isn't maintained.)
 
-## EXPLAIN
+## Reading query plans with `EXPLAIN`
 
 ```sql
 EXPLAIN SELECT * FROM orders WHERE customer_id = 7;            -- estimated plan

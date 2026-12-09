@@ -44,58 +44,15 @@ app.Run();
 | **Endpoints** | The code that finally handles a matched route |
 | **Configuration** | `appsettings.json`, env vars, secrets, command line |
 
-## Two styles of API
+## Three ways to build with ASP.NET Core
 
-### Controllers
+| Style | What you write | Best for | Notes page |
+|---|---|---|---|
+| **Minimal APIs** | Lambdas mapped to routes: `app.MapGet("/todos", ...)` | Small/medium JSON APIs, microservices | [Minimal APIs](/notes/dotnet/minimal-apis) |
+| **Controller APIs** | `[ApiController]` classes inheriting `ControllerBase` | Large APIs, teams used to MVC conventions | [Controller APIs](/notes/dotnet/controller-apis) |
+| **MVC apps** | Controllers inheriting `Controller` + Razor views returning HTML | Server-rendered websites and admin apps | [MVC Apps](/notes/dotnet/mvc-apps) |
 
-```csharp
-[ApiController]
-[Route("api/[controller]")]          // → /api/products
-public class ProductsController(IProductService service) : ControllerBase
-{
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll()
-        => Ok(await service.GetAllAsync());
-
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<ProductDto>> Get(int id)
-    {
-        var product = await service.GetAsync(id);
-        return product is null ? NotFound() : Ok(product);
-    }
-
-    [HttpPost]
-    public async Task<ActionResult<ProductDto>> Create(CreateProductDto dto)
-    {
-        var created = await service.CreateAsync(dto);
-        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
-    }
-}
-```
-
-`[ApiController]` gives you: automatic **400** responses for invalid models, binding inference (`[FromBody]` for complex types), and problem-details error responses.
-
-### Minimal APIs
-
-```csharp
-var products = app.MapGroup("/api/products");
-
-products.MapGet("/", async (IProductService s) => Results.Ok(await s.GetAllAsync()));
-products.MapGet("/{id:int}", async (int id, IProductService s) =>
-    await s.GetAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
-products.MapPost("/", async (CreateProductDto dto, IProductService s) =>
-{
-    var created = await s.CreateAsync(dto);
-    return Results.Created($"/api/products/{created.Id}", created);
-});
-```
-
-| | Controllers | Minimal APIs |
-|---|---|---|
-| Boilerplate | More | Less |
-| Organisation | Classes + attributes | Lambdas / route groups |
-| Filters, model validation | Built in | Endpoint filters; validation added in .NET 10 |
-| Good for | Large APIs, teams used to MVC | Small services, microservices, speed |
+All three share the same host, configuration, dependency injection and middleware pipeline — and can live in the **same app**.
 
 ## Configuration
 
@@ -138,5 +95,5 @@ Use **message templates** (`{OrderId}`) rather than string interpolation so logs
 ## Quick recap
 
 - `CreateBuilder` → register services → `Build` → middleware → map endpoints → `Run`.
-- Controllers (`[ApiController]`, `ControllerBase`) or Minimal APIs (`MapGet`, `MapGroup`).
-- Options pattern for typed config; never commit secrets.
+- Minimal APIs, controller APIs and MVC apps share the same host, DI and pipeline.
+- Options pattern for typed config; never commit secrets; structured logging.
