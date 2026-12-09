@@ -1,0 +1,16 @@
+[
+  {"id": "javascript", "name": "JavaScript", "short": "JS", "color": "#f7df1e", "description": "The language of the web: types, scope, closures, async, and the event loop."},
+  {"id": "typescript", "name": "TypeScript", "short": "TS", "color": "#3178c6", "description": "Static types for JavaScript: interfaces, generics, narrowing and utility types."},
+  {"id": "python", "name": "Python", "short": "Py", "color": "#4b8bbe", "description": "Readable general-purpose language: types, collections, comprehensions, functions, classes and tooling."},
+  {"id": "csharp", "name": "C#", "short": "C#", "color": "#9b4f96", "description": "Microsoft's typed, object-oriented language: types, OOP, LINQ, async/await."},
+  {"id": "vue", "name": "Vue", "short": "Vue", "color": "#42b883", "description": "Progressive UI framework: reactivity, components, Composition API, routing and state."},
+  {"id": "dotnet-api", "name": ".NET Web APIs", "short": "API", "color": "#512bd4", "description": "Building HTTP APIs with ASP.NET Core: routing, DI, middleware, EF Core and auth."},
+  {"id": "dotnet-mvc", "name": ".NET MVC", "short": "MVC", "color": "#6c4ad8", "description": "Server-rendered web apps with ASP.NET Core MVC: controllers, views, Razor and model binding."},
+  {"id": "html", "name": "HTML", "short": "HTML", "color": "#e34f26", "description": "The structure of web pages: semantic elements, links, media, forms, accessibility and SEO."},
+  {"id": "css", "name": "CSS", "short": "CSS", "color": "#ec4899", "description": "Styling the web: the cascade, box model, Flexbox, Grid, responsive design and animation."},
+  {"id": "web-fundamentals", "name": "Web Fundamentals", "short": "Web", "color": "#0ea5e9", "description": "How the web works: URLs, DNS, HTTP, caching, CORS, security and performance."},
+  {"id": "architecture", "name": "Architecture", "short": "Arch", "color": "#00a6a6", "description": "Designing software: SOLID, patterns, layers, microservices, scaling and trade-offs."},
+  {"id": "algorithms", "name": "Algorithms", "short": "Algo", "color": "#ff8a3d", "description": "Big O, data structures, sorting, searching, recursion, graphs and dynamic programming."},
+  {"id": "mssql", "name": "MS SQL Server", "short": "MSSQL", "color": "#cc2927", "description": "T-SQL queries, joins, indexes, transactions, and SQL Server-specific features."},
+  {"id": "postgres", "name": "PostgreSQL", "short": "PG", "color": "#336791", "description": "Postgres SQL, data types, JSONB, indexes, MVCC and Postgres-specific features."}
+]

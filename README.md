@@ -1,0 +1,93 @@
+# Dev Study
+
+A study site with **notes** (written in Markdown) and a **quiz** (random multiple-choice and typed-answer questions) covering:
+
+JavaScript · TypeScript · C# · Vue · .NET Web APIs · .NET MVC · Web Fundamentals · Architecture · Algorithms · MS SQL Server · PostgreSQL
+
+Built with Vue 3 + Vite + TypeScript. It's a static site, so it runs on Netlify's free plan with no server or database.
+
+## Run it locally
+
+```bash
+npm install
+npm run dev        # dev server with hot reload
+npm run build      # validate content, type-check and build to dist/
+npm run preview    # serve the built dist/ folder
+npm run validate   # check the question and note files only
+```
+
+## Deploy to Netlify (free)
+
+`netlify.toml` already has the build command, publish folder, Node version and the SPA redirect, so:
+
+1. Push this folder to a GitHub/GitLab/Bitbucket repo.
+2. In Netlify: **Add new site → Import an existing project** → pick the repo.
+3. Accept the detected settings (`npm run build`, publish `dist`) and deploy.
+
+Each push rebuilds the site. If the content checks fail, the build stops and Netlify keeps the last working version live.
+
+To deploy without Git, run `npm run build` and drag the `dist/` folder onto <https://app.netlify.com/drop>.
+
+## Editing content
+
+All content is in `content/`. You never need to touch the app code to add notes or questions.
+
+```text
+content/
+  topics.json                  topic ids, names, colours and descriptions
+  notes/<topic-id>/NN-slug.md  one Markdown file per notes page
+  questions/<topic-id>.json    the questions for that topic
+```
+
+### Notes
+
+- Each `.md` file is one page. The number prefix (`01-`, `02-`) sets the order. The rest of the filename becomes the URL (`/notes/javascript/values-and-types`).
+- The first `# Heading` is the page title.
+- `##` and `###` headings appear in the "On this page" sidebar.
+- Fenced code blocks are syntax highlighted (`js`, `ts`, `csharp`, `sql`, `html`, `vue`, `css`, `json`, `bash`, `http`).
+- Callout boxes: start a blockquote with a bold label:
+
+  ```md
+  > **Tip:** Something helpful.
+  > **Warning:** Something to watch out for.
+  > **Gotcha:** A common trap.
+  > **Remember:** The key idea.
+  ```
+
+### Questions
+
+Each topic file is a JSON array. There are two question types:
+
+```json
+[
+  {
+    "type": "choice",
+    "difficulty": 1,
+    "question": "Which keyword declares a block-scoped constant?",
+    "answer": "`const`",
+    "wrong": ["`let`", "`var`", "`static`", "`final`", "`readonly`"],
+    "explain": "Optional explanation shown after answering."
+  },
+  {
+    "type": "text",
+    "difficulty": 2,
+    "question": "Which function makes a deep copy of an object?",
+    "answers": ["structuredClone", "structuredClone()"],
+    "code": "const copy = ???(original)"
+  }
+]
+```
+
+- `difficulty`: `1` easy, `2` medium, `3` hard.
+- Multiple choice: put the correct option in `answer` and **exactly 5** wrong options in `wrong`. The six options are shuffled each time.
+- Typed answer: list every accepted spelling in `answers`. Matching ignores case, quotes, extra spaces and a trailing `()`.
+- `code` (optional) is shown as a highlighted code block. `lang` (optional) overrides the language.
+- Use `` `backticks` `` and `**bold**` in questions, options and explanations.
+
+Run `npm run validate` after editing. It catches invalid JSON, the wrong number of options, duplicate options and other mistakes.
+
+### Adding a new topic
+
+1. Add an entry to `content/topics.json` (the `id` is used in folder and file names).
+2. Create `content/notes/<id>/01-something.md`.
+3. Create `content/questions/<id>.json`.

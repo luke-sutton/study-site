@@ -1,0 +1,14 @@
+# Netlify reads this automatically when you connect the repo.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Single-page app: send every unknown path to index.html so deep links
+# like /notes/javascript/closures work on refresh.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

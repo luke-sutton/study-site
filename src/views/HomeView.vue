@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { RouterLink } from 'vue-router'
+import { topics, notesForTopic, questionCount, notes, questions } from '@/lib/content'
+</script>
+
+<template>
+  <main class="page home">
+    <section class="hero">
+      <h1>Learn it. Then prove it.</h1>
+      <p class="lead">
+        Plain-English notes on the things a modern web developer needs, and a quiz that picks random questions from
+        the topics you choose.
+      </p>
+      <div class="hero-actions">
+        <RouterLink to="/notes" class="btn btn-primary">Read the notes</RouterLink>
+        <RouterLink to="/quiz" class="btn">Take a quiz</RouterLink>
+      </div>
+      <p class="muted small">{{ topics.length }} topics · {{ notes.length }} note pages · {{ questions.length }} questions</p>
+    </section>
+
+    <section class="topic-grid">
+      <article v-for="t in topics" :key="t.id" class="topic-card" :style="{ '--accent': t.color }">
+        <div class="topic-badge">{{ t.short }}</div>
+        <h2>{{ t.name }}</h2>
+        <p>{{ t.description }}</p>
+        <div class="topic-card-links">
+          <RouterLink :to="`/notes/${t.id}`">{{ notesForTopic(t.id).length }} notes</RouterLink>
+          <RouterLink :to="{ path: '/quiz', query: { topics: t.id } }">{{ questionCount(t.id) }} questions</RouterLink>
+        </div>
+      </article>
+    </section>
+  </main>
+</template>
