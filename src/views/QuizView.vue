@@ -95,6 +95,7 @@ const langByTopic: Record<string, string> = {
   python: 'python',
   html: 'xml',
   css: 'css',
+  git: 'bash',
   architecture: 'plaintext',
   algorithms: 'javascript',
   mssql: 'sql',

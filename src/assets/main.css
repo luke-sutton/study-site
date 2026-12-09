@@ -418,6 +418,13 @@ kbd {
   text-decoration: none;
   background: var(--bg-elev-2);
 }
+.side-num {
+  display: inline-block;
+  min-width: 1.6rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
 .side-link.active {
   color: var(--brand-strong);
   background: var(--inline-code-bg);
@@ -441,6 +448,17 @@ kbd {
   padding-bottom: 0.75rem;
   border-bottom: 3px solid var(--accent, var(--brand));
   display: inline-block;
+}
+.compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: -0.75rem 0 1.5rem;
+}
+.compare .pill:hover {
+  text-decoration: none;
+  filter: brightness(1.15);
 }
 .note-body-wrap {
   display: grid;

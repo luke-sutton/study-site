@@ -12,6 +12,16 @@ const topicNotes = computed(() => notesForTopic(topicId.value))
 const note = computed(() => topicNotes.value.find((n) => n.slug === pageSlug.value))
 const rendered = computed(() => (note.value ? renderNote(note.value.body) : null))
 
+// The programming languages share the same page names (Loops, Functions…),
+// so a language page links to the same page in the other languages.
+const LANGUAGES = ['javascript', 'typescript', 'python', 'csharp']
+const related = computed(() =>
+  note.value && LANGUAGES.includes(topicId.value)
+    ? notes.filter((n) => n.slug === note.value!.slug && n.topic !== topicId.value && LANGUAGES.includes(n.topic))
+    : [],
+)
+const pad = (n: number) => String(n).padStart(2, '0')
+
 const index = computed(() => (note.value ? topicNotes.value.indexOf(note.value) : -1))
 const prev = computed(() => (index.value > 0 ? topicNotes.value[index.value - 1] : undefined))
 const next = computed(() => (index.value >= 0 ? topicNotes.value[index.value + 1] : undefined))
@@ -79,7 +89,9 @@ const results = computed<Hit[]>(() => {
               <RouterLink :to="`/notes/${t.id}`" class="side-link" exact-active-class="active">Overview</RouterLink>
             </li>
             <li v-for="n in notesForTopic(t.id)" :key="n.slug">
-              <RouterLink :to="`/notes/${t.id}/${n.slug}`" class="side-link" active-class="active">{{ n.title }}</RouterLink>
+              <RouterLink :to="`/notes/${t.id}/${n.slug}`" class="side-link" active-class="active">
+                <span class="side-num">{{ pad(n.order) }}</span>{{ n.title }}
+              </RouterLink>
             </li>
           </ul>
         </div>
@@ -109,6 +121,18 @@ const results = computed<Hit[]>(() => {
           <RouterLink :to="`/notes/${topicId}`">{{ topic?.name }}</RouterLink>
         </div>
         <h1 class="note-title" :style="{ '--accent': topic?.color }">{{ note.title }}</h1>
+        <div v-if="related.length" class="compare">
+          <span class="muted small">Compare with:</span>
+          <RouterLink
+            v-for="r in related"
+            :key="r.topic"
+            :to="`/notes/${r.topic}/${r.slug}`"
+            class="pill"
+            :style="{ '--accent': topicById(r.topic)?.color }"
+          >
+            {{ topicById(r.topic)?.name }}
+          </RouterLink>
+        </div>
         <div class="note-body-wrap">
           <div class="prose" v-html="rendered.html"></div>
           <nav v-if="rendered.toc.length > 2" class="toc" aria-label="On this page">
