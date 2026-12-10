@@ -1,6 +1,6 @@
 # Interview Questions
 
-> **Remember:** Algorithm theory questions check you can **compare data structures and complexities**. For hands-on problems, see the **Interview Prep** section, which walks through solving problems step by step.
+> **Remember:** Algorithm theory questions check you can **compare data structures and complexities**. For hands-on problems, see [Coding Challenges](/challenges), which walks through solving problems step by step.
 
 ### What is Big O notation?
 A way to describe how running time (or memory) **grows with input size**, ignoring constants. O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ). → [Big O](/notes/algorithms/big-o)

@@ -1,0 +1,78 @@
+# Dev Study — project guide for Claude Code
+
+A static study site for learning web development: **Notes** (Markdown), a **Quiz** (random questions per topic), **Projects** (step-by-step build ideas) and **Coding Challenges** (interview problems grouped by pattern). Vue 3 + Vite + TypeScript, no backend. Deployed to Netlify (free plan) by drag-and-drop of `dist/` or a connected repo.
+
+## Commands
+
+```bash
+npm run validate   # checks content/ (questions, notes folders, project metadata) — fast, run after content edits
+npm run build      # validate + vue-tsc type-check + vite build → dist/
+npx vue-tsc --build
+```
+
+- Don't start or leave dev/preview servers running unless asked; prefer `npm run build`. If one is needed for checking, stop it afterwards and confirm nothing is listening.
+- After changes, tell the user to run `npm run build` and upload `dist/` to Netlify (Deploys tab).
+
+## Structure
+
+```text
+content/
+  topics.json                    topic id, name, short, color, description (order = display order)
+  notes/<topic-id>/NN-slug.md    one notes page per file; NN = order; slug = URL (/notes/<topic>/<slug>)
+  questions/<topic-id>.json      quiz questions (topics without a file are "notes only")
+  projects/NN-slug.md            project ideas with a --- metadata block (level 1–4, time, stack, summary)
+  challenges/NN-slug.md          coding challenges, one page per pattern (URL /challenges/<slug>)
+scripts/validate-content.mjs     content checks (incl. challenge steps and internal links), run by `npm run build`
+src/lib/content.ts               loads content via import.meta.glob (notes, questions, projects, challenges, quizTopics)
+src/lib/markdown.ts              marked + highlight.js renderer: heading ids/TOC, callouts, code tabs, entity decoding
+src/lib/quiz.ts                  question filtering/picking; typed-answer normalisation
+src/components/MarkdownBody.vue  renders note/project HTML: internal links via router, code-tab switching
+src/views/                       HomeView, NotesView (sidebar, search, mobile drawer, compare links), QuizView, ProjectsView, ChallengesView
+public/_redirects                SPA fallback for Netlify drag-and-drop deploys (netlify.toml has the same for repo deploys)
+```
+
+## Content conventions (follow these when adding or editing content)
+
+- **UK English**, plain and friendly; aimed at a learner.
+- Every notes page: `# Title`, then `> **Remember:** …` one-line summary, `##` sections, and a final `## Quick recap`.
+- Callouts: blockquotes starting `**Tip:**`, `**Note:**`, `**Warning:**`, `**Gotcha:**`, `**Remember:**`.
+- Headings are plain descriptive text. Don't use a bare SQL keyword as a heading (`## SELECT`) — write `## Selecting rows with \`SELECT\``. Acronyms (CORS, ACID) are fine.
+- **Language topics share a uniform structure** (javascript, typescript, python, csharp, swift): 01 Getting Started, 02 Variables & Data Types, 03 Operators, 04 Strings, 05 Conditionals, 06 Loops, 07 Functions, 08 Collections, 09 Classes & Objects, 10 Error Handling, 11 Asynchronous Programming, 12 Modules & Packages, then language-specific pages, then **Interview Questions** last. Keep titles/slugs identical so "Compare with" links work. TypeScript pages focus on typing each construct.
+- **Every topic ends with an `Interview Questions` page.**
+- `.NET` is one topic (`dotnet`) covering Minimal APIs, controller APIs and MVC.
+- **Code tabs:** 2+ adjacent fenced blocks in *different* languages from {js, ts, python, swift, csharp} render as tabs. Coding Challenge solutions use js/python/swift/csharp; Design Patterns uses csharp/ts. If two adjacent blocks are *not* translations of each other (e.g. server + client), put a sentence between them.
+- Internal links use absolute paths: `[Loops](/notes/javascript/loops)`, `/projects/<slug>`. Check links resolve after edits.
+- **Coding Challenges** (`content/challenges/`, not a notes topic): each problem is a `## Problem name` section with numbered `####` steps: 1. Understand, 2. Clarify, 3. Brute force, 4. Spot the pattern, 5. Pseudocode, 6. Code (tabs), 7. Walk through, 8. Complexity & pitfalls. Easy warm-ups may skip steps 2, 3 or 7, but keep the numbering; 6 and 8 are required. A page with no problems (page 01, the method) shows as "Start here".
+- **Projects** sections: Overview (with user stories), What you'll learn (links to notes), Core features (`- [ ]` checklist), Step-by-step plan (`### Step N — …`), Tips & gotchas, Stretch goals, Show it off. Levels: 1 Beginner, 2 Intermediate, 3 Advanced, 4 Expert.
+
+## Adding a new programming language
+
+When a new language topic is added (e.g. Go, Kotlin, Rust), it must match the existing languages:
+
+1. **Notes follow the shared structure** — the same 12 core pages with identical titles and slugs (01 Getting Started … 12 Modules & Packages), then any language-specific pages, then **Interview Questions** last. Cover the same basics as the other languages (e.g. every Loops page has a "Which loop should I use?" table).
+2. **Link it with the other languages:**
+   - Add its topic id to `LANGUAGES` in `src/views/NotesView.vue` so "Compare with" links appear both ways.
+   - Register its syntax highlighting in `src/lib/markdown.ts` (`hljs.registerLanguage` + aliases).
+   - Add it to `TAB_LANGS` / `TAB_LABELS` in `src/lib/markdown.ts` so its code blocks can appear in tabs.
+   - Add it to `langByTopic` in `src/views/QuizView.vue` for quiz code highlighting.
+3. **Update Coding Challenges:** add a solution in the new language to **every** problem's code tabs in `content/challenges/` (including the ListNode/TreeNode type definitions), and add it to the "Common built-ins across languages" table on page 01. Compile/run and test every new solution before adding it.
+4. Add a quiz file (`content/questions/<id>.json`), a `topics.json` entry, and update the topic list in `README.md`.
+5. Run `npm run build` and check all internal links resolve.
+
+## Quiz questions format
+
+```json
+{ "type": "choice", "difficulty": 1, "question": "…", "answer": "…", "wrong": ["5 distinct wrong options"], "explain": "optional" }
+{ "type": "text", "difficulty": 2, "question": "…", "answers": ["accepted", "spellings"], "code": "optional", "lang": "optional" }
+```
+
+- `difficulty`: 1 easy, 2 medium, 3 hard. Choice questions need exactly 5 `wrong` options, all different from `answer`.
+- **Don't let the correct answer stand out.** It must not usually be the longest or most detailed option — learners spot that pattern. Write at least two wrong options that are about as long and specific as the answer (plausible but clearly wrong), and keep all six options similar in style (all code, or all phrases of similar length). `npm run validate` reports the percentage of questions where the answer is the longest option; keep it near 1 in 6 (≈17%) and below 25%.
+- Use backticks for code in questions/options. Keep files sorted by difficulty.
+- Typed answers are normalised (case, quotes, spacing around punctuation, trailing `()`), so list genuinely different spellings only.
+
+## Verifying changes
+
+- Content: `npm run validate`, then `npm run build`.
+- Code examples in notes should be correct. When adding substantial code (e.g. Coding Challenge solutions, pattern examples), compile/run them in a scratch directory (node, python3, swiftc, dotnet are installed) — don't add untested solutions.
+- UI changes: test at phone widths (390px and 320px) as well as desktop; the site defaults to dark mode with a light toggle.

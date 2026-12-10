@@ -2,9 +2,12 @@
 // - Topics:    content/topics.json
 // - Notes:     content/notes/<topic-id>/<NN-slug>.md   (NN controls ordering)
 // - Questions: content/questions/<topic-id>.json
+// - Projects:   content/projects/<NN-slug>.md
+// - Challenges: content/challenges/<NN-slug>.md
 // Add/edit files in /content and they are picked up automatically.
 
 import topicsJson from '@content/topics.json'
+import { slugify } from './markdown'
 
 export interface Topic {
   id: string
@@ -102,7 +105,7 @@ export function questionCount(topicId: string): number {
   return questions.filter((q) => q.topic === topicId).length
 }
 
-/** Topics that have quiz questions (some topics, like Interview Prep, are notes-only). */
+/** Topics that have quiz questions (topics without a questions file are notes-only). */
 export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 
 // ---------- Projects ----------
@@ -167,3 +170,39 @@ function parseProject(path: string, raw: string): Project {
 export const projects: Project[] = Object.entries(projectFiles)
   .map(([path, raw]) => parseProject(path, raw))
   .sort((a, b) => a.order - b.order)
+
+// ---------- Coding challenges ----------
+// content/challenges/NN-slug.md: one page per pattern (Two Pointers, Trees…).
+// Each "## Problem" section that walks through the 8 steps ("#### 1. Understand"…) counts as a challenge.
+
+export interface ChallengePage extends Omit<NotePage, 'topic'> {
+  summary: string
+  problems: { title: string; id: string }[]
+}
+
+const challengeFiles = import.meta.glob('/content/challenges/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+function parseChallenge(path: string, raw: string): ChallengePage {
+  const { slug, order, title, body } = parseNote(path, raw)
+  const remember = body.match(/^>\s*\*\*Remember:\*\*\s*(.+)$/m)
+  const summary = (remember?.[1] ?? '').replace(/\*\*|`/g, '')
+  const problems = body
+    .split(/^## /m)
+    .slice(1)
+    .filter((section) => /^####\s+1\.\s+Understand/m.test(section))
+    .map((section) => {
+      const heading = section.slice(0, section.indexOf('\n')).trim()
+      return { title: heading.replace(/`/g, ''), id: slugify(heading) }
+    })
+  return { slug, order, title, body, summary, problems }
+}
+
+export const challenges: ChallengePage[] = Object.entries(challengeFiles)
+  .map(([path, raw]) => parseChallenge(path, raw))
+  .sort((a, b) => a.order - b.order)
+
+export const challengeCount = challenges.reduce((sum, c) => sum + c.problems.length, 0)

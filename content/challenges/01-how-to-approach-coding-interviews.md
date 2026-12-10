@@ -1,6 +1,6 @@
 # How to Approach a Coding Interview
 
-> **Remember:** Interviewers care about **how you think** as much as the final code. Follow the same 8 steps every time and **talk out loud** throughout. Every problem in this section is solved with these steps.
+> **Remember:** Interviewers care about **how you think** as much as the final code. Follow the same 8 steps every time and **talk out loud** throughout. Every coding challenge on this site is solved with these steps.
 
 ## The 8-step method
 
@@ -28,16 +28,16 @@
 
 | If you see… | Think about… | Page |
 |---|---|---|
-| "Find a pair / have I seen this before?" | **Hash map / set** | Arrays & Hashing |
-| Anagrams, counting, grouping | **Frequency count** in a hash map | Arrays & Hashing |
-| **Sorted** array, pairs, palindromes | **Two pointers** | Two Pointers |
-| Longest/shortest **substring or subarray** | **Sliding window** | Sliding Window |
-| Matching brackets, "most recent", undo | **Stack** | Stacks |
-| Sorted input, "find the minimum that works" | **Binary search** | Binary Search |
-| Linked list reversal, cycles, middle element | **Pointer manipulation**, fast & slow pointers | Linked Lists |
-| Trees | **Recursion (DFS)** or **queue (BFS)** | Trees |
-| Grids, networks, dependencies | **Graph BFS / DFS**, topological sort | Graphs |
-| "Number of ways", "minimum cost", choices that repeat | **Dynamic programming** | Dynamic Programming |
+| "Find a pair / have I seen this before?" | **Hash map / set** | [Arrays & Hashing](/challenges/arrays-and-hashing) |
+| Anagrams, counting, grouping | **Frequency count** in a hash map | [Arrays & Hashing](/challenges/arrays-and-hashing) |
+| **Sorted** array, pairs, palindromes | **Two pointers** | [Two Pointers](/challenges/two-pointers) |
+| Longest/shortest **substring or subarray** | **Sliding window** | [Sliding Window](/challenges/sliding-window) |
+| Matching brackets, "most recent", undo | **Stack** | [Stacks](/challenges/stacks) |
+| Sorted input, "find the minimum that works" | **Binary search** | [Binary Search](/challenges/binary-search) |
+| Linked list reversal, cycles, middle element | **Pointer manipulation**, fast & slow pointers | [Linked Lists](/challenges/linked-lists) |
+| Trees | **Recursion (DFS)** or **queue (BFS)** | [Trees](/challenges/trees) |
+| Grids, networks, dependencies | **Graph BFS / DFS**, topological sort | [Graphs](/challenges/graphs) |
+| "Number of ways", "minimum cost", choices that repeat | **Dynamic programming** | [Dynamic Programming](/challenges/dynamic-programming) |
 | "Top K", "K closest" | **Heap** or sort | — |
 
 ## Step 5: how to write pseudocode

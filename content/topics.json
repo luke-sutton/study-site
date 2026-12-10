@@ -13,6 +13,5 @@
   {"id": "algorithms", "name": "Algorithms", "short": "Algo", "color": "#ff8a3d", "description": "Big O, data structures, sorting, searching, recursion, graphs and dynamic programming."},
   {"id": "mssql", "name": "MS SQL Server", "short": "MSSQL", "color": "#cc2927", "description": "T-SQL queries, joins, indexes, transactions, and SQL Server-specific features."},
   {"id": "postgres", "name": "PostgreSQL", "short": "PG", "color": "#336791", "description": "Postgres SQL, data types, JSONB, indexes, MVCC and Postgres-specific features."},
-  {"id": "git", "name": "Git", "short": "Git", "color": "#84cc16", "description": "Version control: commits, branches, merging, rebasing, remotes, undoing mistakes and team workflows."},
-  {"id": "interview-prep", "name": "Interview Prep", "short": "Prep", "color": "#c084fc", "description": "How to solve coding interview problems step by step, grouped by pattern, with JavaScript, Python, Swift and C# solutions."}
+  {"id": "git", "name": "Git", "short": "Git", "color": "#84cc16", "description": "Version control: commits, branches, merging, rebasing, remotes, undoing mistakes and team workflows."}
 ]

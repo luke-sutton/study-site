@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { topics, notesForTopic, questionCount, notes, questions, projects } from '@/lib/content'
+import { topics, notesForTopic, questionCount, notes, questions, projects, challengeCount } from '@/lib/content'
 </script>
 
 <template>
@@ -9,14 +9,16 @@ import { topics, notesForTopic, questionCount, notes, questions, projects } from
       <h1>Learn it. Then prove it.</h1>
       <p class="lead">
         Plain-English notes on the things a modern web developer needs, a quiz that picks random questions from the
-        topics you choose, and step-by-step projects to put it all into practice.
+        topics you choose, step-by-step projects to put it all into practice, and coding challenges to get you
+        interview-ready.
       </p>
       <div class="hero-actions">
         <RouterLink to="/notes" class="btn btn-primary">Read the notes</RouterLink>
         <RouterLink to="/quiz" class="btn">Take a quiz</RouterLink>
         <RouterLink to="/projects" class="btn">Build a project</RouterLink>
+        <RouterLink to="/challenges" class="btn">Solve a challenge</RouterLink>
       </div>
-      <p class="muted small">{{ topics.length }} topics · {{ notes.length }} note pages · {{ questions.length }} questions · {{ projects.length }} projects</p>
+      <p class="muted small">{{ topics.length }} topics · {{ notes.length }} note pages · {{ questions.length }} questions · {{ projects.length }} projects · {{ challengeCount }} coding challenges</p>
     </section>
 
     <section class="topic-grid">

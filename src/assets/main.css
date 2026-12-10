@@ -839,6 +839,36 @@ pre.code code {
   gap: 0.5rem;
   margin: -0.75rem 0 1.75rem;
 }
+/* ============ Coding challenges ============ */
+.challenges,
+.challenge-page {
+  --accent: #c084fc;
+}
+.challenge-start {
+  margin-top: 1.5rem;
+}
+.challenge-guide {
+  display: block;
+}
+.challenge-card {
+  display: flex;
+  flex-direction: column;
+}
+.challenge-card h2 a {
+  color: var(--heading);
+}
+.challenge-problems {
+  margin: 0.6rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+}
+.challenge-problems li + li {
+  margin-top: 0.25rem;
+}
+.challenge-page .project-meta a.tag:hover {
+  text-decoration: none;
+  color: var(--heading);
+}
 .prose input[type='checkbox'] {
   accent-color: var(--brand);
   margin-right: 0.4rem;
@@ -1349,6 +1379,16 @@ pre.code code {
   }
   .nav-link {
     padding: 0.4rem 0.6rem;
+  }
+}
+/* Very narrow phones: four nav links still fit next to the logo and theme toggle */
+@media (max-width: 400px) {
+  .header-inner {
+    gap: 0.35rem;
+  }
+  .nav-link {
+    padding: 0.4rem 0.3rem;
+    font-size: 0.85rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

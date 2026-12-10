@@ -1,8 +1,8 @@
 # Dev Study
 
-A study site with **notes** (written in Markdown) and a **quiz** (random multiple-choice and typed-answer questions) covering:
+A study site with **notes** (written in Markdown), a **quiz** (random multiple-choice and typed-answer questions), step-by-step **projects** and **coding challenges** (interview-style problems grouped by pattern). The notes and quiz cover:
 
-JavaScript · TypeScript · Python · C# · Swift · Vue · .NET (Minimal APIs, controller APIs, MVC) · HTML · CSS · Web Fundamentals · Architecture · Algorithms · MS SQL Server · PostgreSQL · Git · Interview Prep (notes only)
+JavaScript · TypeScript · Python · C# · Swift · Vue · .NET (Minimal APIs, controller APIs, MVC) · HTML · CSS · Web Fundamentals · Architecture · Algorithms · MS SQL Server · PostgreSQL · Git
 
 Built with Vue 3 + Vite + TypeScript. It's a static site, so it runs on Netlify's free plan with no server or database.
 
@@ -37,7 +37,15 @@ content/
   topics.json                  topic ids, names, colours and descriptions
   notes/<topic-id>/NN-slug.md  one Markdown file per notes page
   questions/<topic-id>.json    the questions for that topic
+  projects/NN-slug.md          project ideas (with a --- metadata block)
+  challenges/NN-slug.md        coding challenges, one page per pattern (/challenges/<slug>)
 ```
+
+### Coding challenges
+
+- Each `.md` file in `content/challenges/` is one page (e.g. Two Pointers). The number prefix sets the order.
+- Each `## Problem name` section that contains `#### 1. Understand` … `#### 8. Complexity & pitfalls` counts as one challenge and is listed on the Challenges page.
+- A page with no such sections (like page 01, the method) is shown as a "Start here" guide.
 
 ### Notes
 

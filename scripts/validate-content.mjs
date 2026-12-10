@@ -8,6 +8,8 @@ const topics = JSON.parse(readFileSync(join(root, 'topics.json'), 'utf8'))
 const ids = new Set(topics.map((t) => t.id))
 const errors = []
 let total = 0
+let choiceTotal = 0
+let answerLongest = 0 // correct answer is the longest option (should be ~1 in 6)
 const stats = []
 
 for (const file of readdirSync(join(root, 'questions'))) {
@@ -43,6 +45,11 @@ for (const file of readdirSync(join(root, 'questions'))) {
     d[q.difficulty]++
     d[q.type]++
   })
+  for (const q of list) {
+    if (q.type !== 'choice' || !Array.isArray(q.wrong)) continue
+    choiceTotal++
+    if (q.answer.length > Math.max(...q.wrong.map((w) => w.length))) answerLongest++
+  }
   total += list.length
   stats.push(`${topic.padEnd(18)} ${String(list.length).padStart(4)}  (easy ${d[1]}, medium ${d[2]}, hard ${d[3]} | choice ${d.choice}, text ${d.text})`)
 }
@@ -68,9 +75,63 @@ if (existsSync(projectDir)) {
   }
 }
 
+// Coding challenges: content/challenges/NN-slug.md with a # title; each "## Problem" follows the 8 steps
+const challengeDir = join(root, 'challenges')
+let challengeCount = 0
+const STEPS = ['Understand', 'Clarify', 'Brute force', 'Spot the pattern', 'Pseudocode', 'Code', 'Walk through', 'Complexity']
+if (existsSync(challengeDir)) {
+  for (const file of readdirSync(challengeDir).filter((f) => f.endsWith('.md'))) {
+    const raw = readFileSync(join(challengeDir, file), 'utf8')
+    if (!/^#\s+\S/m.test(raw)) errors.push(`challenges/${file}: missing a "# Title" line`)
+    for (const section of raw.split(/^## /m).slice(1)) {
+      if (!/^####\s+1\.\s+Understand/m.test(section)) continue
+      const name = section.slice(0, section.indexOf('\n')).trim()
+      // Easy problems may skip some steps, but each step keeps its number, and Code + Complexity are required
+      const steps = [...section.matchAll(/^####\s+(\d+)\.\s+(.+)$/gm)].map((m) => ({ n: Number(m[1]), label: m[2].trim() }))
+      for (const { n, label } of steps) {
+        if (!STEPS[n - 1] || !label.startsWith(STEPS[n - 1])) errors.push(`challenges/${file} "${name}": "#### ${n}. ${label}" should be "#### ${n}. ${STEPS[n - 1] ?? '?'}…"`)
+      }
+      for (const n of [6, 8]) if (!steps.some((s) => s.n === n)) errors.push(`challenges/${file} "${name}": missing "#### ${n}. ${STEPS[n - 1]}…"`)
+      challengeCount++
+    }
+  }
+} else errors.push('challenges/ folder is missing')
+
+// Internal links: [text](/notes/<topic>/<page>), (/projects/<slug>), (/challenges/<slug>) must point at real pages
+const slugOf = (f) => f.replace(/\.md$/, '').replace(/^\d+[-_ ]?/, '')
+const pages = new Set(['/notes', '/quiz', '/projects', '/challenges'])
+for (const t of topics) {
+  pages.add(`/notes/${t.id}`)
+  const dir = join(root, 'notes', t.id)
+  if (existsSync(dir)) for (const f of readdirSync(dir).filter((f) => f.endsWith('.md'))) pages.add(`/notes/${t.id}/${slugOf(f)}`)
+}
+for (const f of readdirSync(projectDir).filter((f) => f.endsWith('.md'))) pages.add(`/projects/${slugOf(f)}`)
+for (const f of readdirSync(challengeDir).filter((f) => f.endsWith('.md'))) pages.add(`/challenges/${slugOf(f)}`)
+const mdFiles = [
+  ...topics.flatMap((t) => (existsSync(join(root, 'notes', t.id)) ? readdirSync(join(root, 'notes', t.id)).filter((f) => f.endsWith('.md')).map((f) => join('notes', t.id, f)) : [])),
+  ...readdirSync(projectDir).filter((f) => f.endsWith('.md')).map((f) => join('projects', f)),
+  ...readdirSync(challengeDir).filter((f) => f.endsWith('.md')).map((f) => join('challenges', f)),
+]
+for (const rel of mdFiles) {
+  const raw = readFileSync(join(root, rel), 'utf8').replace(/```[\s\S]*?```/g, '')
+  for (const m of raw.matchAll(/\]\((\/[^)\s#?]*)[^)]*\)/g)) {
+    const target = m[1].replace(/\/$/, '') || '/'
+    if (target !== '/' && !pages.has(target)) errors.push(`${rel}: broken link ${m[1]}`)
+  }
+}
+
+// Multiple choice: the correct answer shouldn't give itself away by usually being the longest option.
+const longestPct = choiceTotal ? Math.round((answerLongest / choiceTotal) * 100) : 0
+if (longestPct > 25) {
+  errors.push(
+    `the correct answer is the longest option in ${longestPct}% of multiple-choice questions (keep it under 25%, ideally ~17%). ` +
+      'Make some wrong options as long and detailed as the answer.',
+  )
+}
+
 if (errors.length) {
   console.error(`\n✖ ${errors.length} content problem(s):\n  ` + errors.join('\n  ') + '\n')
   process.exit(1)
 }
 console.log(stats.join('\n'))
-console.log(`✔ ${total} questions OK, ${projectCount} projects OK`)
+console.log(`✔ ${total} questions OK, ${projectCount} projects OK, ${challengeCount} coding challenges OK (answer is the longest option in ${longestPct}% of multiple-choice questions)`)
