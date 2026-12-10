@@ -12,6 +12,9 @@ import plaintext from 'highlight.js/lib/languages/plaintext'
 import http from 'highlight.js/lib/languages/http'
 import python from 'highlight.js/lib/languages/python'
 import swift from 'highlight.js/lib/languages/swift'
+import yaml from 'highlight.js/lib/languages/yaml'
+import dockerfile from 'highlight.js/lib/languages/dockerfile'
+import powershell from 'highlight.js/lib/languages/powershell'
 
 hljs.registerLanguage('javascript', javascript)
 hljs.registerLanguage('typescript', typescript)
@@ -25,6 +28,9 @@ hljs.registerLanguage('plaintext', plaintext)
 hljs.registerLanguage('http', http)
 hljs.registerLanguage('python', python)
 hljs.registerLanguage('swift', swift)
+hljs.registerLanguage('yaml', yaml)
+hljs.registerLanguage('dockerfile', dockerfile)
+hljs.registerLanguage('powershell', powershell)
 hljs.registerAliases(['py'], { languageName: 'python' })
 hljs.registerAliases(['js', 'vue-js'], { languageName: 'javascript' })
 hljs.registerAliases(['ts'], { languageName: 'typescript' })

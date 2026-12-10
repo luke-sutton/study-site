@@ -103,7 +103,7 @@ You don't have to work everything out in your head. Code is an experiment you ca
 | [Spotting Bugs](/notes/reading-code/spotting-bugs) | The usual suspects when code gives the wrong answer |
 | [Reading an Unfamiliar Codebase](/notes/reading-code/reading-an-unfamiliar-codebase) | Finding your way round a whole project |
 
-> **Tip:** Every language quiz has "What does this print?" questions. They're the best way to practise what this topic teaches: [JavaScript](/quiz?topics=javascript), [TypeScript](/quiz?topics=typescript), [Python](/quiz?topics=python), [C#](/quiz?topics=csharp), [Swift](/quiz?topics=swift).
+> **Tip:** Test yourself with the [Reading Code quiz](/quiz?topics=reading-code). Every language quiz also has "What does this print?" questions. They're the best way to practise what this topic teaches: [JavaScript](/quiz?topics=javascript), [TypeScript](/quiz?topics=typescript), [Python](/quiz?topics=python), [C#](/quiz?topics=csharp), [Swift](/quiz?topics=swift).
 
 ## Quick recap
 

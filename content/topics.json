@@ -5,6 +5,10 @@
   {"id": "csharp", "name": "C#", "short": "C#", "color": "#9b4f96", "description": "Microsoft's typed, object-oriented language: types, OOP, LINQ, async/await."},
   {"id": "swift", "name": "Swift", "short": "Swift", "color": "#fda4af", "description": "Apple's modern, safe language for iOS and macOS: optionals, structs, protocols, closures and concurrency."},
   {"id": "reading-code", "name": "Reading Code", "short": "Read", "color": "#a78bfa", "description": "How to read code you didn't write: tracing by hand, control flow, functions and recursion, common patterns, spotting bugs and finding your way round a codebase."},
+  {"id": "debugging", "name": "Debugging", "short": "Debug", "color": "#f43f5e", "description": "Finding and fixing bugs: reading error messages and stack traces, logging, using a debugger and narrowing problems down."},
+  {"id": "testing", "name": "Testing", "short": "Test", "color": "#22c55e", "description": "Writing automated tests: unit tests, good test habits, mocks and fakes, integration and end-to-end tests, and TDD."},
+  {"id": "clean-code", "name": "Clean Code & Refactoring", "short": "Clean", "color": "#06b6d4", "description": "Writing code people can read: naming, small functions, comments, code smells and safe step-by-step refactoring."},
+  {"id": "command-line", "name": "The Command Line", "short": "CLI", "color": "#94a3b8", "description": "Using the terminal: moving around, working with files, pipes, environment variables, package managers and scripts."},
   {"id": "vue", "name": "Vue", "short": "Vue", "color": "#42b883", "description": "Progressive UI framework: reactivity, components, Composition API, routing and state."},
   {"id": "dotnet", "name": ".NET", "short": ".NET", "color": "#512bd4", "description": "ASP.NET Core: Minimal APIs, controller APIs and MVC apps, plus EF Core, stored procedures, security, testing, real-time and deployment."},
   {"id": "html", "name": "HTML", "short": "HTML", "color": "#e34f26", "description": "The structure of web pages: semantic elements, links, media, forms, accessibility and SEO."},
@@ -14,5 +18,6 @@
   {"id": "algorithms", "name": "Algorithms", "short": "Algo", "color": "#ff8a3d", "description": "Big O, data structures, sorting, searching, recursion, graphs and dynamic programming."},
   {"id": "mssql", "name": "MS SQL Server", "short": "MSSQL", "color": "#cc2927", "description": "T-SQL queries, joins, indexes, transactions, and SQL Server-specific features."},
   {"id": "postgres", "name": "PostgreSQL", "short": "PG", "color": "#336791", "description": "Postgres SQL, data types, JSONB, indexes, MVCC and Postgres-specific features."},
-  {"id": "git", "name": "Git", "short": "Git", "color": "#84cc16", "description": "Version control: commits, branches, merging, rebasing, remotes, undoing mistakes and team workflows."}
+  {"id": "git", "name": "Git", "short": "Git", "color": "#84cc16", "description": "Version control: commits, branches, merging, rebasing, remotes, undoing mistakes and team workflows."},
+  {"id": "devops", "name": "Deployment & DevOps", "short": "Ops", "color": "#6366f1", "description": "Getting code into production: builds and configuration, hosting, Docker, CI/CD pipelines, monitoring and rollbacks."}
 ]
