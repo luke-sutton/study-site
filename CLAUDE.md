@@ -28,7 +28,7 @@ src/lib/content.ts               loads content via import.meta.glob (notes, ques
 src/lib/markdown.ts              marked + highlight.js renderer: heading ids/TOC, callouts, code tabs, entity decoding
 src/lib/quiz.ts                  question filtering/picking; typed-answer normalisation
 src/components/MarkdownBody.vue  renders note/project HTML: internal links via router, code-tab switching
-src/views/                       HomeView, NotesView (sidebar, search, mobile drawer, compare links), QuizView, FlashcardsView, ProjectsView, ChallengesView
+src/views/                       HomeView (topic cards → /topics/<id>), TopicView (topic landing page: description + Notes/Flashcards/Quiz buttons), NotesView (desktop sidebar with search — hidden on phones; compare links), QuizView, FlashcardsView, ProjectsView, ChallengesView
 public/_redirects                SPA fallback for Netlify drag-and-drop deploys (netlify.toml has the same for repo deploys)
 ```
 

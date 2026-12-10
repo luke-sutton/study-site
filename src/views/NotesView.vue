@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { topics, notes, notesForTopic, topicById, questionCount, type NotePage } from '@/lib/content'
 import { renderNote } from '@/lib/markdown'
@@ -34,18 +34,6 @@ function toggle(id: string) {
   if (open.value.has(id)) open.value.delete(id)
   else open.value.add(id)
 }
-// Mobile topics drawer: closes on navigation, backdrop tap or Escape, and locks page scrolling while open
-const sidebarOpen = ref(false)
-watch(() => route.fullPath, () => (sidebarOpen.value = false))
-watch(sidebarOpen, (isOpen) => document.documentElement.classList.toggle('scroll-locked', isOpen))
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') sidebarOpen.value = false
-}
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown)
-  document.documentElement.classList.remove('scroll-locked')
-})
 
 // Search across every note
 const query = ref('')
@@ -75,23 +63,7 @@ const results = computed<Hit[]>(() => {
 
 <template>
   <div class="notes-layout">
-    <button
-      class="sidebar-toggle btn"
-      type="button"
-      aria-controls="topics-menu"
-      :aria-expanded="sidebarOpen"
-      @click="sidebarOpen = true"
-    >
-      ☰ Topics menu
-    </button>
-
-    <div v-if="sidebarOpen" class="sidebar-backdrop" @click="sidebarOpen = false"></div>
-
-    <aside id="topics-menu" class="notes-sidebar" :class="{ open: sidebarOpen }" aria-label="Topics">
-      <div class="sidebar-head">
-        <span>Topics</span>
-        <button type="button" class="sidebar-close" aria-label="Close topics menu" @click="sidebarOpen = false">✕</button>
-      </div>
+<aside class="notes-sidebar" aria-label="Topics">
       <input
         v-model="query"
         class="search"
@@ -99,7 +71,6 @@ const results = computed<Hit[]>(() => {
         placeholder="Search notes…"
         aria-label="Search notes"
         enterkeyhint="search"
-        @keydown.enter="sidebarOpen = false"
       />
       <nav>
         <div v-for="t in topics" :key="t.id" class="side-group">

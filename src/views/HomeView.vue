@@ -23,17 +23,22 @@ import { topics, notesForTopic, questionCount, notes, questions, projects, chall
     </section>
 
     <section class="topic-grid">
-      <article v-for="t in topics" :key="t.id" class="topic-card" :style="{ '--accent': t.color }">
+      <RouterLink
+        v-for="t in topics"
+        :key="t.id"
+        :to="`/topics/${t.id}`"
+        class="topic-card link"
+        :style="{ '--accent': t.color }"
+      >
         <div class="topic-badge">{{ t.short }}</div>
         <h2>{{ t.name }}</h2>
         <p>{{ t.description }}</p>
-        <div class="topic-card-links">
-          <RouterLink :to="`/notes/${t.id}`">{{ notesForTopic(t.id).length }} notes</RouterLink>
-          <RouterLink v-if="questionCount(t.id)" :to="{ path: '/quiz', query: { topics: t.id } }">{{ questionCount(t.id) }} questions</RouterLink>
-          <span v-else class="muted">Notes only</span>
-          <RouterLink v-if="flashcardsForTopic(t.id).length" :to="`/flashcards/${t.id}`">{{ flashcardsForTopic(t.id).length }} cards</RouterLink>
+        <div class="topic-card-meta">
+          <span>{{ notesForTopic(t.id).length }} notes</span>
+          <span v-if="questionCount(t.id)">{{ questionCount(t.id) }} questions</span>
+          <span v-if="flashcardsForTopic(t.id).length">{{ flashcardsForTopic(t.id).length }} cards</span>
         </div>
-      </article>
+      </RouterLink>
     </section>
   </main>
 </template>

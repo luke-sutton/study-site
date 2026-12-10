@@ -159,8 +159,65 @@ kbd {
   background: var(--bg-elev-2);
   text-decoration: none;
 }
-.nav-short {
+/* Phone dropdown menu (hidden on larger screens) */
+.mobile-nav {
   display: none;
+  position: relative;
+  flex: 1;
+}
+.mobile-nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 38px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--heading);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mobile-nav-toggle:hover,
+.mobile-nav-toggle[aria-expanded='true'] {
+  border-color: var(--brand);
+}
+.mobile-nav-toggle svg {
+  transition: transform 0.15s;
+}
+.mobile-nav-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.mobile-nav-list {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 60;
+  min-width: 210px;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.mobile-nav-link {
+  display: block;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  color: var(--text);
+  font-weight: 500;
+}
+.mobile-nav-link:hover {
+  background: var(--bg-elev-2);
+  text-decoration: none;
+}
+.mobile-nav-link.router-link-active {
+  color: var(--brand-strong);
+  background: var(--inline-code-bg);
+  font-weight: 700;
 }
 .nav-link.router-link-active {
   color: var(--heading);
@@ -333,12 +390,101 @@ kbd {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   color: var(--heading);
 }
-.topic-card-links {
+.topic-card.link {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  cursor: pointer;
+}
+.topic-card.link p {
+  flex: 1;
+}
+.topic-card.link:focus-visible {
+  outline-offset: 3px;
+}
+.topic-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
   margin-top: 1rem;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ---- Topic landing page ---- */
+.topic-page {
+  max-width: 900px;
+}
+.topic-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin: 0.5rem 0 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 3px solid var(--accent);
+}
+.topic-hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+.topic-hero .lead {
+  margin: 0;
+}
+.topic-badge-lg {
+  min-width: 64px;
+  height: 52px;
+  font-size: 1.05rem;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.topic-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+.topic-action {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text);
+  transition: 0.15s;
+}
+.topic-action:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.topic-action-icon {
+  font-size: 1.6rem;
+}
+.topic-action-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+.topic-action-meta {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.topic-contents {
+  margin-top: 2.5rem;
+}
+.topic-contents h2 {
+  font-size: 1.2rem;
+}
+.topic-contents-list {
+  columns: 2 260px;
+  column-gap: 2rem;
+  padding-left: 1.4rem;
+}
+.topic-contents-list li {
+  margin: 0.35rem 0;
+  break-inside: avoid;
 }
 .topic-grid.compact .topic-card p {
   margin-top: 0.2rem;
@@ -436,51 +582,6 @@ kbd {
   color: var(--brand-strong);
   background: var(--inline-code-bg);
   font-weight: 600;
-}
-.sidebar-toggle {
-  display: none;
-}
-.sidebar-head {
-  display: none; /* only shown in the mobile drawer */
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  justify-content: space-between;
-  align-items: center;
-  margin: 0 -0.9rem 0.75rem;
-  padding: 0.75rem 0.9rem;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-  font-weight: 700;
-}
-.sidebar-close {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg-elev);
-  color: var(--text);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-.sidebar-backdrop {
-  display: none;
-  position: fixed;
-  inset: var(--header-h) 0 0 0;
-  z-index: 44;
-  background: rgb(0 0 0 / 0.5);
-  animation: fade-in 0.2s ease;
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-/* Lock the page behind an open menu (only on <html>, so the sticky header keeps working) */
-html.scroll-locked {
-  overflow: hidden;
 }
 .notes-main {
   padding: 2rem 2.5rem 5rem;
@@ -1436,41 +1537,9 @@ pre.code code {
   .notes-layout {
     grid-template-columns: 1fr;
   }
-  .sidebar-toggle {
-    display: inline-flex;
-    margin: 1rem 1.25rem 0;
-    justify-self: start;
-  }
-  /* Topics menu: a drawer that slides over the page */
+  /* Phones: no topics sidebar — navigate via topic pages, breadcrumbs and Previous/Next */
   .notes-sidebar {
-    position: fixed;
-    top: var(--header-h);
-    left: 0;
-    bottom: 0;
-    height: auto;
-    width: min(85vw, 340px);
-    z-index: 45;
-    background: var(--bg);
-    border-right: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    overflow-y: auto;
-    overscroll-behavior: contain; /* scrolling stops at the end of the menu */
-    padding-top: 0;
-    transform: translateX(-100%);
-    visibility: hidden; /* hidden menus can't be tabbed into */
-    transition:
-      transform 0.25s ease,
-      visibility 0.25s;
-  }
-  .notes-sidebar.open {
-    transform: none;
-    visibility: visible;
-  }
-  .sidebar-head {
-    display: flex;
-  }
-  .sidebar-backdrop {
-    display: block;
+    display: none;
   }
   .notes-main {
     padding: 1.25rem 1.25rem 4rem;
@@ -1519,35 +1588,16 @@ pre.code code {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+  /* Phones: the row of links becomes a dropdown */
   .main-nav {
-    gap: 0;
-    justify-content: center;
+    display: none;
   }
-  .nav-link {
-    padding: 0.4rem 0.6rem;
-  }
-  .nav-long {
-    display: none; /* "Flashcards" becomes "Cards" */
-  }
-  .nav-short {
-    display: inline;
+  .mobile-nav {
+    display: block;
   }
 }
-/* Very narrow phones: four nav links still fit next to the logo and theme toggle */
+/* Very narrow phones */
 @media (max-width: 400px) {
-  .header-inner {
-    gap: 0.35rem;
-    padding: 0 0.6rem;
-  }
-  .nav-link {
-    padding: 0.4rem 0.22rem;
-    font-size: 0.8rem;
-  }
-  .theme-toggle {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-  }
   .flashcard-actions {
     grid-template-columns: 3.25rem 1fr 3.25rem;
   }
@@ -1559,28 +1609,7 @@ pre.code code {
     gap: 0.6rem;
   }
 }
-/* Smallest phones (320px): five nav links still fit; if a font is wider, the links scroll rather than push the toggle off */
-@media (max-width: 360px) {
-  .header-inner {
-    gap: 0.25rem;
-  }
-  .brand,
-  .theme-toggle {
-    flex-shrink: 0;
-  }
-  .main-nav {
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .nav-link {
-    padding: 0.4rem 0.12rem;
-    font-size: 0.76rem;
-    white-space: nowrap;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .notes-sidebar,
   .flashcard-inner {
     transition: none;
   }
@@ -1589,5 +1618,34 @@ pre.code code {
   .deal-next-leave-active,
   .deal-prev-leave-active {
     transition: none;
+  }
+}
+
+/* Topic landing page on phones: badge above the title, compact one-line buttons */
+@media (max-width: 640px) {
+  .topic-hero {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .topic-badge-lg {
+    min-width: 52px;
+    height: 42px;
+    font-size: 0.95rem;
+  }
+  .topic-actions {
+    gap: 0.65rem;
+  }
+  .topic-action {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 0.9rem;
+    row-gap: 0;
+    align-items: center;
+    padding: 0.85rem 1rem;
+  }
+  .topic-action-icon {
+    grid-row: span 2;
+    font-size: 1.5rem;
   }
 }

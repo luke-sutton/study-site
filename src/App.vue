@@ -1,6 +1,42 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { theme, toggleTheme } from './lib/theme'
+
+const sections = [
+  { to: '/notes', label: 'Notes' },
+  { to: '/quiz', label: 'Quiz' },
+  { to: '/flashcards', label: 'Flashcards' },
+  { to: '/projects', label: 'Projects' },
+  { to: '/challenges', label: 'Challenges' },
+]
+
+// Phone dropdown: shows the current section, closes on navigation, outside tap or Escape
+const route = useRoute()
+const current = computed(() => sections.find((s) => route.path === s.to || route.path.startsWith(`${s.to}/`)))
+const menuOpen = ref(false)
+const menuEl = ref<HTMLElement | null>(null)
+const menuButton = ref<HTMLButtonElement | null>(null)
+
+watch(() => route.fullPath, () => (menuOpen.value = false))
+
+function onDocumentClick(e: MouseEvent) {
+  if (menuOpen.value && !menuEl.value?.contains(e.target as Node)) menuOpen.value = false
+}
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && menuOpen.value) {
+    menuOpen.value = false
+    menuButton.value?.focus()
+  }
+}
+onMounted(() => {
+  document.addEventListener('click', onDocumentClick)
+  document.addEventListener('keydown', onKeydown)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocumentClick)
+  document.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <template>
@@ -10,12 +46,30 @@ import { theme, toggleTheme } from './lib/theme'
         <img src="/favicon.svg" alt="" width="28" height="28" />
         <span>Dev Study</span>
       </RouterLink>
-      <nav class="main-nav">
-        <RouterLink to="/notes" class="nav-link">Notes</RouterLink>
-        <RouterLink to="/quiz" class="nav-link">Quiz</RouterLink>
-        <RouterLink to="/flashcards" class="nav-link"><span class="nav-long">Flashcards</span><span class="nav-short">Cards</span></RouterLink>
-        <RouterLink to="/projects" class="nav-link">Projects</RouterLink>
-        <RouterLink to="/challenges" class="nav-link">Challenges</RouterLink>
+      <nav class="main-nav" aria-label="Main">
+        <RouterLink v-for="item in sections" :key="item.to" :to="item.to" class="nav-link">{{ item.label }}</RouterLink>
+      </nav>
+      <nav ref="menuEl" class="mobile-nav" aria-label="Main">
+        <button
+          ref="menuButton"
+          type="button"
+          class="mobile-nav-toggle"
+          aria-controls="mobile-nav-list"
+          :aria-expanded="menuOpen"
+          @click="menuOpen = !menuOpen"
+        >
+          <span>{{ current?.label ?? 'Menu' }}</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <ul v-show="menuOpen" id="mobile-nav-list" class="mobile-nav-list">
+          <li v-for="item in sections" :key="item.to">
+            <RouterLink :to="item.to" class="mobile-nav-link" :aria-current="current?.to === item.to ? 'page' : undefined">
+              {{ item.label }}
+            </RouterLink>
+          </li>
+        </ul>
       </nav>
       <button
         class="theme-toggle"

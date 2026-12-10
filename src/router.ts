@@ -5,11 +5,13 @@ import QuizView from './views/QuizView.vue'
 import FlashcardsView from './views/FlashcardsView.vue'
 import ProjectsView from './views/ProjectsView.vue'
 import ChallengesView from './views/ChallengesView.vue'
+import TopicView from './views/TopicView.vue'
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: HomeView },
+    { path: '/topics/:id', name: 'topic', component: TopicView },
     // Old Interview Prep notes now live under Coding Challenges
     { path: '/notes/interview-prep/:slug?', redirect: (to) => `/challenges/${to.params.slug ?? ''}` },
     { path: '/notes/:topic?/:page?', name: 'notes', component: NotesView },
