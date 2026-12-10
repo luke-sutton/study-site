@@ -15,6 +15,19 @@
 | **7. Walk through** | Trace an example by hand, tracking each variable. | You'll find bugs before the interviewer does |
 | **8. Complexity** | State time and space Big O, then mention edge cases and follow-ups. | Every interview ends with "what's the complexity?" |
 
+## How each challenge page is laid out
+
+Every challenge on this site has its own page with the same parts, so you always know where to look:
+
+1. **The task:** what you're asked to do, written plainly, with the inputs, the expected output and any rules.
+2. **Examples:** sample inputs with the exact output you should get, and why. Try solving these on paper before reading on.
+3. **Solving it step by step:** the 8 steps above, in order. The **pseudocode** is numbered, and the **code** has matching numbered comments, so you can follow each line from the plan into JavaScript, Python, Swift or C#.
+4. **Quick recap:** the ideas to remember.
+
+> **Note:** New to following other people's code? The [Reading Code](/notes/reading-code) notes teach tracing, trace tables and the common patterns these solutions use.
+
+> **Tip:** Cover up everything below "Examples" and try the challenge yourself first. Then read one step at a time, and stop as soon as you get a hint that unblocks you.
+
 ## Step 2: questions worth asking
 
 - What's the **size** of the input? (n ≤ 100 → anything works; n ≤ 10⁵ → aim for O(n log n) or better.)

@@ -18,7 +18,7 @@ export const router = createRouter({
     { path: '/quiz', name: 'quiz', component: QuizView },
     { path: '/flashcards/:topic?', name: 'flashcards', component: FlashcardsView },
     { path: '/projects/:slug?', name: 'projects', component: ProjectsView },
-    { path: '/challenges/:slug?', name: 'challenges', component: ChallengesView },
+    { path: '/challenges/:section?/:slug?', name: 'challenges', component: ChallengesView },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior(to, _from, saved) {

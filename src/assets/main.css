@@ -951,27 +951,53 @@ pre.code code {
 .challenge-start {
   margin-top: 1.5rem;
 }
-.challenge-guide {
-  display: block;
+.challenge-guide .topic-badge {
+  align-self: flex-start;
 }
 .challenge-card {
   display: flex;
   flex-direction: column;
 }
-.challenge-card h2 a {
+.challenge-card p {
+  flex: 1;
+}
+.project-group-head h2 a {
   color: var(--heading);
 }
-.challenge-problems {
-  margin: 0.6rem 0 0;
-  padding-left: 1.1rem;
-  font-size: 0.92rem;
+.challenge-section-body {
+  max-width: 860px;
 }
-.challenge-problems li + li {
-  margin-top: 0.25rem;
+.challenge-list-title {
+  margin: 2rem 0 0;
+  font-size: 1.2rem;
 }
-.challenge-page .project-meta a.tag:hover {
+.challenge-grid {
+  margin-top: 1rem;
+}
+/* Other challenges in the same section, shown above the task */
+.challenge-siblings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.75rem 0 1.75rem;
+}
+.challenge-sibling {
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.challenge-sibling:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
   text-decoration: none;
+}
+.challenge-sibling.active {
   color: var(--heading);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 .prose input[type='checkbox'] {
   accent-color: var(--brand);

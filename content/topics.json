@@ -4,6 +4,7 @@
   {"id": "python", "name": "Python", "short": "Py", "color": "#4b8bbe", "description": "Readable general-purpose language: types, collections, comprehensions, functions, classes and tooling."},
   {"id": "csharp", "name": "C#", "short": "C#", "color": "#9b4f96", "description": "Microsoft's typed, object-oriented language: types, OOP, LINQ, async/await."},
   {"id": "swift", "name": "Swift", "short": "Swift", "color": "#fda4af", "description": "Apple's modern, safe language for iOS and macOS: optionals, structs, protocols, closures and concurrency."},
+  {"id": "reading-code", "name": "Reading Code", "short": "Read", "color": "#a78bfa", "description": "How to read code you didn't write: tracing by hand, control flow, functions and recursion, common patterns, spotting bugs and finding your way round a codebase."},
   {"id": "vue", "name": "Vue", "short": "Vue", "color": "#42b883", "description": "Progressive UI framework: reactivity, components, Composition API, routing and state."},
   {"id": "dotnet", "name": ".NET", "short": ".NET", "color": "#512bd4", "description": "ASP.NET Core: Minimal APIs, controller APIs and MVC apps, plus EF Core, stored procedures, security, testing, real-time and deployment."},
   {"id": "html", "name": "HTML", "short": "HTML", "color": "#e34f26", "description": "The structure of web pages: semantic elements, links, media, forms, accessibility and SEO."},

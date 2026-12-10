@@ -3,11 +3,10 @@
 // - Notes:     content/notes/<topic-id>/<NN-slug>.md   (NN controls ordering)
 // - Questions: content/questions/<topic-id>.json
 // - Projects:   content/projects/<NN-slug>.md
-// - Challenges: content/challenges/<NN-slug>.md
+// - Challenges: content/challenges/<NN-slug>.md and content/challenges/<NN-section>/<NN-slug>.md
 // Add/edit files in /content and they are picked up automatically.
 
 import topicsJson from '@content/topics.json'
-import { slugify } from './markdown'
 
 export interface Topic {
   id: string
@@ -141,19 +140,22 @@ const projectFiles = import.meta.glob('/content/projects/*.md', {
   eager: true,
 }) as Record<string, string>
 
+/** Splits an optional "---\nkey: value\n---" block off the top of a Markdown file. */
+function parseFrontMatter(raw: string): { meta: Record<string, string>; rest: string } {
+  const meta: Record<string, string> = {}
+  const front = raw.match(/^---\n([\s\S]*?)\n---\n/)
+  if (!front) return { meta, rest: raw }
+  for (const line of front[1]!.split('\n')) {
+    const i = line.indexOf(':')
+    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim()
+  }
+  return { meta, rest: raw.slice(front[0].length) }
+}
+
 function parseProject(path: string, raw: string): Project {
   const file = path.split('/').pop()!.replace(/\.md$/, '')
   const m = file.match(/^(\d+)[-_ ]?(.*)$/)
-  const meta: Record<string, string> = {}
-  let rest = raw
-  const front = raw.match(/^---\n([\s\S]*?)\n---\n/)
-  if (front) {
-    rest = raw.slice(front[0].length)
-    for (const line of front[1]!.split('\n')) {
-      const i = line.indexOf(':')
-      if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim()
-    }
-  }
+  const { meta, rest } = parseFrontMatter(raw)
   const h1 = rest.match(/^#\s+(.+)$/m)
   return {
     slug: (m ? m[2] : file) || file,
@@ -172,40 +174,119 @@ export const projects: Project[] = Object.entries(projectFiles)
   .sort((a, b) => a.order - b.order)
 
 // ---------- Coding challenges ----------
-// content/challenges/NN-slug.md: one page per pattern (Two Pointers, Trees…).
-// Each "## Problem" section that walks through the 8 steps ("#### 1. Understand"…) counts as a challenge.
+// content/challenges/NN-slug.md               guides, e.g. "How to approach a coding interview" (/challenges/<slug>)
+// content/challenges/NN-section/index.md      a section (pattern) intro: # Title + Remember line (/challenges/<section>)
+// content/challenges/NN-section/NN-slug.md    one challenge per page (/challenges/<section>/<slug>), starting with:
+// ---
+// difficulty: Easy        (Easy, Medium or Hard)
+// pattern: Hash map
+// leetcode: 1             (optional)
+// summary: One sentence describing the task, shown on cards.
+// ---
 
-export interface ChallengePage extends Omit<NotePage, 'topic'> {
+export type ChallengeDifficulty = 'Easy' | 'Medium' | 'Hard'
+
+export interface Challenge {
+  section: string
+  slug: string
+  order: number
+  title: string
+  difficulty: ChallengeDifficulty
+  pattern: string
+  leetcode: string
   summary: string
-  problems: { title: string; id: string }[]
+  body: string
 }
 
-const challengeFiles = import.meta.glob('/content/challenges/*.md', {
+export interface ChallengeSection {
+  slug: string
+  order: number
+  title: string
+  summary: string
+  body: string
+  challenges: Challenge[]
+}
+
+export interface ChallengeGuide {
+  slug: string
+  order: number
+  title: string
+  summary: string
+  body: string
+}
+
+const challengeGuideFiles = import.meta.glob('/content/challenges/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
 }) as Record<string, string>
 
-function parseChallenge(path: string, raw: string): ChallengePage {
-  const { slug, order, title, body } = parseNote(path, raw)
-  const remember = body.match(/^>\s*\*\*Remember:\*\*\s*(.+)$/m)
-  const summary = (remember?.[1] ?? '').replace(/\*\*|`/g, '')
-  const problems = body
-    .split(/^## /m)
-    .slice(1)
-    .filter((section) => /^####\s+1\.\s+Understand/m.test(section))
-    .map((section) => {
-      const heading = section.slice(0, section.indexOf('\n')).trim()
-      return { title: heading.replace(/`/g, ''), id: slugify(heading) }
-    })
-  return { slug, order, title, body, summary, problems }
+const challengeSectionFiles = import.meta.glob('/content/challenges/*/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+/** "NN-some-slug" → { order: NN, slug: "some-slug" } */
+function orderAndSlug(name: string): { order: number; slug: string } {
+  const m = name.replace(/\.md$/, '').match(/^(\d+)[-_ ]?(.*)$/)
+  return m ? { order: Number(m[1]), slug: m[2] || name } : { order: 999, slug: name.replace(/\.md$/, '') }
 }
 
-export const challenges: ChallengePage[] = Object.entries(challengeFiles)
-  .map(([path, raw]) => parseChallenge(path, raw))
+/** The first "> **Remember:** …" line as plain text. */
+function rememberLine(body: string): string {
+  return (body.match(/^>\s*\*\*Remember:\*\*\s*(.+)$/m)?.[1] ?? '').replace(/\*\*|`/g, '')
+}
+
+function titleAndBody(raw: string, fallback: string): { title: string; body: string } {
+  const h1 = raw.match(/^#\s+(.+)$/m)
+  return { title: (h1?.[1]?.trim() ?? fallback).replace(/`/g, ''), body: h1 ? raw.replace(h1[0], '') : raw }
+}
+
+export const challengeGuides: ChallengeGuide[] = Object.entries(challengeGuideFiles)
+  .map(([path, raw]) => {
+    const { order, slug } = orderAndSlug(path.split('/').pop()!)
+    const { title, body } = titleAndBody(raw, slug)
+    return { slug, order, title, summary: rememberLine(body), body }
+  })
   .sort((a, b) => a.order - b.order)
 
-export const challengeCount = challenges.reduce((sum, c) => sum + c.problems.length, 0)
+const sectionMap = new Map<string, ChallengeSection>()
+for (const [path, raw] of Object.entries(challengeSectionFiles)) {
+  const parts = path.split('/')
+  const dir = orderAndSlug(parts[parts.length - 2]!)
+  const file = parts[parts.length - 1]!
+  const section = sectionMap.get(dir.slug) ?? { slug: dir.slug, order: dir.order, title: dir.slug, summary: '', body: '', challenges: [] }
+  sectionMap.set(dir.slug, section)
+  if (file === 'index.md') {
+    const { title, body } = titleAndBody(raw, dir.slug)
+    Object.assign(section, { title, body, summary: rememberLine(body) })
+    continue
+  }
+  const { order, slug } = orderAndSlug(file)
+  const { meta, rest } = parseFrontMatter(raw)
+  const { title, body } = titleAndBody(rest, slug)
+  const difficulty = (['Easy', 'Medium', 'Hard'].includes(meta.difficulty ?? '') ? meta.difficulty : 'Easy') as ChallengeDifficulty
+  section.challenges.push({
+    section: dir.slug,
+    slug,
+    order,
+    title,
+    difficulty,
+    pattern: meta.pattern ?? '',
+    leetcode: meta.leetcode ?? '',
+    summary: meta.summary ?? '',
+    body,
+  })
+}
+
+export const challengeSections: ChallengeSection[] = [...sectionMap.values()].sort((a, b) => a.order - b.order)
+for (const s of challengeSections) s.challenges.sort((a, b) => a.order - b.order)
+
+/** Every challenge in reading order (section by section). */
+export const challenges: Challenge[] = challengeSections.flatMap((s) => s.challenges)
+export const challengeCount = challenges.length
+
 
 // ---------- Flashcards ----------
 // content/flashcards/<topic-id>.json: [{ "front": "…", "back": "…", "code"?: "…", "lang"?: "…", "note"?: "<notes slug>" }]
@@ -250,6 +331,7 @@ export const codeLangByTopic: Record<string, string> = {
   css: 'css',
   git: 'bash',
   swift: 'swift',
+  'reading-code': 'javascript',
   architecture: 'plaintext',
   algorithms: 'javascript',
   mssql: 'sql',

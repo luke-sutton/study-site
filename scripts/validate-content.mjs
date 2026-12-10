@@ -108,29 +108,58 @@ if (existsSync(projectDir)) {
   }
 }
 
-// Coding challenges: content/challenges/NN-slug.md with a # title; each "## Problem" follows the 8 steps
+// Coding challenges:
+//   content/challenges/NN-slug.md              guide pages
+//   content/challenges/NN-section/index.md     section intro (# Title + Remember line)
+//   content/challenges/NN-section/NN-slug.md   one challenge: metadata block, # Title, then fixed sections and the 8 steps
 const challengeDir = join(root, 'challenges')
 let challengeCount = 0
-const STEPS = ['Understand', 'Clarify', 'Brute force', 'Spot the pattern', 'Pseudocode', 'Code', 'Walk through', 'Complexity']
-if (existsSync(challengeDir)) {
+const STEPS = ['Understand', 'Clarify', 'Brute force', 'Spot the pattern', 'Pseudocode', 'Code', 'Walk through', 'Complexity & pitfalls']
+const CHALLENGE_SECTIONS = ['The task', 'Examples', 'Solving it step by step', 'Quick recap']
+const challengeSectionDirs = existsSync(challengeDir)
+  ? readdirSync(challengeDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+  : []
+if (!existsSync(challengeDir)) errors.push('challenges/ folder is missing')
+else {
   for (const file of readdirSync(challengeDir).filter((f) => f.endsWith('.md'))) {
-    const raw = readFileSync(join(challengeDir, file), 'utf8')
-    if (!/^#\s+\S/m.test(raw)) errors.push(`challenges/${file}: missing a "# Title" line`)
-    for (const section of raw.split(/^## /m).slice(1)) {
-      if (!/^####\s+1\.\s+Understand/m.test(section)) continue
-      const name = section.slice(0, section.indexOf('\n')).trim()
-      // Easy problems may skip some steps, but each step keeps its number, and Code + Complexity are required
-      const steps = [...section.matchAll(/^####\s+(\d+)\.\s+(.+)$/gm)].map((m) => ({ n: Number(m[1]), label: m[2].trim() }))
-      for (const { n, label } of steps) {
-        if (!STEPS[n - 1] || !label.startsWith(STEPS[n - 1])) errors.push(`challenges/${file} "${name}": "#### ${n}. ${label}" should be "#### ${n}. ${STEPS[n - 1] ?? '?'}…"`)
+    if (!/^#\s+\S/m.test(readFileSync(join(challengeDir, file), 'utf8'))) errors.push(`challenges/${file}: missing a "# Title" line`)
+  }
+  for (const dir of challengeSectionDirs) {
+    const files = readdirSync(join(challengeDir, dir)).filter((f) => f.endsWith('.md'))
+    if (!files.includes('index.md')) errors.push(`challenges/${dir}/: missing index.md (the section intro)`)
+    else {
+      const intro = readFileSync(join(challengeDir, dir, 'index.md'), 'utf8')
+      if (!/^#\s+\S/m.test(intro)) errors.push(`challenges/${dir}/index.md: missing a "# Title" line`)
+      if (!/^> \*\*Remember:\*\*/m.test(intro)) errors.push(`challenges/${dir}/index.md: missing a "> **Remember:**" line`)
+    }
+    for (const file of files.filter((f) => f !== 'index.md')) {
+      const where = `challenges/${dir}/${file}`
+      const raw = readFileSync(join(challengeDir, dir, file), 'utf8')
+      const front = raw.match(/^---\n([\s\S]*?)\n---\n/)
+      if (!front) { errors.push(`${where}: missing --- metadata block at the top`); continue }
+      const meta = Object.fromEntries(front[1].split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]))
+      if (!['Easy', 'Medium', 'Hard'].includes(meta.difficulty)) errors.push(`${where}: difficulty must be Easy, Medium or Hard`)
+      for (const key of ['pattern', 'summary']) if (!meta[key]) errors.push(`${where}: missing "${key}"`)
+      const body = raw.slice(front[0].length)
+      if (!/^#\s+\S/m.test(body)) errors.push(`${where}: missing a "# Title" line`)
+      const h2 = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim())
+      if (h2.join('|') !== CHALLENGE_SECTIONS.join('|')) {
+        errors.push(`${where}: sections should be ${CHALLENGE_SECTIONS.map((x) => `"## ${x}"`).join(', ')} (found ${h2.map((x) => `"${x}"`).join(', ')})`)
       }
-      for (const n of [6, 8]) if (!steps.some((s) => s.n === n)) errors.push(`challenges/${file} "${name}": missing "#### ${n}. ${STEPS[n - 1]}…"`)
+      if (!/\*\*Example 1\*\*/.test(body)) errors.push(`${where}: "## Examples" needs at least one **Example 1**`)
+      const steps = [...body.matchAll(/^### (.+)$/gm)].map((m) => m[1].trim())
+      const expected = STEPS.map((x, i) => `Step ${i + 1}: ${x}`)
+      if (steps.join('|') !== expected.join('|')) errors.push(`${where}: steps should be "### Step 1: Understand" … "### Step 8: Complexity & pitfalls", in order`)
+      const code = body.slice(body.indexOf('### Step 6: Code'), body.indexOf('### Step 7:'))
+      for (const lang of ['js', 'python', 'swift', 'csharp']) {
+        if (!code.includes('```' + lang + '\n')) errors.push(`${where}: "Step 6: Code" is missing a ${lang} solution`)
+      }
       challengeCount++
     }
   }
-} else errors.push('challenges/ folder is missing')
+}
 
-// Internal links: [text](/notes/<topic>/<page>), (/projects/<slug>), (/challenges/<slug>) must point at real pages
+// Internal links: [text](/notes/<topic>/<page>), (/projects/<slug>), (/challenges/<section>/<slug>) must point at real pages
 const slugOf = (f) => f.replace(/\.md$/, '').replace(/^\d+[-_ ]?/, '')
 const pages = new Set(['/notes', '/quiz', '/flashcards', '/projects', '/challenges'])
 for (const t of topics) {
@@ -140,10 +169,15 @@ for (const t of topics) {
 }
 for (const f of readdirSync(projectDir).filter((f) => f.endsWith('.md'))) pages.add(`/projects/${slugOf(f)}`)
 for (const f of readdirSync(challengeDir).filter((f) => f.endsWith('.md'))) pages.add(`/challenges/${slugOf(f)}`)
+for (const dir of challengeSectionDirs) {
+  pages.add(`/challenges/${slugOf(dir)}`)
+  for (const f of readdirSync(join(challengeDir, dir)).filter((f) => f.endsWith('.md') && f !== 'index.md')) pages.add(`/challenges/${slugOf(dir)}/${slugOf(f)}`)
+}
 const mdFiles = [
   ...topics.flatMap((t) => (existsSync(join(root, 'notes', t.id)) ? readdirSync(join(root, 'notes', t.id)).filter((f) => f.endsWith('.md')).map((f) => join('notes', t.id, f)) : [])),
   ...readdirSync(projectDir).filter((f) => f.endsWith('.md')).map((f) => join('projects', f)),
   ...readdirSync(challengeDir).filter((f) => f.endsWith('.md')).map((f) => join('challenges', f)),
+  ...challengeSectionDirs.flatMap((dir) => readdirSync(join(challengeDir, dir)).filter((f) => f.endsWith('.md')).map((f) => join('challenges', dir, f))),
 ]
 for (const rel of mdFiles) {
   const raw = readFileSync(join(root, rel), 'utf8').replace(/```[\s\S]*?```/g, '')

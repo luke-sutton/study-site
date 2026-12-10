@@ -22,7 +22,8 @@ content/
   questions/<topic-id>.json      quiz questions (topics without a file are "notes only")
   flashcards/<topic-id>.json     flashcards, one file per topic (required for every topic)
   projects/NN-slug.md            project ideas with a --- metadata block (level 1–4, time, stack, summary)
-  challenges/NN-slug.md          coding challenges, one page per pattern (URL /challenges/<slug>)
+  challenges/NN-slug.md          challenge guides, e.g. how to approach an interview (/challenges/<slug>)
+  challenges/NN-section/         a pattern section: index.md intro + NN-slug.md, one challenge per page (/challenges/<section>/<slug>)
 scripts/validate-content.mjs     content checks (incl. challenge steps and internal links), run by `npm run build`
 src/lib/content.ts               loads content via import.meta.glob (notes, questions, flashcards, projects, challenges); codeLangByTopic
 src/lib/markdown.ts              marked + highlight.js renderer: heading ids/TOC, callouts, code tabs, entity decoding
@@ -41,9 +42,10 @@ public/_redirects                SPA fallback for Netlify drag-and-drop deploys 
 - **Language topics share a uniform structure** (javascript, typescript, python, csharp, swift): 01 Getting Started, 02 Variables & Data Types, 03 Operators, 04 Strings, 05 Conditionals, 06 Loops, 07 Functions, 08 Collections, 09 Classes & Objects, 10 Error Handling, 11 Asynchronous Programming, 12 Modules & Packages, then language-specific pages, then **Interview Questions** last. Keep titles/slugs identical so "Compare with" links work. TypeScript pages focus on typing each construct.
 - **Every topic ends with an `Interview Questions` page.**
 - `.NET` is one topic (`dotnet`) covering Minimal APIs, controller APIs and MVC.
+- `reading-code` is a notes + flashcards topic with **no quiz file**: its "What does this print?" practice questions live in each language's quiz (`javascript`, `typescript`, `python`, `csharp`, `swift`), as `text` or `choice` questions with `code`. Run every snippet and check the output matches the answer before adding it.
 - **Code tabs:** 2+ adjacent fenced blocks in *different* languages from {js, ts, python, swift, csharp} render as tabs. Coding Challenge solutions use js/python/swift/csharp; Design Patterns uses csharp/ts. If two adjacent blocks are *not* translations of each other (e.g. server + client), put a sentence between them.
 - Internal links use absolute paths: `[Loops](/notes/javascript/loops)`, `/projects/<slug>`. Check links resolve after edits.
-- **Coding Challenges** (`content/challenges/`, not a notes topic): each problem is a `## Problem name` section with numbered `####` steps: 1. Understand, 2. Clarify, 3. Brute force, 4. Spot the pattern, 5. Pseudocode, 6. Code (tabs), 7. Walk through, 8. Complexity & pitfalls. Easy warm-ups may skip steps 2, 3 or 7, but keep the numbering; 6 and 8 are required. A page with no problems (page 01, the method) shows as "Start here".
+- **Coding Challenges** (`content/challenges/`, not a notes topic): one folder per pattern section (`NN-section/index.md` = intro with `# Title`, `> **Remember:**`, "Spot it when…", "How it works"; node types for Linked Lists/Trees live here). Each challenge is its own `NN-slug.md` with a `---` block (`difficulty: Easy|Medium|Hard`, `pattern`, optional `leetcode`, `summary` = one sentence describing the task) and exactly these sections: `## The task` (plain statement + `- **Input:**` / `- **Output:**` / `- **Rules:**` list), `## Examples` (`**Example 1**`… with an `Input:/Output:` text block and a sentence saying why; include an edge case), `## Solving it step by step` with `### Step 1: Understand` … `### Step 8: Complexity & pitfalls`, then `## Quick recap`. Pseudocode lines are numbered (`1.`, `2.`…) and the code carries matching `// 1.` comments. `npm run validate` enforces this structure.
 - **Projects** sections: Overview (with user stories), What you'll learn (links to notes), Core features (`- [ ]` checklist), Step-by-step plan (`### Step N — …`), Tips & gotchas, Stretch goals, Show it off. Levels: 1 Beginner, 2 Intermediate, 3 Advanced, 4 Expert.
 
 ## Adding a new programming language
@@ -56,7 +58,7 @@ When a new language topic is added (e.g. Go, Kotlin, Rust), it must match the ex
    - Register its syntax highlighting in `src/lib/markdown.ts` (`hljs.registerLanguage` + aliases).
    - Add it to `TAB_LANGS` / `TAB_LABELS` in `src/lib/markdown.ts` so its code blocks can appear in tabs.
    - Add it to `codeLangByTopic` in `src/lib/content.ts` for quiz and flashcard code highlighting.
-3. **Update Coding Challenges:** add a solution in the new language to **every** problem's code tabs in `content/challenges/` (including the ListNode/TreeNode type definitions), and add it to the "Common built-ins across languages" table on page 01. Compile/run and test every new solution before adding it.
+3. **Update Coding Challenges:** add a solution in the new language to **every** challenge's Step 6 code tabs in `content/challenges/*/` (and to the ListNode/TreeNode types in the Linked Lists and Trees `index.md`), and add it to the "Common built-ins across languages" table on page 01. Compile/run and test every new solution before adding it.
 4. Add a quiz file (`content/questions/<id>.json`), a flashcards file (`content/flashcards/<id>.json`), a `topics.json` entry, and update the topic list in `README.md`.
 5. Run `npm run build` and check all internal links resolve.
 
