@@ -13,6 +13,7 @@ import { theme, toggleTheme } from './lib/theme'
       <nav class="main-nav">
         <RouterLink to="/notes" class="nav-link">Notes</RouterLink>
         <RouterLink to="/quiz" class="nav-link">Quiz</RouterLink>
+        <RouterLink to="/flashcards" class="nav-link"><span class="nav-long">Flashcards</span><span class="nav-short">Cards</span></RouterLink>
         <RouterLink to="/projects" class="nav-link">Projects</RouterLink>
         <RouterLink to="/challenges" class="nav-link">Challenges</RouterLink>
       </nav>

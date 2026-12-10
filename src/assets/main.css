@@ -159,6 +159,9 @@ kbd {
   background: var(--bg-elev-2);
   text-decoration: none;
 }
+.nav-short {
+  display: none;
+}
 .nav-link.router-link-active {
   color: var(--heading);
   background: var(--bg-elev-2);
@@ -1289,6 +1292,137 @@ pre.code code {
   font-weight: 700;
 }
 
+/* ============ Flashcards ============ */
+.flashcard-topic {
+  display: block;
+}
+.flashcards-play {
+  max-width: 760px;
+}
+.flashcards-play .quiz-top > * {
+  white-space: nowrap;
+}
+.flashcards-play .quiz-top .pill {
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.flashcard {
+  perspective: 1400px;
+  cursor: pointer;
+  border-radius: 18px;
+  -webkit-tap-highlight-color: transparent;
+}
+.flashcard:focus-visible {
+  outline-offset: 4px;
+}
+.flashcard-inner {
+  display: grid; /* both faces share one cell, so the card is as tall as the longer side */
+  min-height: 340px;
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.flashcard.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+.flashcard-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1.5rem 1.75rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flashcard-face.back {
+  transform: rotateY(180deg);
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-elev));
+}
+.face-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.face-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.face-text {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--heading);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.back .face-text {
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: var(--text);
+}
+.face-text code {
+  background: var(--inline-code-bg);
+  color: var(--inline-code-text);
+  padding: 0.08em 0.35em;
+  border-radius: 5px;
+  font-size: 0.88em;
+}
+.face-body pre.code {
+  margin: 1rem 0 0;
+  text-align: left;
+  cursor: auto;
+}
+.face-hint {
+  text-align: center;
+}
+.flashcard-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.flashcard-foot {
+  text-align: center;
+  min-height: 1.6em;
+  margin: 1rem 0 0;
+}
+/* Dealing the next/previous card */
+.deal-next-enter-active,
+.deal-prev-enter-active {
+  transition:
+    transform 0.22s ease-out,
+    opacity 0.22s ease-out;
+}
+.deal-next-leave-active,
+.deal-prev-leave-active {
+  transition:
+    transform 0.15s ease-in,
+    opacity 0.15s ease-in;
+}
+.deal-next-enter-from,
+.deal-prev-leave-to {
+  transform: translateX(40px);
+  opacity: 0;
+}
+.deal-next-leave-to,
+.deal-prev-enter-from {
+  transform: translateX(-40px);
+  opacity: 0;
+}
+
 /* ============ Responsive ============ */
 @media (max-width: 1100px) {
   .note-body-wrap {
@@ -1351,6 +1485,18 @@ pre.code code {
   .kbd-hint {
     display: none;
   }
+  .flashcard-inner {
+    min-height: 300px;
+  }
+  .flashcard-face {
+    padding: 1.25rem 1.1rem;
+  }
+  .face-text {
+    font-size: 1.15rem;
+  }
+  .back .face-text {
+    font-size: 1.02rem;
+  }
   .pager {
     flex-direction: column;
   }
@@ -1380,19 +1526,68 @@ pre.code code {
   .nav-link {
     padding: 0.4rem 0.6rem;
   }
+  .nav-long {
+    display: none; /* "Flashcards" becomes "Cards" */
+  }
+  .nav-short {
+    display: inline;
+  }
 }
 /* Very narrow phones: four nav links still fit next to the logo and theme toggle */
 @media (max-width: 400px) {
   .header-inner {
     gap: 0.35rem;
+    padding: 0 0.6rem;
   }
   .nav-link {
-    padding: 0.4rem 0.3rem;
-    font-size: 0.85rem;
+    padding: 0.4rem 0.22rem;
+    font-size: 0.8rem;
+  }
+  .theme-toggle {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .flashcard-actions {
+    grid-template-columns: 3.25rem 1fr 3.25rem;
+  }
+  .flashcard-actions .btn-text,
+  .count-word {
+    display: none;
+  }
+  .flashcards-play .quiz-top {
+    gap: 0.6rem;
+  }
+}
+/* Smallest phones (320px): five nav links still fit; if a font is wider, the links scroll rather than push the toggle off */
+@media (max-width: 360px) {
+  .header-inner {
+    gap: 0.25rem;
+  }
+  .brand,
+  .theme-toggle {
+    flex-shrink: 0;
+  }
+  .main-nav {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-link {
+    padding: 0.4rem 0.12rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .notes-sidebar {
+  .notes-sidebar,
+  .flashcard-inner {
+    transition: none;
+  }
+  .deal-next-enter-active,
+  .deal-prev-enter-active,
+  .deal-next-leave-active,
+  .deal-prev-leave-active {
     transition: none;
   }
 }

@@ -59,6 +59,39 @@ for (const t of topics) {
   if (!existsSync(dir) || !readdirSync(dir).some((f) => f.endsWith('.md'))) errors.push(`notes/${t.id}/ has no .md files`)
 }
 
+// Flashcards: content/flashcards/<topic-id>.json, one file per notes topic
+const flashDir = join(root, 'flashcards')
+let flashTotal = 0
+const slugOfNote = (f) => f.replace(/\.md$/, '').replace(/^\d+[-_ ]?/, '')
+for (const t of topics) {
+  const file = join(flashDir, `${t.id}.json`)
+  if (!existsSync(file)) { errors.push(`flashcards/${t.id}.json is missing (every topic needs flashcards)`); continue }
+  let list
+  try {
+    list = JSON.parse(readFileSync(file, 'utf8'))
+  } catch (e) {
+    errors.push(`flashcards/${t.id}.json: invalid JSON – ${e.message}`)
+    continue
+  }
+  if (!Array.isArray(list) || !list.length) { errors.push(`flashcards/${t.id}.json: must be a non-empty array`); continue }
+  const noteDir = join(root, 'notes', t.id)
+  const slugs = new Set(existsSync(noteDir) ? readdirSync(noteDir).filter((f) => f.endsWith('.md')).map(slugOfNote) : [])
+  const seen = new Set()
+  list.forEach((c, i) => {
+    const where = `flashcards/${t.id}.json #${i + 1} ("${String(c.front).slice(0, 50)}")`
+    for (const key of ['front', 'back']) if (typeof c[key] !== 'string' || !c[key].trim()) errors.push(`${where}: "${key}" must be a non-empty string`)
+    for (const key of Object.keys(c)) if (!['front', 'back', 'code', 'lang', 'note'].includes(key)) errors.push(`${where}: unknown field "${key}"`)
+    if (c.note !== undefined && !slugs.has(c.note)) errors.push(`${where}: "note" must be a notes page slug in notes/${t.id}/ (got "${c.note}")`)
+    const key = `${c.front}|${c.code ?? ''}`
+    if (seen.has(key)) errors.push(`${where}: duplicate card`)
+    seen.add(key)
+  })
+  flashTotal += list.length
+}
+if (existsSync(flashDir)) {
+  for (const f of readdirSync(flashDir)) if (f.endsWith('.json') && !ids.has(f.replace(/\.json$/, ''))) errors.push(`flashcards/${f}: not a topic id in topics.json`)
+}
+
 // Projects: content/projects/NN-slug.md with a metadata block and a # title
 const projectDir = join(root, 'projects')
 let projectCount = 0
@@ -99,7 +132,7 @@ if (existsSync(challengeDir)) {
 
 // Internal links: [text](/notes/<topic>/<page>), (/projects/<slug>), (/challenges/<slug>) must point at real pages
 const slugOf = (f) => f.replace(/\.md$/, '').replace(/^\d+[-_ ]?/, '')
-const pages = new Set(['/notes', '/quiz', '/projects', '/challenges'])
+const pages = new Set(['/notes', '/quiz', '/flashcards', '/projects', '/challenges'])
 for (const t of topics) {
   pages.add(`/notes/${t.id}`)
   const dir = join(root, 'notes', t.id)
@@ -134,4 +167,4 @@ if (errors.length) {
   process.exit(1)
 }
 console.log(stats.join('\n'))
-console.log(`✔ ${total} questions OK, ${projectCount} projects OK, ${challengeCount} coding challenges OK (answer is the longest option in ${longestPct}% of multiple-choice questions)`)
+console.log(`✔ ${total} questions OK, ${flashTotal} flashcards OK, ${projectCount} projects OK, ${challengeCount} coding challenges OK (answer is the longest option in ${longestPct}% of multiple-choice questions)`)

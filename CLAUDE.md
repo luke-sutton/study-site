@@ -1,6 +1,6 @@
 # Dev Study — project guide for Claude Code
 
-A static study site for learning web development: **Notes** (Markdown), a **Quiz** (random questions per topic), **Projects** (step-by-step build ideas) and **Coding Challenges** (interview problems grouped by pattern). Vue 3 + Vite + TypeScript, no backend. Deployed to Netlify (free plan) by drag-and-drop of `dist/` or a connected repo.
+A static study site for learning web development: **Notes** (Markdown), a **Quiz** (random questions per topic), **Flashcards** (flip cards per topic), **Projects** (step-by-step build ideas) and **Coding Challenges** (interview problems grouped by pattern). Vue 3 + Vite + TypeScript, no backend. Deployed to Netlify (free plan) by drag-and-drop of `dist/` or a connected repo.
 
 ## Commands
 
@@ -20,14 +20,15 @@ content/
   topics.json                    topic id, name, short, color, description (order = display order)
   notes/<topic-id>/NN-slug.md    one notes page per file; NN = order; slug = URL (/notes/<topic>/<slug>)
   questions/<topic-id>.json      quiz questions (topics without a file are "notes only")
+  flashcards/<topic-id>.json     flashcards, one file per topic (required for every topic)
   projects/NN-slug.md            project ideas with a --- metadata block (level 1–4, time, stack, summary)
   challenges/NN-slug.md          coding challenges, one page per pattern (URL /challenges/<slug>)
 scripts/validate-content.mjs     content checks (incl. challenge steps and internal links), run by `npm run build`
-src/lib/content.ts               loads content via import.meta.glob (notes, questions, projects, challenges, quizTopics)
+src/lib/content.ts               loads content via import.meta.glob (notes, questions, flashcards, projects, challenges); codeLangByTopic
 src/lib/markdown.ts              marked + highlight.js renderer: heading ids/TOC, callouts, code tabs, entity decoding
 src/lib/quiz.ts                  question filtering/picking; typed-answer normalisation
 src/components/MarkdownBody.vue  renders note/project HTML: internal links via router, code-tab switching
-src/views/                       HomeView, NotesView (sidebar, search, mobile drawer, compare links), QuizView, ProjectsView, ChallengesView
+src/views/                       HomeView, NotesView (sidebar, search, mobile drawer, compare links), QuizView, FlashcardsView, ProjectsView, ChallengesView
 public/_redirects                SPA fallback for Netlify drag-and-drop deploys (netlify.toml has the same for repo deploys)
 ```
 
@@ -54,9 +55,9 @@ When a new language topic is added (e.g. Go, Kotlin, Rust), it must match the ex
    - Add its topic id to `LANGUAGES` in `src/views/NotesView.vue` so "Compare with" links appear both ways.
    - Register its syntax highlighting in `src/lib/markdown.ts` (`hljs.registerLanguage` + aliases).
    - Add it to `TAB_LANGS` / `TAB_LABELS` in `src/lib/markdown.ts` so its code blocks can appear in tabs.
-   - Add it to `langByTopic` in `src/views/QuizView.vue` for quiz code highlighting.
+   - Add it to `codeLangByTopic` in `src/lib/content.ts` for quiz and flashcard code highlighting.
 3. **Update Coding Challenges:** add a solution in the new language to **every** problem's code tabs in `content/challenges/` (including the ListNode/TreeNode type definitions), and add it to the "Common built-ins across languages" table on page 01. Compile/run and test every new solution before adding it.
-4. Add a quiz file (`content/questions/<id>.json`), a `topics.json` entry, and update the topic list in `README.md`.
+4. Add a quiz file (`content/questions/<id>.json`), a flashcards file (`content/flashcards/<id>.json`), a `topics.json` entry, and update the topic list in `README.md`.
 5. Run `npm run build` and check all internal links resolve.
 
 ## Quiz questions format
@@ -70,6 +71,15 @@ When a new language topic is added (e.g. Go, Kotlin, Rust), it must match the ex
 - **Don't let the correct answer stand out.** It must not usually be the longest or most detailed option — learners spot that pattern. Write at least two wrong options that are about as long and specific as the answer (plausible but clearly wrong), and keep all six options similar in style (all code, or all phrases of similar length). `npm run validate` reports the percentage of questions where the answer is the longest option; keep it near 1 in 6 (≈17%) and below 25%.
 - Use backticks for code in questions/options. Keep files sorted by difficulty.
 - Typed answers are normalised (case, quotes, spacing around punctuation, trailing `()`), so list genuinely different spellings only.
+
+## Flashcards format
+
+```json
+{ "front": "question", "back": "short answer (1–3 sentences)", "code": "optional, shown under the question", "lang": "optional", "note": "optional notes slug in the same topic" }
+```
+
+- Every topic needs a `content/flashcards/<topic-id>.json` (validate fails otherwise). Aim for ~20–30 cards covering the topic's notes pages.
+- One fact per card; answers short enough to read at a glance. No settings on the Flashcards page: pick a topic, cards are shuffled and reshuffled until the user exits.
 
 ## Verifying changes
 

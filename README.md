@@ -1,6 +1,6 @@
 # Dev Study
 
-A study site with **notes** (written in Markdown), a **quiz** (random multiple-choice and typed-answer questions), step-by-step **projects** and **coding challenges** (interview-style problems grouped by pattern). The notes and quiz cover:
+A study site with **notes** (written in Markdown), a **quiz** (random multiple-choice and typed-answer questions), **flashcards** (flip cards for every topic), step-by-step **projects** and **coding challenges** (interview-style problems grouped by pattern). The notes and quiz cover:
 
 JavaScript · TypeScript · Python · C# · Swift · Vue · .NET (Minimal APIs, controller APIs, MVC) · HTML · CSS · Web Fundamentals · Architecture · Algorithms · MS SQL Server · PostgreSQL · Git
 
@@ -37,6 +37,7 @@ content/
   topics.json                  topic ids, names, colours and descriptions
   notes/<topic-id>/NN-slug.md  one Markdown file per notes page
   questions/<topic-id>.json    the questions for that topic
+  flashcards/<topic-id>.json   the flashcards for that topic
   projects/NN-slug.md          project ideas (with a --- metadata block)
   challenges/NN-slug.md        coding challenges, one page per pattern (/challenges/<slug>)
 ```
@@ -94,8 +95,28 @@ Each topic file is a JSON array. There are two question types:
 
 Run `npm run validate` after editing. It catches invalid JSON, the wrong number of options, duplicate options and other mistakes.
 
+### Flashcards
+
+Each topic has a JSON array of cards in `content/flashcards/<topic-id>.json`. The Flashcards page shows them one at a time in a random order; tapping a card flips it to the answer.
+
+```json
+[
+  {
+    "front": "What is a closure?",
+    "back": "A function together with the variables from the scope it was created in.",
+    "note": "scope-and-closures"
+  }
+]
+```
+
+- `front` (the question) and `back` (the answer) are required. Keep answers short: one to three sentences.
+- `code` (optional) is shown as a highlighted code block under the question; `lang` overrides the language.
+- `note` (optional) is the slug of a notes page in the same topic, shown as a "Read more in the notes" link after flipping.
+- Use `` `backticks` `` and `**bold**` as in questions.
+
 ### Adding a new topic
 
 1. Add an entry to `content/topics.json` (the `id` is used in folder and file names).
 2. Create `content/notes/<id>/01-something.md`.
 3. Create `content/questions/<id>.json`.
+4. Create `content/flashcards/<id>.json` (every topic needs flashcards).

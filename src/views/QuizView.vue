@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { questions, quizTopics as topics, topicById, type Difficulty, type Question } from '@/lib/content'
+import { codeLangByTopic, questions, quizTopics as topics, topicById, type Difficulty, type Question } from '@/lib/content'
 import { checkText, difficultyLabels, filterQuestions, pickQuestions, shuffle, type QuizSettings } from '@/lib/quiz'
 import { highlight, renderInline } from '@/lib/markdown'
 
@@ -84,26 +84,9 @@ const submitted = ref(false)
 const wasCorrect = ref(false)
 const textInput = ref<HTMLInputElement | null>(null)
 
-const langByTopic: Record<string, string> = {
-  javascript: 'javascript',
-  typescript: 'typescript',
-  csharp: 'csharp',
-  dotnet: 'csharp',
-  vue: 'xml',
-  'web-fundamentals': 'http',
-  python: 'python',
-  html: 'xml',
-  css: 'css',
-  git: 'bash',
-  swift: 'swift',
-  architecture: 'plaintext',
-  algorithms: 'javascript',
-  mssql: 'sql',
-  postgres: 'sql',
-}
 const codeHtml = computed(() => {
   if (!q.value?.code) return ''
-  const lang = q.value.lang ?? langByTopic[q.value.topic] ?? 'plaintext'
+  const lang = q.value.lang ?? codeLangByTopic[q.value.topic] ?? 'plaintext'
   return highlight(q.value.code, lang)
 })
 

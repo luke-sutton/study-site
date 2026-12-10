@@ -206,3 +206,52 @@ export const challenges: ChallengePage[] = Object.entries(challengeFiles)
   .sort((a, b) => a.order - b.order)
 
 export const challengeCount = challenges.reduce((sum, c) => sum + c.problems.length, 0)
+
+// ---------- Flashcards ----------
+// content/flashcards/<topic-id>.json: [{ "front": "…", "back": "…", "code"?: "…", "lang"?: "…", "note"?: "<notes slug>" }]
+
+export interface Flashcard {
+  id: string
+  topic: string
+  front: string
+  back: string
+  code?: string
+  lang?: string
+  note?: string
+}
+
+const flashcardFiles = import.meta.glob('/content/flashcards/*.json', {
+  import: 'default',
+  eager: true,
+}) as Record<string, Omit<Flashcard, 'id' | 'topic'>[]>
+
+export const flashcards: Flashcard[] = Object.entries(flashcardFiles).flatMap(([path, list]) => {
+  const topic = path.split('/').pop()!.replace(/\.json$/, '')
+  return list.map((c, i) => ({ ...c, topic, id: `${topic}-${i}` }))
+})
+
+export function flashcardsForTopic(topicId: string): Flashcard[] {
+  return flashcards.filter((c) => c.topic === topicId)
+}
+
+/** Topics that have flashcards, in topics.json order. */
+export const flashcardTopics: Topic[] = topics.filter((t) => flashcardsForTopic(t.id).length > 0)
+
+/** Default highlight.js language for code snippets in each topic's quiz questions and flashcards. */
+export const codeLangByTopic: Record<string, string> = {
+  javascript: 'javascript',
+  typescript: 'typescript',
+  csharp: 'csharp',
+  dotnet: 'csharp',
+  vue: 'xml',
+  'web-fundamentals': 'http',
+  python: 'python',
+  html: 'xml',
+  css: 'css',
+  git: 'bash',
+  swift: 'swift',
+  architecture: 'plaintext',
+  algorithms: 'javascript',
+  mssql: 'sql',
+  postgres: 'sql',
+}
