@@ -10,7 +10,6 @@
 | Node.js API | often none (or `tsc` for TypeScript) | the source plus `node_modules`, often in a container |
 | Python | none, or `pip wheel` / `uv build` for packages | the source plus installed dependencies, often in a container |
 | .NET | `dotnet publish -c Release` | a folder of compiled `.dll` files (or a single executable) |
-| Swift (server) | `swift build -c release` | a compiled executable |
 | Any, containerised | `docker build` | a container image |
 
 A production build usually **minifies** code (shorter names, no spaces), **bundles** many files into a few, removes debugging extras, and turns on optimisations. It's tuned for users, not for reading.

@@ -151,7 +151,7 @@ else {
       const expected = STEPS.map((x, i) => `Step ${i + 1}: ${x}`)
       if (steps.join('|') !== expected.join('|')) errors.push(`${where}: steps should be "### Step 1: Understand" … "### Step 8: Complexity & pitfalls", in order`)
       const code = body.slice(body.indexOf('### Step 6: Code'), body.indexOf('### Step 7:'))
-      for (const lang of ['js', 'python', 'swift', 'csharp']) {
+      for (const lang of ['js', 'python', 'csharp']) {
         if (!code.includes('```' + lang + '\n')) errors.push(`${where}: "Step 6: Code" is missing a ${lang} solution`)
       }
       challengeCount++

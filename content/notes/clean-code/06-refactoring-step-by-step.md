@@ -60,26 +60,6 @@ def process(data):
     return "Paid orders: " + str(c) + ", revenue: " + format(t, ".2f") + ", average: " + format(a, ".2f")
 ```
 
-```swift
-import Foundation   // for String(format:)
-
-func process(_ data: [Order]) -> String {
-    var t = 0.0
-    var c = 0
-    for i in 0..<data.count {
-        if data[i].status == "paid" {
-            if data[i].total > 0 {
-                t = t + data[i].total
-                c += 1
-            }
-        }
-    }
-    var a = 0.0
-    if c > 0 { a = t / Double(c) }
-    return "Paid orders: " + String(c) + ", revenue: " + String(format: "%.2f", t) + ", average: " + String(format: "%.2f", a)
-}
-```
-
 ```csharp
 string Process(List<Order> data)
 {
@@ -154,26 +134,6 @@ def paid_orders_summary(orders):
     totals = [order["total"] for order in orders if is_paid(order)]
     return (f"Paid orders: {len(totals)}, revenue: {sum(totals):.2f}, "
             f"average: {average(totals):.2f}")
-```
-
-```swift
-import Foundation   // for String(format:)
-
-func isPaid(_ order: Order) -> Bool {
-    order.status == "paid" && order.total > 0
-}
-
-func average(_ numbers: [Double]) -> Double {
-    guard !numbers.isEmpty else { return 0 }
-    return numbers.reduce(0, +) / Double(numbers.count)
-}
-
-func paidOrdersSummary(_ orders: [Order]) -> String {
-    let totals = orders.filter(isPaid).map(\.total)
-    let revenue = totals.reduce(0, +)
-    return "Paid orders: \(totals.count), revenue: \(String(format: "%.2f", revenue)), "
-        + "average: \(String(format: "%.2f", average(totals)))"
-}
 ```
 
 ```csharp

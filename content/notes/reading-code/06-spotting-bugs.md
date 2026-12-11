@@ -28,11 +28,11 @@ if (role = 'admin') {       // sets role to 'admin', which is truthy
 }
 ```
 
-**Fix:** `if (role === 'admin')`. Python, Swift and C# refuse to compile this mistake, which is one reason they're easier to read safely.
+**Fix:** `if (role === 'admin')`. Python and C# refuse to compile this mistake, which is one reason they're easier to read safely.
 
 ## Integer division
 
-Dividing two whole numbers gives a **whole number** in C#, Swift and Java (the remainder is thrown away). Python's `//` does the same; its `/` always gives a decimal.
+Dividing two whole numbers gives a **whole number** in C# and Java (the remainder is thrown away). Python's `//` does the same; its `/` always gives a decimal.
 
 ```csharp
 int total = 7;
@@ -45,7 +45,7 @@ The division `7 / 2` happens **first**, with whole numbers, giving 3. Only then 
 
 ## Ignoring a return value
 
-Strings are **immutable** in all four languages, so string methods **return a new string** instead of changing the original. Calling one without keeping the result does nothing.
+Strings are **immutable** in JavaScript, Python and C#, so string methods **return a new string** instead of changing the original. Calling one without keeping the result does nothing.
 
 ```python
 name = "  Ada  "
@@ -94,14 +94,14 @@ function average(nums) {
 console.log(average([]))   // NaN (0 / 0)
 ```
 
-A missing value is just as dangerous. This Swift line crashes, because the key isn't there:
+A missing value is just as dangerous. This Python line crashes, because the key isn't there:
 
-```swift
-let stock = ["apples": 4]
-let pears = stock["pears"]!   // crashes: there's no "pears" key, and ! forces it
+```python
+stock = {"apples": 4}
+pears = stock["pears"]   # KeyError: 'pears'
 ```
 
-**Fixes:** add a guard clause for the empty list, and use `??` or `if let` instead of `!` for values that might be missing.
+**Fixes:** add a guard clause for the empty list, and use `.get("pears", 0)` (Python), `??` (JavaScript and C#) or a `TryGetValue` check for values that might be missing.
 
 ## A checklist for reading code for bugs
 

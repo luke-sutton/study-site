@@ -100,17 +100,6 @@ def max_profit(prices: list[int]) -> int:
     return best                                  # 5.
 ```
 
-```swift
-func maxProfit(_ prices: [Int]) -> Int {
-    var lowest = Int.max, best = 0                   // 1.
-    for price in prices {                            // 2.
-        if price < lowest { lowest = price }         // 3.
-        else { best = max(best, price - lowest) }    // 4.
-    }
-    return best                                      // 5.
-}
-```
-
 ```csharp
 public int MaxProfit(int[] prices)
 {

@@ -36,15 +36,6 @@ for w in words:
 print(initials)   # RTC
 ```
 
-```swift
-let words = ["read", "the", "code"]
-var initials = ""
-for w in words {
-    initials += w.prefix(1).uppercased()
-}
-print(initials)   // RTC
-```
-
 ```csharp
 string[] words = { "read", "the", "code" };
 string initials = "";
@@ -74,15 +65,6 @@ counts = {}
 for v in votes:
     counts[v] = counts.get(v, 0) + 1
 print(counts["red"])   # 3
-```
-
-```swift
-let votes = ["red", "blue", "red", "green", "red"]
-var counts: [String: Int] = [:]
-for v in votes {
-    counts[v, default: 0] += 1
-}
-print(counts["red"]!)   // 3
 ```
 
 ```csharp
@@ -115,15 +97,6 @@ for t in temps:
     if t > warmest:
         warmest = t
 print(warmest)   # 23
-```
-
-```swift
-let temps = [12, 19, 7, 23, 15]
-var warmest = temps[0]
-for t in temps where t > warmest {
-    warmest = t
-}
-print(warmest)   // 23
 ```
 
 ```csharp
@@ -163,18 +136,6 @@ print(first_negative([3, -2, 5, -8]))   # -2
 print(first_negative([1, 2]))           # None
 ```
 
-```swift
-func firstNegative(_ nums: [Int]) -> Int? {
-    for n in nums where n < 0 {
-        return n             // found it: stop
-    }
-    return nil               // looked at everything: no match
-}
-
-print(firstNegative([3, -2, 5, -8]) ?? "none")   // -2
-print(firstNegative([1, 2]) ?? "none")           // none
-```
-
 ```csharp
 int? FirstNegative(int[] nums)
 {
@@ -209,15 +170,6 @@ total = sum(doubled)
 print(total)                                  # 80
 ```
 
-```swift
-let prices = [5, 12, 8, 20]
-let total = prices
-    .filter { $0 >= 8 }       // [12, 8, 20]
-    .map { $0 * 2 }           // [24, 16, 40]
-    .reduce(0, +)
-print(total)                  // 80
-```
-
 ```csharp
 int[] prices = { 5, 12, 8, 20 };
 int total = prices
@@ -227,7 +179,7 @@ int total = prices
 Console.WriteLine(total);     // 80
 ```
 
-| Step | JavaScript / Swift | Python | C# (LINQ) |
+| Step | JavaScript | Python | C# (LINQ) |
 |---|---|---|---|
 | Keep some | `filter` | `if` in a comprehension | `Where` |
 | Change each | `map` | the expression at the start of a comprehension | `Select` |

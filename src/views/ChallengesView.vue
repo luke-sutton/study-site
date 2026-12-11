@@ -161,7 +161,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
       <h1>Coding Challenges</h1>
       <p class="lead">
         Interview-style problems grouped by pattern. Each challenge has its own page: a clear task, worked examples, then
-        the solution broken into the same 8 steps, with code in JavaScript, Python, Swift and C#.
+        the solution broken into the same 8 steps, with code in JavaScript, Python and C#.
       </p>
       <p class="muted small">{{ challengeCount }} challenges in {{ challengeSections.length }} sections</p>
     </section>

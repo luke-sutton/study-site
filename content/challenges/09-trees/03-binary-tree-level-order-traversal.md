@@ -10,7 +10,7 @@ summary: List a binary tree's values level by level, from top to bottom and left
 
 Write a function `levelOrder(root)` that returns the tree's values **level by level**: first the root, then its children, then their children, and so on. Within each level, list the values **left to right**. Each level is its own list.
 
-The tree is made of these nodes (see [Trees](/challenges/trees) for all four languages):
+The tree is made of these nodes (see [Trees](/challenges/trees) for all three languages):
 
 ```text
 class TreeNode { val, left, right }      left and right are child nodes, or null
@@ -87,7 +87,7 @@ The key trick: at the start of each round, the queue holds **exactly one level**
 
 ### Step 6: Code
 
-The numbered comments match the pseudocode lines. JavaScript and Swift don't have a fast built-in queue, so they build the **next level in a new list** instead of taking items off the front. It's the same idea.
+The numbered comments match the pseudocode lines. JavaScript doesn't have a fast built-in queue, so they build the **next level in a new list** instead of taking items off the front. It's the same idea.
 
 ```js
 function levelOrder(root) {
@@ -128,26 +128,6 @@ def level_order(root: TreeNode | None) -> list[list[int]]:
                 queue.append(node.right)
         result.append(level)                     # 10.
     return result                                # 11.
-```
-
-```swift
-func levelOrder(_ root: TreeNode?) -> [[Int]] {
-    guard let root else { return [] }            // 1.
-    var result: [[Int]] = []                     // 2.
-    var queue = [root]
-    while !queue.isEmpty {                       // 3.
-        var level: [Int] = []                    // 5.
-        var next: [TreeNode] = []
-        for node in queue {                      // 4. and 6. every node in this level
-            level.append(node.val)               // 8.
-            if let left = node.left { next.append(left) }     // 9.
-            if let right = node.right { next.append(right) }
-        }
-        result.append(level)                     // 10.
-        queue = next
-    }
-    return result                                // 11.
-}
 ```
 
 ```csharp

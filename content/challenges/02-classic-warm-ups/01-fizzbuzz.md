@@ -109,19 +109,6 @@ def fizz_buzz(n: int) -> list[str]:
     return result                        # 7.
 ```
 
-```swift
-func fizzBuzz(_ n: Int) -> [String] {
-    var result: [String] = []                        // 1.
-    for i in 1...n {                                 // 2.
-        if i % 15 == 0 { result.append("FizzBuzz") } // 3. check "both" first
-        else if i % 3 == 0 { result.append("Fizz") } // 4.
-        else if i % 5 == 0 { result.append("Buzz") } // 5.
-        else { result.append(String(i)) }            // 6.
-    }
-    return result                                    // 7.
-}
-```
-
 ```csharp
 public IList<string> FizzBuzz(int n)
 {

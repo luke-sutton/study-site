@@ -107,20 +107,6 @@ def is_anagram(s: str, t: str) -> bool:
     return True                              # 7.
 ```
 
-```swift
-func isAnagram(_ s: String, _ t: String) -> Bool {
-    guard s.count == t.count else { return false }   // 1.
-    var counts: [Character: Int] = [:]               // 2.
-    for c in s { counts[c, default: 0] += 1 }        // 3.
-    for c in t {                                     // 4.
-        let left = counts[c, default: 0] - 1         // 5.
-        if left < 0 { return false }                 // 6.
-        counts[c] = left
-    }
-    return true                                      // 7.
-}
-```
-
 ```csharp
 public bool IsAnagram(string s, string t)
 {

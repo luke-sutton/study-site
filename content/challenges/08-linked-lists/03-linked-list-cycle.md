@@ -12,7 +12,7 @@ Normally the last node of a linked list points to `null`. In a list with a **cyc
 
 Write a function `hasCycle(head)` that returns `true` if the list has a cycle and `false` if it ends.
 
-The list is made of these nodes (see [Linked Lists](/challenges/linked-lists) for all four languages):
+The list is made of these nodes (see [Linked Lists](/challenges/linked-lists) for all three languages):
 
 ```text
 class ListNode { val, next }      next is the following node, or null at the end
@@ -112,18 +112,6 @@ def has_cycle(head: ListNode | None) -> bool:
         if slow is fast:                 # 5. "is" checks it's the same object
             return True
     return False                         # 6.
-```
-
-```swift
-func hasCycle(_ head: ListNode?) -> Bool {
-    var slow = head, fast = head             // 1.
-    while let next = fast?.next {            // 2.
-        slow = slow?.next                    // 3.
-        fast = next.next                     // 4.
-        if slow === fast { return true }     // 5. === compares identity
-    }
-    return false                             // 6.
-}
 ```
 
 ```csharp

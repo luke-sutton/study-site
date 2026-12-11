@@ -56,30 +56,17 @@ All three share the same host, configuration, dependency injection and middlewar
 
 ## Configuration
 
-```json
-// appsettings.json
-{
-  "ConnectionStrings": { "Default": "Server=.;Database=Shop;Trusted_Connection=True" },
-  "Email": { "From": "noreply@example.com", "RetryCount": 3 }
-}
-```
+Settings come from `appsettings.json`, `appsettings.{Environment}.json`, User Secrets, **environment variables** and the command line, and **later sources override earlier ones**. Bind sections to classes with the **options pattern**:
 
 ```csharp
-// Options pattern — strongly typed config
-public class EmailOptions { public string From { get; set; } = ""; public int RetryCount { get; set; } }
-
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
 
-public class Mailer(IOptions<EmailOptions> options) { ... options.Value.From ... }
+public class Mailer(IOptions<EmailOptions> options) { /* options.Value.From */ }
 ```
 
-Configuration sources are layered — **later sources override earlier ones**: `appsettings.json` → `appsettings.{Environment}.json` → User Secrets (dev) → environment variables → command-line args.
+`ASPNETCORE_ENVIRONMENT` (`Development`, `Staging` or `Production`, the default) decides which settings file is loaded; check it with `app.Environment.IsDevelopment()`. More in [Configuration & Environment Variables](/notes/dotnet/configuration-and-environment-variables).
 
-> **Warning:** Never commit secrets. Use **User Secrets** in development and a vault (e.g. Azure Key Vault) or environment variables in production.
-
-## Environments
-
-`ASPNETCORE_ENVIRONMENT` = `Development`, `Staging` or `Production` (the default). Check with `app.Environment.IsDevelopment()`.
+> **Warning:** Never commit secrets. Use **User Secrets** in development and environment variables or a vault (e.g. Azure Key Vault) in production.
 
 ## Logging
 
@@ -90,7 +77,7 @@ public class OrderService(ILogger<OrderService> logger)
 }
 ```
 
-Use **message templates** (`{OrderId}`) rather than string interpolation so logs stay structured and searchable.
+Use **message templates** (`{OrderId}`) rather than string interpolation so logs stay structured and searchable. More in [Logging](/notes/dotnet/logging).
 
 ## Quick recap
 

@@ -27,17 +27,6 @@ for item in basket:
 # after cake: total=7
 ```
 
-```swift
-let basket = [(name: "tea", price: 3), (name: "cake", price: 4)]
-var total = 0
-for item in basket {
-    total += item.price
-    print("after \(item.name): total=\(total)")
-}
-// after tea: total=3
-// after cake: total=7
-```
-
 ```csharp
 var basket = new[] { (Name: "tea", Price: 3), (Name: "cake", Price: 4) };
 int total = 0;
@@ -100,7 +89,7 @@ INFO order placed: 1234
 WARNING stock low for tea
 ```
 
-In C#, ASP.NET Core gives you an `ILogger` (see [.NET](/notes/dotnet)). In Swift, use `Logger` from the `os` framework. In Node.js, libraries such as **pino** write structured logs.
+In C#, ASP.NET Core gives you an `ILogger` (see [.NET](/notes/dotnet)). In Node.js, libraries such as **pino** write structured logs.
 
 ## Good log messages
 

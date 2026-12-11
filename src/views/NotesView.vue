@@ -15,7 +15,7 @@ const rendered = computed(() => (note.value ? renderNote(note.value.body) : null
 
 // The programming languages share the same page names (Loops, Functions…),
 // so a language page links to the same page in the other languages.
-const LANGUAGES = ['javascript', 'typescript', 'python', 'csharp', 'swift']
+const LANGUAGES = ['javascript', 'typescript', 'python', 'csharp']
 const related = computed(() =>
   note.value && LANGUAGES.includes(topicId.value)
     ? notes.filter((n) => n.slug === note.value!.slug && n.topic !== topicId.value && LANGUAGES.includes(n.topic))

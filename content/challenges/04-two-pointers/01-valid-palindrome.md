@@ -111,22 +111,6 @@ def is_palindrome(s: str) -> bool:
     return True                                              # 7.
 ```
 
-```swift
-func isPalindrome(_ s: String) -> Bool {
-    let chars = Array(s)                     // an Array lets us use whole-number indexes
-    let isAlnum = { (c: Character) in c.isLetter || c.isNumber }
-    var left = 0, right = chars.count - 1                                    // 1.
-    while left < right {                                                     // 2.
-        while left < right && !isAlnum(chars[left]) { left += 1 }            // 3.
-        while left < right && !isAlnum(chars[right]) { right -= 1 }          // 4.
-        if chars[left].lowercased() != chars[right].lowercased() { return false }   // 5.
-        left += 1                                                            // 6.
-        right -= 1
-    }
-    return true                                                              // 7.
-}
-```
-
 ```csharp
 public bool IsPalindrome(string s)
 {
@@ -156,7 +140,7 @@ public bool IsPalindrome(string s)
 
 ### Step 8: Complexity & pitfalls
 
-- **Time O(n)**: each pointer moves across the string at most once. **Space O(1)** (Swift's `Array(s)` uses O(n), because Swift strings can't be indexed by whole numbers).
+- **Time O(n)**: each pointer moves across the string at most once. **Space O(1)**.
 - **Pitfall:** keep `left < right` **inside** the skipping loops too. Without it, a string of only punctuation runs off the end.
 - **Pitfall:** forgetting digits count, so `"1a1"` must be `true`.
 

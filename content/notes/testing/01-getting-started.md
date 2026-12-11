@@ -54,7 +54,6 @@ Unit tests are cheap, fast and pinpoint problems precisely, so write lots of the
 |---|---|---|
 | JavaScript / TypeScript | **Vitest**, Jest | `npx vitest` |
 | Python | **pytest** (and the built-in `unittest`) | `pytest` |
-| Swift | **Swift Testing**, XCTest | `swift test`, or Cmd + U in Xcode |
 | C# | **xUnit**, NUnit, MSTest | `dotnet test` |
 | Browser end-to-end | **Playwright**, Cypress | `npx playwright test` |
 
@@ -65,4 +64,4 @@ The ideas on these pages are the same in every framework; only the syntax change
 - A test arranges input, acts by running code, and asserts on the result.
 - Tests catch regressions, make change safe and document behaviour.
 - Pyramid: many unit tests, some integration tests, few end-to-end tests.
-- Vitest, pytest, Swift Testing and xUnit all work the same way.
+- Vitest, pytest and xUnit all work the same way.

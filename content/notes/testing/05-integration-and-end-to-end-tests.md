@@ -59,7 +59,6 @@ test('a shopper can add an item and see it in the basket', async ({ page }) => {
 |---|---|
 | **Playwright** | Chrome, Firefox and Safari engines; waits automatically; records traces and videos of failures |
 | **Cypress** | runs inside the browser with an interactive runner; very beginner-friendly |
-| **XCUITest** | UI tests for iOS apps, in Xcode |
 
 Use E2E tests for the **few journeys that must never break**: signing up, logging in, checking out. Don't try to test every detail through the browser; that's what unit tests are for.
 

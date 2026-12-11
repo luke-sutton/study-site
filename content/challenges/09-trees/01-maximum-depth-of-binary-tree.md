@@ -10,7 +10,7 @@ summary: Count how many nodes are on the longest path from the top of a binary t
 
 Write a function `maxDepth(root)` that returns the **maximum depth** of a binary tree: the number of nodes on the **longest path from the root down to a leaf** (a node with no children).
 
-The tree is made of these nodes (see [Trees](/challenges/trees) for all four languages):
+The tree is made of these nodes (see [Trees](/challenges/trees) for all three languages):
 
 ```text
 class TreeNode { val, left, right }      left and right are child nodes, or null
@@ -105,15 +105,6 @@ def max_depth(root: TreeNode | None) -> int:      # 1.
     left = max_depth(root.left)                   # 3.
     right = max_depth(root.right)                 # 4.
     return 1 + max(left, right)                   # 5.
-```
-
-```swift
-func maxDepth(_ root: TreeNode?) -> Int {         // 1.
-    guard let root else { return 0 }              // 2.
-    let left = maxDepth(root.left)                // 3.
-    let right = maxDepth(root.right)              // 4.
-    return 1 + max(left, right)                   // 5.
-}
 ```
 
 ```csharp

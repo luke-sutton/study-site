@@ -83,7 +83,7 @@ const { mutate } = useMutation({
 })
 ```
 
-Rule of thumb: **Pinia** for client/UI state; a query library (or composables) for **server** data.
+Rule of thumb: **Pinia** for client/UI state; a query library (or composables) for **server** data. [Caching Data](/notes/vue/caching-data) explains `staleTime` and invalidation.
 
 ## Forms that submit to an API
 
@@ -98,6 +98,7 @@ async function submit() {
     title.value = ''
   } catch (e) {
     // map a 400 ValidationProblemDetails { errors: { Title: ['Required'] } } to field errors
+    // (see Form & Input Validation)
   } finally {
     saving.value = false
   }
@@ -105,6 +106,19 @@ async function submit() {
 ```
 
 Disable the submit button while saving to avoid double submissions.
+
+## Versioned APIs
+
+Many APIs put a **version** in the URL (`/api/v1/…`) so they can change without breaking older apps (see [API Versioning](/notes/dotnet/api-versioning) in .NET). Keep the version in **one place**, your API client, so moving to v2 is a single change:
+
+```ts
+// src/api/client.ts
+const BASE_URL = `${import.meta.env.VITE_API_URL}/api/v1`
+```
+
+- When a new version arrives, move one area of the app at a time if you need to; a second client with `/api/v2` can live alongside the first while you switch.
+- Watch for `api-deprecated-versions` or `Sunset` headers in responses: they're the API telling you to move.
+- A web app is usually deployed **with** its API, so it can switch versions on release day. Mobile apps and other teams' code can't, which is why the old version stays for a while.
 
 ## Development proxy
 

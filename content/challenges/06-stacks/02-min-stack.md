@@ -136,20 +136,6 @@ class MinStack:
         return self.items[-1][1]
 ```
 
-```swift
-struct MinStack {
-    private var items: [(value: Int, min: Int)] = []      // 1.
-
-    mutating func push(_ x: Int) {                        // 2.
-        let currentMin = items.last.map { Swift.min(x, $0.min) } ?? x
-        items.append((x, currentMin))
-    }
-    mutating func pop() { items.removeLast() }            // 3.
-    func top() -> Int { items.last!.value }               // 4.
-    func getMin() -> Int { items.last!.min }              // 5.
-}
-```
-
 ```csharp
 public class MinStack
 {

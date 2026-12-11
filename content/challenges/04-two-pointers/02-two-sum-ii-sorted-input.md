@@ -112,19 +112,6 @@ def two_sum_sorted(numbers: list[int], target: int) -> list[int]:
     return []                                     # 7.
 ```
 
-```swift
-func twoSumSorted(_ numbers: [Int], _ target: Int) -> [Int] {
-    var left = 0, right = numbers.count - 1                  // 1.
-    while left < right {                                     // 2.
-        let sum = numbers[left] + numbers[right]             // 3.
-        if sum == target { return [left + 1, right + 1] }    // 4. 1-based
-        if sum < target { left += 1 }                        // 5.
-        else { right -= 1 }                                  // 6.
-    }
-    return []                                                // 7.
-}
-```
-
 ```csharp
 public int[] TwoSumSorted(int[] numbers, int target)
 {

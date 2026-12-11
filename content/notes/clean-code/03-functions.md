@@ -73,14 +73,6 @@ def shipping_cost(order):
     return 4.99 if order["total"] < 50 else 0
 ```
 
-```swift
-func shippingCost(_ order: Order?) throws -> Double {
-    guard let order else { throw OrderError.missing }
-    guard !order.items.isEmpty else { return 0 }
-    return order.total < 50 ? 4.99 : 0
-}
-```
-
 ```csharp
 decimal ShippingCost(Order? order)
 {
@@ -109,7 +101,7 @@ createBooking({
 })
 ```
 
-Python and Swift solve the same problem with **named arguments** (`create_booking(name="Ann", adults=2)`, `createBooking(name: "Ann", adults: 2)`), and C# has named arguments too.
+Python solves the same problem with **named arguments** (`create_booking(name="Ann", adults=2)`), and C# has named arguments too (`CreateBooking(name: "Ann", adults: 2)`).
 
 > **Gotcha:** A **boolean parameter** often means a function does two different things: `render(true)`. Prefer two clearly named functions, `renderPreview()` and `renderFinal()`, or at least a named option.
 

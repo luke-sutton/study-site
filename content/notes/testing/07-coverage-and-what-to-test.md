@@ -10,7 +10,6 @@ A coverage tool records which lines (and branches) run while your tests run, and
 |---|---|
 | JavaScript (Vitest) | `npx vitest run --coverage` |
 | Python | `pytest --cov` (with the `pytest-cov` plugin) |
-| Swift | `swift test --enable-code-coverage`, or the Coverage tab in Xcode |
 | C# | `dotnet test --collect:"XPlat Code Coverage"` |
 
 | Measure | Counts |

@@ -10,7 +10,7 @@ summary: Join two sorted linked lists into one sorted list by re-linking their n
 
 You're given the heads of two linked lists, `a` and `b`. Each list is **sorted from smallest to largest**. Write a function `mergeTwoLists(a, b)` that joins them into **one sorted list** by re-linking the existing nodes, and returns its head.
 
-The lists are made of these nodes (see [Linked Lists](/challenges/linked-lists) for all four languages):
+The lists are made of these nodes (see [Linked Lists](/challenges/linked-lists) for all three languages):
 
 ```text
 class ListNode { val, next }      next is the following node, or null at the end
@@ -106,21 +106,6 @@ def merge_two_lists(a: ListNode | None, b: ListNode | None) -> ListNode | None:
         tail = tail.next                    # 5.
     tail.next = a or b                      # 6.
     return dummy.next                       # 7.
-```
-
-```swift
-func mergeTwoLists(_ list1: ListNode?, _ list2: ListNode?) -> ListNode? {
-    let dummy = ListNode(0)                               // 1.
-    var tail = dummy
-    var a = list1, b = list2
-    while let x = a, let y = b {                          // 2.
-        if x.val <= y.val { tail.next = x; a = x.next }   // 3.
-        else { tail.next = y; b = y.next }                // 4.
-        tail = tail.next!                                 // 5.
-    }
-    tail.next = a ?? b                                    // 6.
-    return dummy.next                                     // 7.
-}
 ```
 
 ```csharp

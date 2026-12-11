@@ -68,17 +68,6 @@ def add_vat(price: float, rate: float) -> float:
     return price * (1 + rate)
 ```
 
-```swift
-/// Calculates the price including VAT.
-/// - Parameters:
-///   - price: The price before VAT, in pounds.
-///   - rate: The VAT rate as a decimal, e.g. 0.2 for 20%.
-/// - Returns: The price including VAT.
-func addVat(_ price: Double, rate: Double) -> Double {
-    price * (1 + rate)
-}
-```
-
 ```csharp
 /// <summary>Calculates the price including VAT.</summary>
 /// <param name="price">The price before VAT, in pounds.</param>
@@ -101,7 +90,6 @@ Spacing, quotes, line length and bracket style matter for consistency, but they'
 |---|---|---|
 | JavaScript / TypeScript | **Prettier** | **ESLint** |
 | Python | **Black** or **Ruff** (`ruff format`) | **Ruff**, Pylint |
-| Swift | **swift-format**, SwiftFormat | **SwiftLint** |
 | C# | `dotnet format` (driven by `.editorconfig`) | Roslyn analysers (built into the compiler) |
 
 Set your editor to **format on save**, commit the tool's config file so everyone uses the same settings, and run the checks in **CI** so unformatted code can't be merged. (See [CI/CD Pipelines](/notes/devops/ci-cd-pipelines).)

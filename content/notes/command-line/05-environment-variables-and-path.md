@@ -45,12 +45,6 @@ import os
 port = int(os.environ.get("PORT", "3000"))
 ```
 
-```swift
-import Foundation
-
-let port = ProcessInfo.processInfo.environment["PORT"] ?? "3000"
-```
-
 ```csharp
 string port = Environment.GetEnvironmentVariable("PORT") ?? "3000";
 ```

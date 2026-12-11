@@ -103,19 +103,6 @@ def fib(n: int) -> int:
     return current                             # 6.
 ```
 
-```swift
-func fib(_ n: Int) -> Int {
-    if n < 2 { return n }                      // 1.
-    var previous = 0, current = 1              // 2.
-    for _ in 2...n {                           // 3.
-        let next = previous + current          // 4.
-        previous = current                     // 5.
-        current = next
-    }
-    return current                             // 6.
-}
-```
-
 ```csharp
 public long Fib(int n)
 {

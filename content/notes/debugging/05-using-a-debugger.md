@@ -41,7 +41,6 @@ The panels you'll use:
 | Node.js | VS Code's JavaScript Debug Terminal, or `node --inspect` | run your script from a **JavaScript Debug Terminal** in VS Code |
 | Python | VS Code / PyCharm, or the built-in **pdb** | add `breakpoint()` on a line and run the script |
 | C# | Visual Studio, Rider, or VS Code with C# Dev Kit | press F5 with a breakpoint set |
-| Swift | Xcode (built on **LLDB**) | click the line-number gutter, then run (Cmd + R) |
 
 Two lines of code can start the debugger for you:
 

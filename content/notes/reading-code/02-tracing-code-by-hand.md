@@ -36,15 +36,6 @@ b = temp
 print(a, b)   # 5 3
 ```
 
-```swift
-var a = 3
-var b = 5
-let temp = a
-a = b
-b = temp
-print(a, b)   // 5 3
-```
-
 ```csharp
 int a = 3;
 int b = 5;
@@ -88,16 +79,6 @@ while n > 1:
 print(result)   # 24
 ```
 
-```swift
-var n = 4
-var result = 1
-while n > 1 {
-    result *= n
-    n -= 1
-}
-print(result)   // 24
-```
-
 ```csharp
 int n = 4;
 int result = 1;
@@ -128,7 +109,7 @@ It prints `24`. Having traced it, you can also say what it **does**: it multipli
 
 ## Let the debugger draw the table
 
-A **debugger** is a trace table that fills itself in. Every editor has one (VS Code, Rider, Xcode, PyCharm, and the browser's DevTools):
+A **debugger** is a trace table that fills itself in. Every editor has one (VS Code, Rider, PyCharm, and the browser's DevTools):
 
 | Action | What it does |
 |---|---|

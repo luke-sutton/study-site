@@ -101,20 +101,6 @@ def two_sum(nums: list[int], target: int) -> list[int]:
     return []                            # 6.
 ```
 
-```swift
-func twoSum(_ nums: [Int], _ target: Int) -> [Int] {
-    var seen: [Int: Int] = [:]               // 1. number → index
-    for (i, n) in nums.enumerated() {        // 2.
-        let need = target - n                // 3.
-        if let j = seen[need] {              // 4.
-            return [j, i]
-        }
-        seen[n] = i                          // 5.
-    }
-    return []                                // 6.
-}
-```
-
 ```csharp
 public int[] TwoSum(int[] nums, int target)
 {

@@ -18,11 +18,11 @@ after:  push 1        push 2        push 3        pop() → 3
         [1] ← top     [1]           [1]           [1]
 ```
 
-| | JavaScript | Python | Swift | C# |
-|---|---|---|---|---|
-| Stack | array | list | array | `Stack<T>` |
-| Push | `push(x)` | `append(x)` | `append(x)` | `Push(x)` |
-| Pop | `pop()` | `pop()` | `popLast()` | `Pop()` |
-| Look at the top | `at(-1)` | `[-1]` | `last` | `Peek()` |
+| | JavaScript | Python | C# |
+|---|---|---|---|
+| Stack | array | list | `Stack<T>` |
+| Push | `push(x)` | `append(x)` | `Push(x)` |
+| Pop | `pop()` | `pop()` | `Pop()` |
+| Look at the top | `at(-1)` | `[-1]` | `Peek()` |
 
 Always check the stack **isn't empty** before you pop.

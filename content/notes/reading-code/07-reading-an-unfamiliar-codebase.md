@@ -14,7 +14,6 @@ Before opening any code:
    | `package.json` | JavaScript / TypeScript (scripts, dependencies) |
    | `requirements.txt`, `pyproject.toml` | Python |
    | `*.csproj`, `*.sln` | C# / .NET |
-   | `Package.swift`, `*.xcodeproj` | Swift |
 
 3. **Skim the folder structure.** Names like `components/`, `routes/`, `controllers/`, `models/`, `services/` and `tests/` tell you how the code is split up.
 4. **Run it.** Click around, and note what the app does before you read how it does it.
@@ -30,7 +29,6 @@ The **entry point** is where the program starts. Everything else is reached from
 | Python script | the file with `if __name__ == "__main__":` |
 | Django / Flask | `manage.py` / `app.py`, then the URL routes |
 | .NET | `Program.cs` |
-| SwiftUI app | the type marked `@main` |
 
 ## Follow one feature end to end
 

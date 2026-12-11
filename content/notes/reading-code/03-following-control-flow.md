@@ -33,18 +33,6 @@ print(describe(30))   # hot
 print(describe(15))   # cool
 ```
 
-```swift
-func describe(_ temp: Int) -> String {
-    if temp > 25 { return "hot" }
-    else if temp > 15 { return "warm" }
-    else if temp > 5 { return "cool" }
-    else { return "cold" }
-}
-
-print(describe(30))   // hot
-print(describe(15))   // cool
-```
-
 ```csharp
 string Describe(int temp)
 {
@@ -89,18 +77,6 @@ print(average([]))          # 0
 print(average([2, 4, 9]))   # 5.0
 ```
 
-```swift
-func average(_ nums: [Double]) -> Double {
-    guard !nums.isEmpty else { return 0 }    // guard clause
-    var total = 0.0
-    for n in nums { total += n }
-    return total / Double(nums.count)
-}
-
-print(average([]))          // 0.0
-print(average([2, 4, 9]))   // 5.0
-```
-
 ```csharp
 double Average(int[] nums)
 {
@@ -128,9 +104,6 @@ The first question for any loop is **how many times does it run, and with which 
 | Python | `range(5)` | 0, 1, 2, 3, 4 |
 | Python | `range(1, 6)` | 1, 2, 3, 4, 5 (the end is **excluded**) |
 | Python | `range(0, 10, 3)` | 0, 3, 6, 9 |
-| Swift | `0..<5` | 0, 1, 2, 3, 4 |
-| Swift | `1...5` | 1, 2, 3, 4, 5 (the end is **included**) |
-| Swift | `stride(from: 10, to: 0, by: -3)` | 10, 7, 4, 1 |
 
 A `while` loop runs **as long as** its condition is true. To read one, find what changes inside the loop that will eventually make the condition false. If nothing does, it loops forever.
 
@@ -160,17 +133,6 @@ for r in readings:
         continue            # skip negatives
     total += r
 print(total)   # 11
-```
-
-```swift
-let readings = [4, 7, -1, 9, -3]
-var total = 0
-for r in readings {
-    if r == 9 { break }        // stop at 9
-    if r < 0 { continue }      // skip negatives
-    total += r
-}
-print(total)   // 11
 ```
 
 ```csharp
@@ -211,15 +173,6 @@ for row in range(1, 3):
     for col in range(1, 4):
         print(f"{row},{col}")
 # 1,1  1,2  1,3  2,1  2,2  2,3   (6 lines: 2 × 3)
-```
-
-```swift
-for row in 1...2 {
-    for col in 1...3 {
-        print("\(row),\(col)")
-    }
-}
-// 1,1  1,2  1,3  2,1  2,2  2,3   (6 lines: 2 × 3)
 ```
 
 ```csharp

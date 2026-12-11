@@ -11,7 +11,6 @@ import bash from 'highlight.js/lib/languages/bash'
 import plaintext from 'highlight.js/lib/languages/plaintext'
 import http from 'highlight.js/lib/languages/http'
 import python from 'highlight.js/lib/languages/python'
-import swift from 'highlight.js/lib/languages/swift'
 import yaml from 'highlight.js/lib/languages/yaml'
 import dockerfile from 'highlight.js/lib/languages/dockerfile'
 import powershell from 'highlight.js/lib/languages/powershell'
@@ -27,7 +26,6 @@ hljs.registerLanguage('bash', bash)
 hljs.registerLanguage('plaintext', plaintext)
 hljs.registerLanguage('http', http)
 hljs.registerLanguage('python', python)
-hljs.registerLanguage('swift', swift)
 hljs.registerLanguage('yaml', yaml)
 hljs.registerLanguage('dockerfile', dockerfile)
 hljs.registerLanguage('powershell', powershell)
@@ -75,16 +73,15 @@ export interface TocEntry {
 }
 
 // Code blocks in these languages that appear one after another (e.g. the same
-// solution in JavaScript, Python, Swift and C#) are shown as tabs.
+// solution in JavaScript, Python and C#) are shown as tabs.
 const TAB_LANGS: Record<string, string> = {
   js: 'javascript', javascript: 'javascript',
   ts: 'typescript', typescript: 'typescript',
   py: 'python', python: 'python',
-  swift: 'swift',
   cs: 'csharp', csharp: 'csharp', 'c#': 'csharp',
 }
 export const TAB_LABELS: Record<string, string> = {
-  javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python', swift: 'Swift', csharp: 'C#',
+  javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python', csharp: 'C#',
 }
 
 function groupCodeTabs(run: string): string {

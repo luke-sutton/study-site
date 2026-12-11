@@ -4,16 +4,16 @@
 
 ## The same problems, different names
 
-| Problem | JavaScript | Python | C# | Swift |
-|---|---|---|---|---|
-| Using a missing value | `TypeError: Cannot read properties of undefined` | `AttributeError: 'NoneType' object has no attribute …` | `NullReferenceException` | `Fatal error: Unexpectedly found nil while unwrapping an Optional value` |
-| Index past the end | no error: you get `undefined` | `IndexError: list index out of range` | `ArgumentOutOfRangeException` (lists) / `IndexOutOfRangeException` (arrays) | `Fatal error: Index out of range` |
-| Missing dictionary key | no error: you get `undefined` | `KeyError: 'name'` | `KeyNotFoundException` | no error: you get `nil` |
-| Misspelt or undefined name | `ReferenceError: totl is not defined` | `NameError: name 'totl' is not defined` | compile error `CS0103` | compile error "cannot find 'totl' in scope" |
-| Wrong type | `TypeError: x is not a function` | `TypeError: can only concatenate str (not "int") to str` | usually a compile error; `InvalidCastException` at runtime | usually a compile error |
-| Bad number conversion | `NaN` (no error) | `ValueError: invalid literal for int()` | `FormatException` | `Int("abc")` returns `nil` |
-| Dividing a whole number by zero | `Infinity` (no error) | `ZeroDivisionError` | `DivideByZeroException` | crash: "Division by zero" |
-| Endless recursion | `RangeError: Maximum call stack size exceeded` | `RecursionError: maximum recursion depth exceeded` | `StackOverflowException` (the process stops) | crash (`EXC_BAD_ACCESS`) |
+| Problem | JavaScript | Python | C# |
+|---|---|---|---|
+| Using a missing value | `TypeError: Cannot read properties of undefined` | `AttributeError: 'NoneType' object has no attribute …` | `NullReferenceException` |
+| Index past the end | no error: you get `undefined` | `IndexError: list index out of range` | `ArgumentOutOfRangeException` (lists) / `IndexOutOfRangeException` (arrays) |
+| Missing dictionary key | no error: you get `undefined` | `KeyError: 'name'` | `KeyNotFoundException` |
+| Misspelt or undefined name | `ReferenceError: totl is not defined` | `NameError: name 'totl' is not defined` | compile error `CS0103` |
+| Wrong type | `TypeError: x is not a function` | `TypeError: can only concatenate str (not "int") to str` | usually a compile error; `InvalidCastException` at runtime |
+| Bad number conversion | `NaN` (no error) | `ValueError: invalid literal for int()` | `FormatException` |
+| Dividing a whole number by zero | `Infinity` (no error) | `ZeroDivisionError` | `DivideByZeroException` |
+| Endless recursion | `RangeError: Maximum call stack size exceeded` | `RecursionError: maximum recursion depth exceeded` | `StackOverflowException` (the process stops) |
 
 > **Gotcha:** JavaScript is the quietest language: a missing index or key gives `undefined` instead of an error, so the bug shows up **later**, somewhere else. When you see `undefined` or `NaN` in JavaScript, trace back to where it first appeared.
 
@@ -30,7 +30,6 @@ The value you expected isn't there: a function returned nothing, a lookup failed
 | JavaScript / TypeScript | optional chaining `user?.address?.city`, default with `??`, and TypeScript's `strictNullChecks` |
 | Python | check `if value is None:`, `dict.get(key, default)`, type hints with `Optional` and a checker such as mypy |
 | C# | nullable reference types (`string?`), `?.`, `??`, and the compiler's nullable warnings |
-| Swift | optionals: `if let`, `guard let`, `??`; avoid force unwrapping with `!` |
 
 ## Errors that aren't errors
 

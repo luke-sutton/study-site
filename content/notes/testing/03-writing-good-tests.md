@@ -65,16 +65,6 @@ def test_is_leap_year(year, expected):
     assert is_leap_year(year) == expected
 ```
 
-```swift
-import Testing
-@testable import Dates
-
-@Test(arguments: zip([2024, 2023, 1900, 2000], [true, false, false, true]))
-func leapYears(year: Int, expected: Bool) {
-    #expect(isLeapYear(year) == expected)
-}
-```
-
 ```csharp
 using Xunit;
 
@@ -111,7 +101,7 @@ Anything that changes between runs makes tests **flaky** (passing sometimes, fai
 - **Dates and times:** pass the current time **in** (or use your framework's fake timers) instead of calling `new Date()` inside the code.
 - **Randomness:** pass in the random value, or use a fixed seed.
 - **Network and databases:** replace them with fakes in unit tests (see [Mocks, Stubs & Fakes](/notes/testing/mocks-stubs-and-fakes)).
-- **Shared state:** reset anything shared before each test, using `beforeEach` (Vitest), fixtures (pytest), `init` (Swift Testing) or the constructor (xUnit).
+- **Shared state:** reset anything shared before each test, using `beforeEach` (Vitest), fixtures (pytest) or the constructor (xUnit).
 
 > **Warning:** Never "fix" a flaky test by adding a delay or re-running it until it passes. Find what varies between runs and control it.
 

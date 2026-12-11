@@ -303,7 +303,7 @@ const loggerAdapter: Logger = {
 loggerAdapter.log('info', 'App started')
 ```
 
-**You've seen it in:** EF Core database providers, wrapping `fetch` in your own `api()` helper, `UIViewRepresentable` (UIKit inside SwiftUI).
+**You've seen it in:** EF Core database providers, wrapping `fetch` in your own `api()` helper.
 
 **Use when:** integrating code you don't control. It also lets you **swap vendors** later by writing a new adapter.
 
@@ -506,7 +506,7 @@ const menu = new SubMenu('File').add(new MenuItem('Open')).add(new SubMenu('Expo
 console.log(menu.render())
 ```
 
-**You've seen it in:** the **DOM** (elements contain elements), Vue/SwiftUI component trees, nested route configs.
+**You've seen it in:** the **DOM** (elements contain elements), Vue and React component trees, nested route configs.
 
 **Use when:** your data is naturally a tree and operations should work the same at every level.
 

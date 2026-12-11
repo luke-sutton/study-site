@@ -97,17 +97,6 @@ def group_anagrams(words: list[str]) -> list[list[str]]:
     return list(groups.values())                             # 5.
 ```
 
-```swift
-func groupAnagrams(_ words: [String]) -> [[String]] {
-    var groups: [String: [String]] = [:]         // 1.
-    for word in words {                          // 2.
-        let key = String(word.sorted())          // 3.
-        groups[key, default: []].append(word)    // 4.
-    }
-    return Array(groups.values)                  // 5.
-}
-```
-
 ```csharp
 public IList<IList<string>> GroupAnagrams(string[] words)
 {

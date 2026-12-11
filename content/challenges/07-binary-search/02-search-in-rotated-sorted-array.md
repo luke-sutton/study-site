@@ -132,24 +132,6 @@ def search_rotated(nums: list[int], target: int) -> int:
     return -1                                          # 9.
 ```
 
-```swift
-func searchRotated(_ nums: [Int], _ target: Int) -> Int {
-    var low = 0, high = nums.count - 1                             // 1.
-    while low <= high {                                            // 2.
-        let mid = low + (high - low) / 2                           // 3.
-        if nums[mid] == target { return mid }                      // 4.
-        if nums[low] <= nums[mid] {                                // 5. left half sorted
-            if nums[low] <= target && target < nums[mid] { high = mid - 1 }   // 6.
-            else { low = mid + 1 }
-        } else {                                                   // 7. right half sorted
-            if nums[mid] < target && target <= nums[high] { low = mid + 1 }   // 8.
-            else { high = mid - 1 }
-        }
-    }
-    return -1                                                      // 9.
-}
-```
-
 ```csharp
 public int SearchRotated(int[] nums, int target)
 {

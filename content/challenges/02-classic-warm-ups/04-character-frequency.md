@@ -104,23 +104,6 @@ def most_common_char(s: str) -> str | None:
     return best                                # 7.
 ```
 
-```swift
-func mostCommonChar(_ s: String) -> Character? {
-    var counts: [Character: Int] = [:]         // 1.
-    var best: Character? = nil                 // 2.
-    var bestCount = 0
-    for c in s {                               // 3.
-        let count = counts[c, default: 0] + 1  // 4.
-        counts[c] = count
-        if count > bestCount {                 // 5.
-            best = c                           // 6.
-            bestCount = count
-        }
-    }
-    return best                                // 7.
-}
-```
-
 ```csharp
 public char? MostCommonChar(string s)
 {

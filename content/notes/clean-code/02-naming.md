@@ -45,14 +45,11 @@ monthly_subscription_price = 9.99
 |---|---|---|---|
 | JavaScript / TypeScript | `camelCase` | `PascalCase` | `UPPER_SNAKE_CASE` |
 | Python | `snake_case` | `PascalCase` | `UPPER_SNAKE_CASE` |
-| Swift | `camelCase` | `PascalCase` | `camelCase` (`let maxAttempts`) |
 | C# | `camelCase` locals, `PascalCase` methods and properties | `PascalCase` | `PascalCase` |
-
-Swift also reads like English at the call site, so argument labels matter: `move(from: a, to: b)` rather than `move(a, b)`.
 
 ## Renaming is cheap
 
-Every modern editor can **rename** a variable, function or class everywhere it's used, safely (F2 in VS Code, Shift + F6 in JetBrains editors, or Refactor → Rename in Xcode). If a name is wrong, fix it now; it only gets more expensive.
+Every modern editor can **rename** a variable, function or class everywhere it's used, safely (F2 in VS Code, or Shift + F6 in JetBrains editors). If a name is wrong, fix it now; it only gets more expensive.
 
 ## Quick recap
 

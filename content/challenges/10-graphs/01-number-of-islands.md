@@ -132,27 +132,6 @@ def num_islands(grid: list[list[str]]) -> int:
     return count                                                         # 6.
 ```
 
-```swift
-func numIslands(_ grid: inout [[Character]]) -> Int {
-    let rows = grid.count, cols = grid[0].count
-
-    func sink(_ r: Int, _ c: Int) {                                          // 7.
-        guard r >= 0, c >= 0, r < rows, c < cols, grid[r][c] == "1" else { return }   // 8.
-        grid[r][c] = "0"                                                     // 9.
-        sink(r + 1, c); sink(r - 1, c); sink(r, c + 1); sink(r, c - 1)       // 10.
-    }
-
-    var count = 0                                                            // 1.
-    for r in 0..<rows {                                                      // 2.
-        for c in 0..<cols where grid[r][c] == "1" {                          // 3.
-            count += 1                                                       // 4.
-            sink(r, c)                                                       // 5.
-        }
-    }
-    return count                                                             // 6.
-}
-```
-
 ```csharp
 public int NumIslands(char[][] grid)
 {

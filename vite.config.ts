@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [vue(), vueDevTools()],
   // All notes and questions are bundled into the app on purpose (no server needed),
   // so the main chunk is larger than Vite's default warning size.
-  build: { chunkSizeWarningLimit: 1500 },
+  build: { chunkSizeWarningLimit: 3000 },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

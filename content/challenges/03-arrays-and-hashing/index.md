@@ -12,9 +12,9 @@
 
 A **hash set** answers "is `x` in here?" in O(1) on average. A **hash map** (a dictionary) stores a value for each key, so it answers "what did I store for `x`?" in O(1) too.
 
-| You need… | Use | JavaScript | Python | Swift | C# |
-|---|---|---|---|---|---|
-| "Seen it before?" | set | `new Set()` | `set()` | `Set<T>` | `HashSet<T>` |
-| "Where / how many?" | map | `new Map()` | `dict` | `[K: V]` | `Dictionary<K, V>` |
+| You need… | Use | JavaScript | Python | C# |
+|---|---|---|---|---|
+| "Seen it before?" | set | `new Set()` | `set()` | `HashSet<T>` |
+| "Where / how many?" | map | `new Map()` | `dict` | `Dictionary<K, V>` |
 
 The trade-off is memory: the set or map can hold up to n items, so the space is O(n).

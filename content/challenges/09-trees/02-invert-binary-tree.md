@@ -10,7 +10,7 @@ summary: Turn a binary tree into its mirror image by swapping every node's left 
 
 Write a function `invertTree(root)` that turns a binary tree into its **mirror image**: at **every** node, the left and right children swap places. Return the root.
 
-The tree is made of these nodes (see [Trees](/challenges/trees) for all four languages):
+The tree is made of these nodes (see [Trees](/challenges/trees) for all three languages):
 
 ```text
 class TreeNode { val, left, right }      left and right are child nodes, or null
@@ -100,16 +100,6 @@ def invert_tree(root: TreeNode | None) -> TreeNode | None:   # 1.
     invert_tree(root.left)                                    # 4.
     invert_tree(root.right)                                   # 5.
     return root                                               # 6.
-```
-
-```swift
-func invertTree(_ root: TreeNode?) -> TreeNode? {        // 1.
-    guard let root else { return nil }                   // 2.
-    (root.left, root.right) = (root.right, root.left)    // 3.
-    _ = invertTree(root.left)                            // 4. "_ =" ignores the returned value
-    _ = invertTree(root.right)                           // 5.
-    return root                                          // 6.
-}
 ```
 
 ```csharp

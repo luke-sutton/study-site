@@ -113,19 +113,6 @@ def climb_stairs(n: int) -> int:
     return one_back                              # 6.
 ```
 
-```swift
-func climbStairs(_ n: Int) -> Int {
-    if n <= 2 { return n }                   // 1.
-    var twoBack = 1, oneBack = 2             // 2.
-    for _ in 3...n {                         // 3.
-        let current = oneBack + twoBack      // 4.
-        twoBack = oneBack                    // 5.
-        oneBack = current
-    }
-    return oneBack                           // 6.
-}
-```
-
 ```csharp
 public int ClimbStairs(int n)
 {

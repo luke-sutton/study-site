@@ -10,7 +10,7 @@ An error message looks scary, but it's the most helpful thing a program can give
 2. **The message**: details about this particular case ("Cannot read properties of undefined (reading 'length')").
 3. **The stack trace**: the chain of function calls that led to the error, with file names and line numbers.
 
-## One bug in four languages
+## One bug in three languages
 
 Here's the same bug in each language: the second order is missing its list of items.
 
@@ -88,14 +88,6 @@ Unhandled exception. System.NullReferenceException: Object reference not set to 
 
 Like JavaScript, the **top** of the stack is where it happened: `GetTotal`, line 12. A `NullReferenceException` means something was `null` and you used a member on it (here `order.Items.Count`). The odd names like `<<Main>$>g__` are just how the compiler names functions in a top-level program.
 
-Swift:
-
-```text
-Swift/ContiguousArrayBuffer.swift:695: Fatal error: Index out of range
-```
-
-Swift **crashes** with a short message for problems such as reading past the end of an array or unwrapping `nil` with `!`. In Xcode, the debugger stops on **your** line that caused it and shows the call stack in the left-hand panel.
-
 ## How to read any stack trace
 
 | Language | Where the error happened | Read the stack |
@@ -103,7 +95,6 @@ Swift **crashes** with a short message for problems such as reading past the end
 | JavaScript | top line of the stack | top → bottom |
 | Python | **last** line (`File … line …` just above the error) | bottom → top |
 | C# / Java | top line of the stack | top → bottom |
-| Swift (Xcode) | the highlighted line in the editor | the Debug navigator panel |
 
 1. Read the **error type and message** first.
 2. Find the **first line in your own code** (skip library and framework lines such as `node_modules`, `node:internal`, `site-packages` or `System.`).
@@ -121,7 +112,7 @@ Copying the error message into a search engine is a good move, but remove the pa
 | | Compiler / build errors | Runtime errors (exceptions) |
 |---|---|---|
 | When | before the program runs | while it's running |
-| Languages | TypeScript, C#, Swift (and linters for JS/Python) | all of them |
+| Languages | TypeScript, C# (and linters for JS/Python) | all of them |
 | Example | "Cannot find name 'totl'" | `TypeError`, `KeyError`, crash |
 | Tip | fix the **first** error first; later ones are often caused by it | reproduce it, then read the stack |
 

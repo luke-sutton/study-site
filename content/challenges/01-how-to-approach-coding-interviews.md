@@ -21,7 +21,7 @@ Every challenge on this site has its own page with the same parts, so you always
 
 1. **The task:** what you're asked to do, written plainly, with the inputs, the expected output and any rules.
 2. **Examples:** sample inputs with the exact output you should get, and why. Try solving these on paper before reading on.
-3. **Solving it step by step:** the 8 steps above, in order. The **pseudocode** is numbered, and the **code** has matching numbered comments, so you can follow each line from the plan into JavaScript, Python, Swift or C#.
+3. **Solving it step by step:** the 8 steps above, in order. The **pseudocode** is numbered, and the **code** has matching numbered comments, so you can follow each line from the plan into JavaScript, Python or C#.
 4. **Quick recap:** the ideas to remember.
 
 > **Note:** New to following other people's code? The [Reading Code](/notes/reading-code) notes teach tracing, trace tables and the common patterns these solutions use.
@@ -95,14 +95,14 @@ Tips:
 
 ## Common built-ins across languages
 
-| Task | JavaScript | Python | Swift | C# |
-|---|---|---|---|---|
-| Hash map | `new Map()` | `dict` | `[K: V]` | `Dictionary<K, V>` |
-| Hash set | `new Set()` | `set()` | `Set<T>` | `HashSet<T>` |
-| Stack | array `push`/`pop` | list `append`/`pop` | array `append`/`popLast` | `Stack<T>` |
-| Queue | array (`shift` is O(n)) | `collections.deque` | array + index | `Queue<T>` |
-| Sort | `arr.sort((a, b) => a - b)` | `sorted(arr)` | `arr.sorted()` | `Array.Sort(arr)` / LINQ `OrderBy` |
-| Max int | `Infinity` | `float('inf')` | `Int.max` | `int.MaxValue` |
+| Task | JavaScript | Python | C# |
+|---|---|---|---|
+| Hash map | `new Map()` | `dict` | `Dictionary<K, V>` |
+| Hash set | `new Set()` | `set()` | `HashSet<T>` |
+| Stack | array `push`/`pop` | list `append`/`pop` | `Stack<T>` |
+| Queue | array (`shift` is O(n)) | `collections.deque` | `Queue<T>` |
+| Sort | `arr.sort((a, b) => a - b)` | `sorted(arr)` | `Array.Sort(arr)` / LINQ `OrderBy` |
+| Max int | `Infinity` | `float('inf')` | `int.MaxValue` |
 
 ## Quick recap
 

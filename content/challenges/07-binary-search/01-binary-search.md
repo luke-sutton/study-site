@@ -105,19 +105,6 @@ def search(nums: list[int], target: int) -> int:
     return -1                                  # 7.
 ```
 
-```swift
-func search(_ nums: [Int], _ target: Int) -> Int {
-    var low = 0, high = nums.count - 1                 // 1.
-    while low <= high {                                // 2.
-        let mid = low + (high - low) / 2               // 3.
-        if nums[mid] == target { return mid }          // 4.
-        if nums[mid] < target { low = mid + 1 }        // 5.
-        else { high = mid - 1 }                        // 6.
-    }
-    return -1                                          // 7.
-}
-```
-
 ```csharp
 public int Search(int[] nums, int target)
 {
@@ -149,7 +136,7 @@ public int Search(int[] nums, int target)
 - **Time O(log n)**, **space O(1)**.
 - **Pitfall:** `while low < high` skips the last remaining item. Use `<=`.
 - **Pitfall:** `low = mid` or `high = mid` (without `± 1`) can loop forever.
-- **Pitfall:** `(low + high) / 2` can **overflow** in languages with fixed-size integers (C#, Swift, Java) when the indexes are huge; `low + (high − low) / 2` can't.
+- **Pitfall:** `(low + high) / 2` can **overflow** in languages with fixed-size integers (C#, Java) when the indexes are huge; `low + (high − low) / 2` can't.
 
 ## Quick recap
 

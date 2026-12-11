@@ -12,7 +12,7 @@
   { "front": "What is a side effect?", "back": "Anything a function does besides returning a value: changing outside state, writing to a database or file, sending email, printing.", "note": "functions" },
   { "front": "Why are boolean flag parameters a smell?", "back": "`save(user, true)` hides what `true` means and usually means the function does two jobs. Use two named functions or a named option.", "note": "functions" },
   { "front": "What should comments explain?", "back": "**Why**: decisions, warnings, links to tickets. Not **what**: the code says that.", "note": "comments-and-formatting" },
-  { "front": "Formatter vs linter?", "back": "**Formatter** (Prettier, Black, dotnet format) fixes layout. **Linter** (ESLint, Ruff, SwiftLint) flags likely bugs and bad patterns.", "note": "comments-and-formatting" },
+  { "front": "Formatter vs linter?", "back": "**Formatter** (Prettier, Black, dotnet format) fixes layout. **Linter** (ESLint, Ruff, .NET analysers) flags likely bugs and bad patterns.", "note": "comments-and-formatting" },
   { "front": "What should you do with commented-out code?", "back": "Delete it. Version control keeps the history.", "note": "comments-and-formatting" },
   { "front": "What is a code smell?", "back": "A warning sign that code will be hard to understand or change. It still works; it's not a bug.", "note": "code-smells" },
   { "front": "Name five common code smells.", "back": "Duplication, long functions, magic numbers, deep nesting, long parameter lists (also: flag arguments, dead code, large classes).", "note": "code-smells" },

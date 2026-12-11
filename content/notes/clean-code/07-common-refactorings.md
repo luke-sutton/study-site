@@ -80,24 +80,32 @@ if (password.Length < MinPasswordLength) return false;
 
 Handle the special cases first and return early, so the main logic isn't buried. See the full example in [Functions](/notes/clean-code/functions).
 
-```swift
+```csharp
 // Before
-func discount(for user: User?) -> Double {
-    if let user {
-        if user.isMember {
-            return 0.1
-        } else {
-            return 0
+double Discount(User? user)
+{
+    if (user != null)
+    {
+        if (user.IsMember)
+        {
+            return 0.1;
         }
-    } else {
-        return 0
+        else
+        {
+            return 0;
+        }
+    }
+    else
+    {
+        return 0;
     }
 }
 
 // After
-func discount(for user: User?) -> Double {
-    guard let user, user.isMember else { return 0 }
-    return 0.1
+double Discount(User? user)
+{
+    if (user is null || !user.IsMember) return 0;
+    return 0.1;
 }
 ```
 
@@ -153,12 +161,12 @@ Unused functions, unreachable branches, commented-out blocks and settings nobody
 
 ## Editor shortcuts
 
-| Refactoring | VS Code | JetBrains (Rider, PyCharm, WebStorm) | Xcode |
-|---|---|---|---|
-| Rename | F2 | Shift + F6 | Refactor → Rename |
-| Extract function / method | Ctrl/Cmd + . then "Extract…" | Ctrl/Cmd + Alt + M | Refactor → Extract to Method |
-| Extract variable | Ctrl/Cmd + . then "Extract…" | Ctrl/Cmd + Alt + V | Refactor → Extract to Variable |
-| Inline | Ctrl/Cmd + . then "Inline…" | Ctrl/Cmd + Alt + N | (manual) |
+| Refactoring | VS Code | JetBrains (Rider, PyCharm, WebStorm) |
+|---|---|---|
+| Rename | F2 | Shift + F6 |
+| Extract function / method | Ctrl/Cmd + . then "Extract…" | Ctrl/Cmd + Alt + M |
+| Extract variable | Ctrl/Cmd + . then "Extract…" | Ctrl/Cmd + Alt + V |
+| Inline | Ctrl/Cmd + . then "Inline…" | Ctrl/Cmd + Alt + N |
 
 ## Quick recap
 

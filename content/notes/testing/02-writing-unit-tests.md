@@ -19,13 +19,6 @@ def is_leap_year(year):
     return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0
 ```
 
-```swift
-// Sources/Dates/LeapYear.swift
-public func isLeapYear(_ year: Int) -> Bool {
-    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
-}
-```
-
 ```csharp
 // Dates/Dates.cs
 public static class Dates
@@ -94,33 +87,6 @@ def test_century_divisible_by_400_is_leap():
     assert is_leap_year(2000) is True
 ```
 
-```swift
-// Tests/DatesTests/LeapYearTests.swift
-import Testing
-@testable import Dates
-
-@Test func yearDivisibleBy4IsLeap() {
-    // Arrange
-    let year = 2024
-    // Act
-    let result = isLeapYear(year)
-    // Assert
-    #expect(result == true)
-}
-
-@Test func yearNotDivisibleBy4IsNotLeap() {
-    #expect(isLeapYear(2023) == false)
-}
-
-@Test func centuryNotDivisibleBy400IsNotLeap() {
-    #expect(isLeapYear(1900) == false)
-}
-
-@Test func centuryDivisibleBy400IsLeap() {
-    #expect(isLeapYear(2000) == true)
-}
-```
-
 ```csharp
 // Dates.Tests/LeapYearTests.cs
 using Xunit;
@@ -153,7 +119,6 @@ public class LeapYearTests
 |---|---|---|
 | Vitest / Jest | `it('…', () => { … })` (or `test`), grouped with `describe` | `expect(x).toBe(y)`, `toEqual`, `toContain` |
 | pytest | any function named `test_…` in a file named `test_….py` | plain `assert x == y` |
-| Swift Testing | a function marked `@Test` | `#expect(x == y)` |
 | xUnit | a method marked `[Fact]` | `Assert.Equal(expected, actual)`, `Assert.True` |
 
 > **Gotcha:** Comparing objects or lists: Vitest's `toBe` checks they're the **same object**; use `toEqual` to compare contents. xUnit's `Assert.Equal` compares list contents, and pytest's `==` compares contents too.
@@ -212,24 +177,6 @@ def parse_age(text):
 def test_rejects_text_that_is_not_a_number():
     with pytest.raises(ValueError, match="Invalid age"):
         parse_age("twenty")
-```
-
-```swift
-// Tests/DatesTests/AgeTests.swift
-import Testing
-
-struct InvalidAge: Error {}
-
-func parseAge(_ text: String) throws -> Int {
-    guard let age = Int(text), age >= 0 else { throw InvalidAge() }
-    return age
-}
-
-@Test func rejectsTextThatIsNotANumber() {
-    #expect(throws: InvalidAge.self) {
-        try parseAge("twenty")
-    }
-}
 ```
 
 ```csharp

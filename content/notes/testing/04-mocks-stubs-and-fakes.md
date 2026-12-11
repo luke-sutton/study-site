@@ -50,30 +50,6 @@ def place_order(order, mailer):
     return {**order, "status": "placed"}
 ```
 
-```swift
-// Sources/Shop/Orders.swift
-public protocol Mailer {
-    func send(to: String, subject: String)
-}
-
-public struct Order {
-    public let id: Int
-    public let email: String
-    public let items: [String]
-    public var status = "new"
-}
-
-public struct OrderError: Error {}
-
-public func placeOrder(_ order: Order, mailer: Mailer) throws -> Order {
-    guard !order.items.isEmpty else { throw OrderError() }
-    mailer.send(to: order.email, subject: "Order \(order.id) confirmed")
-    var placed = order
-    placed.status = "placed"
-    return placed
-}
-```
-
 ```csharp
 // Shop/Orders.cs
 public interface IMailer
@@ -143,39 +119,6 @@ def test_sends_no_email_for_an_empty_order():
     mailer.send.assert_not_called()
 ```
 
-```swift
-// Tests/ShopTests/OrderTests.swift
-import Testing
-@testable import Shop
-
-final class SpyMailer: Mailer {              // a hand-written spy
-    var sent: [(to: String, subject: String)] = []
-    func send(to: String, subject: String) {
-        sent.append((to, subject))
-    }
-}
-
-@Test func emailsTheCustomerWhenAnOrderIsPlaced() throws {
-    let mailer = SpyMailer()
-    let order = Order(id: 7, email: "ann@example.com", items: ["tea"])
-
-    let result = try placeOrder(order, mailer: mailer)
-
-    #expect(result.status == "placed")
-    #expect(mailer.sent.count == 1)
-    #expect(mailer.sent.first?.to == "ann@example.com")
-    #expect(mailer.sent.first?.subject == "Order 7 confirmed")
-}
-
-@Test func sendsNoEmailForAnEmptyOrder() {
-    let mailer = SpyMailer()
-    #expect(throws: OrderError.self) {
-        try placeOrder(Order(id: 8, email: "bo@example.com", items: []), mailer: mailer)
-    }
-    #expect(mailer.sent.isEmpty)
-}
-```
-
 ```csharp
 // Shop.Tests/OrderTests.cs
 using Xunit;
@@ -211,7 +154,7 @@ public class OrderTests
 }
 ```
 
-Swift and C# tests often use **hand-written** spies like these: a few lines implementing the protocol or interface. Libraries such as **Moq** and **NSubstitute** (C#) generate them for you. JavaScript has `vi.fn()` (or `jest.fn()`), and Python has `unittest.mock`.
+C# tests often use **hand-written** spies like these: a few lines implementing the interface. Libraries such as **Moq** and **NSubstitute** (C#) generate them for you. JavaScript has `vi.fn()` (or `jest.fn()`), and Python has `unittest.mock`.
 
 ## Faking time
 

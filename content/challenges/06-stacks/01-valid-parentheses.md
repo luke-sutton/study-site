@@ -115,21 +115,6 @@ def is_valid(s: str) -> bool:
     return not stack                                # 6. an empty list is "falsy"
 ```
 
-```swift
-func isValid(_ s: String) -> Bool {
-    let pairs: [Character: Character] = [")": "(", "]": "[", "}": "{"]   // 1.
-    var stack: [Character] = []                                         // 2.
-    for c in s {                                                        // 3.
-        if let opening = pairs[c] {
-            if stack.popLast() != opening { return false }   // 5. popLast() is nil when empty
-        } else {
-            stack.append(c)                                  // 4. not a closing bracket, so it opens
-        }
-    }
-    return stack.isEmpty                                                // 6.
-}
-```
-
 ```csharp
 public bool IsValid(string s)
 {

@@ -1,18 +1,18 @@
 # Running Programs & Package Managers
 
-> **Remember:** Each language has a **package manager** that installs libraries and runs project tasks: **npm** (JavaScript), **pip** in a **virtual environment** (Python), the **dotnet** CLI (C#) and **swift package** (Swift). Long-running programs like dev servers keep the terminal busy until you press **Ctrl + C**.
+> **Remember:** Each language has a **package manager** that installs libraries and runs project tasks: **npm** (JavaScript), **pip** in a **virtual environment** (Python), and the **dotnet** CLI (C#). Long-running programs like dev servers keep the terminal busy until you press **Ctrl + C**.
 
 ## Package managers at a glance
 
-| Task | JavaScript (npm) | Python (pip + venv) | C# (dotnet) | Swift (SwiftPM) |
-|---|---|---|---|---|
-| Start a project | `npm init -y` | `python3 -m venv .venv` | `dotnet new console` | `swift package init --type executable` |
-| Install dependencies listed in the project | `npm install` | `pip install -r requirements.txt` | `dotnet restore` (automatic on build) | `swift package resolve` (automatic on build) |
-| Add a package | `npm install express` | `pip install requests` | `dotnet add package Serilog` | edit `Package.swift` |
-| Run | `npm run dev` / `node app.js` | `python app.py` | `dotnet run` | `swift run` |
-| Test | `npm test` | `pytest` | `dotnet test` | `swift test` |
-| Dependency list | `package.json` (+ `package-lock.json`) | `requirements.txt` / `pyproject.toml` | `.csproj` | `Package.swift` (+ `Package.resolved`) |
-| Installed packages live in | `node_modules/` | `.venv/` | a shared NuGet cache | `.build/` |
+| Task | JavaScript (npm) | Python (pip + venv) | C# (dotnet) |
+|---|---|---|---|
+| Start a project | `npm init -y` | `python3 -m venv .venv` | `dotnet new console` |
+| Install dependencies listed in the project | `npm install` | `pip install -r requirements.txt` | `dotnet restore` (automatic on build) |
+| Add a package | `npm install express` | `pip install requests` | `dotnet add package Serilog` |
+| Run | `npm run dev` / `node app.js` | `python app.py` | `dotnet run` |
+| Test | `npm test` | `pytest` | `dotnet test` |
+| Dependency list | `package.json` (+ `package-lock.json`) | `requirements.txt` / `pyproject.toml` | `.csproj` |
+| Installed packages live in | `node_modules/` | `.venv/` | a shared NuGet cache |
 
 > **Note:** Folders like `node_modules`, `.venv` and `.build` are **downloaded** or **generated**, so they belong in `.gitignore`. Anyone can recreate them from the dependency list.
 
@@ -79,7 +79,7 @@ A dev server or `tail -f` keeps running and holds on to your terminal:
 
 ## Quick recap
 
-- npm, pip + venv, dotnet and SwiftPM install dependencies and run tasks.
+- npm, pip + venv and dotnet install dependencies and run tasks.
 - Generated folders (`node_modules`, `.venv`, `.build`) stay out of git.
 - `npm run <script>` and `npx <tool>` use the project's own tools.
 - Activate a Python virtual environment before installing or running.

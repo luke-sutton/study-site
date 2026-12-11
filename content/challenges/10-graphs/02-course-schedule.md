@@ -131,29 +131,6 @@ def can_finish(num_courses: int, prerequisites: list[list[int]]) -> bool:
     return taken == num_courses                                     # 10.
 ```
 
-```swift
-func canFinish(_ numCourses: Int, _ prerequisites: [[Int]]) -> Bool {
-    var graph = [[Int]](repeating: [], count: numCourses)           // 1.
-    var inDegree = [Int](repeating: 0, count: numCourses)           // 2.
-    for pair in prerequisites {
-        let course = pair[0], pre = pair[1]
-        graph[pre].append(course)                                   // pre → course
-        inDegree[course] += 1
-    }
-    var queue = (0..<numCourses).filter { inDegree[$0] == 0 }       // 3.
-    var taken = 0                                                   // 4.
-    while taken < queue.count {                                     // 5. read with an index
-        let course = queue[taken]                                   // 6.
-        taken += 1
-        for next in graph[course] {                                 // 7.
-            inDegree[next] -= 1                                     // 8.
-            if inDegree[next] == 0 { queue.append(next) }           // 9.
-        }
-    }
-    return taken == numCourses                                      // 10.
-}
-```
-
 ```csharp
 public bool CanFinish(int numCourses, int[][] prerequisites)
 {

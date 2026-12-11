@@ -10,7 +10,7 @@ summary: Reverse a linked list so that the last node becomes the first, and retu
 
 Write a function `reverseList(head)` that **reverses** a singly linked list and returns the **new head** (the node that used to be last). Change the `next` references; don't create new nodes.
 
-The list is made of these nodes (see [Linked Lists](/challenges/linked-lists) for all four languages):
+The list is made of these nodes (see [Linked Lists](/challenges/linked-lists) for all three languages):
 
 ```text
 class ListNode { val, next }      next is the following node, or null at the end
@@ -104,20 +104,6 @@ def reverse_list(head: ListNode | None) -> ListNode | None:
         prev = current               # 5.
         current = nxt                # 6.
     return prev                      # 7.
-```
-
-```swift
-func reverseList(_ head: ListNode?) -> ListNode? {
-    var prev: ListNode? = nil            // 1.
-    var current = head
-    while let node = current {           // 2.
-        let next = node.next             // 3.
-        node.next = prev                 // 4.
-        prev = node                      // 5.
-        current = next                   // 6.
-    }
-    return prev                          // 7.
-}
 ```
 
 ```csharp

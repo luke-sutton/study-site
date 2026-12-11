@@ -6,9 +6,9 @@ import { topics, notesForTopic, questionCount, notes, questions, projects, chall
 <template>
   <main class="page home">
     <section class="hero">
-      <h1>Learn it. Then prove it.</h1>
+      <h1>Dev Notes.</h1>
       <p class="lead">
-        Plain-English notes on the things a modern web developer needs, a quiz that picks random questions from the
+        Plain-English notes on the things a web developer needs, a quiz that picks random questions from the
         topics you choose, flashcards to drill the key facts, step-by-step projects to put it all into practice, and coding challenges to get you
         interview-ready.
       </p>

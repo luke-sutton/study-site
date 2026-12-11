@@ -126,19 +126,6 @@ def max_area(height: list[int]) -> int:
     return best                                                   # 7.
 ```
 
-```swift
-func maxArea(_ height: [Int]) -> Int {
-    var left = 0, right = height.count - 1, best = 0                 // 1.
-    while left < right {                                             // 2.
-        let area = min(height[left], height[right]) * (right - left) // 3.
-        best = max(best, area)                                       // 4.
-        if height[left] < height[right] { left += 1 }                // 5. move the shorter line
-        else { right -= 1 }                                          // 6.
-    }
-    return best                                                      // 7.
-}
-```
-
 ```csharp
 public int MaxArea(int[] height)
 {

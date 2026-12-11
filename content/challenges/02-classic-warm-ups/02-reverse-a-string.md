@@ -46,7 +46,7 @@ An empty string reversed is still empty.
 ### Step 2: Clarify
 
 - Return a **new** string, or change a character array **in place**? *(Return a new string.)*
-- Could there be emoji or accented letters? *(Mention it: Swift handles these correctly; JavaScript's `split('')` breaks emoji apart, so use `[...s]`.)*
+- Could there be emoji or accented letters? *(Mention it: JavaScript's `split('')` breaks emoji apart, so use `[...s]`.)*
 
 ### Step 3: Brute force
 
@@ -96,19 +96,6 @@ def reverse_string(s: str) -> str:
     return "".join(chars)                        # 6.
 ```
 
-```swift
-func reverseString(_ s: String) -> String {
-    var chars = Array(s)                     // 1.
-    var left = 0, right = chars.count - 1    // 2.
-    while left < right {                     // 3.
-        chars.swapAt(left, right)            // 4.
-        left += 1                            // 5.
-        right -= 1
-    }
-    return String(chars)                     // 6.
-}
-```
-
 ```csharp
 public string ReverseString(string s)
 {
@@ -138,9 +125,9 @@ Result: `"olleh"` ✅. The middle character never needs to move.
 
 ### Step 8: Complexity & pitfalls
 
-- **Time O(n)**: each swap handles two characters. **Space O(n)** for the character array (strings are immutable in all four languages, so a copy is needed).
+- **Time O(n)**: each swap handles two characters. **Space O(n)** for the character array (strings are immutable in all three languages, so a copy is needed).
 - **Pitfall:** `while left <= right` also works, but it swaps the middle character with itself for no reason.
-- **Built-ins (mention them after):** JS `[...s].reverse().join('')`, Python `s[::-1]`, Swift `String(s.reversed())`, C# `Array.Reverse(chars)`.
+- **Built-ins (mention them after):** JS `[...s].reverse().join('')`, Python `s[::-1]`, C# `Array.Reverse(chars)`.
 
 ## Quick recap
 

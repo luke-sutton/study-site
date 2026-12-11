@@ -96,17 +96,6 @@ def contains_duplicate(nums: list[int]) -> bool:
     return False                     # 5.
 ```
 
-```swift
-func containsDuplicate(_ nums: [Int]) -> Bool {
-    var seen = Set<Int>()                // 1.
-    for n in nums {                      // 2.
-        if seen.contains(n) { return true }  // 3.
-        seen.insert(n)                   // 4.
-    }
-    return false                         // 5.
-}
-```
-
 ```csharp
 public bool ContainsDuplicate(int[] nums)
 {
@@ -135,7 +124,7 @@ public bool ContainsDuplicate(int[] nums)
 
 - **Time O(n), space O(n)** for the set.
 - **Trade-off to mention:** sorting first uses O(n log n) time but no extra set. Which is better depends on whether memory or speed matters more.
-- **Shortcuts:** in Swift and C#, `insert` / `Add` already tell you whether the value was new, so steps 3 and 4 can be one line. A one-line version is "is the set smaller than the list?": JS `new Set(nums).size !== nums.length`, Python `len(set(nums)) != len(nums)`. It's neat, but it can't stop early when it finds a duplicate.
+- **Shortcuts:** in C#, `HashSet.Add` already tells you whether the value was new, so steps 3 and 4 can be one line. A one-line version is "is the set smaller than the list?": JS `new Set(nums).size !== nums.length`, Python `len(set(nums)) != len(nums)`. It's neat, but it can't stop early when it finds a duplicate.
 
 ## Quick recap
 

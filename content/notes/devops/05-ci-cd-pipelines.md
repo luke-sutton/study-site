@@ -60,7 +60,7 @@ jobs:
 | `uses:` | a reusable **action**, e.g. check out the code or install Node |
 | `run:` | a shell command |
 
-The same idea works for any language: swap `setup-node` for `actions/setup-python`, `actions/setup-dotnet` or a macOS runner with Xcode for Swift, and swap the commands for `pytest`, `dotnet test` or `swift test`.
+The same idea works for any language: swap `setup-node` for `actions/setup-python` or `actions/setup-dotnet`, and swap the commands for `pytest` or `dotnet test`.
 
 ## Adding a deploy step
 

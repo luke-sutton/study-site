@@ -125,20 +125,6 @@ def coin_change(coins: list[int], amount: int) -> int:
     return -1 if dp[amount] == impossible else dp[amount] # 7.
 ```
 
-```swift
-func coinChange(_ coins: [Int], _ amount: Int) -> Int {
-    let impossible = amount + 1                                   // 1.
-    var dp = [Int](repeating: impossible, count: amount + 1)      // 2.
-    dp[0] = 0                                                     // 3.
-    for a in stride(from: 1, through: amount, by: 1) {            // 4. stride is safe when amount is 0
-        for coin in coins where coin <= a {                       // 5. and 6.
-            dp[a] = min(dp[a], dp[a - coin] + 1)
-        }
-    }
-    return dp[amount] == impossible ? -1 : dp[amount]             // 7.
-}
-```
-
 ```csharp
 public int CoinChange(int[] coins, int amount)
 {
@@ -175,8 +161,7 @@ Return `3` ✅.
 
 - **Time O(amount × number of coins)**, **space O(amount)**.
 - **Pitfall:** using the biggest coin first (greedy). Example 3 shows it fails.
-- **Pitfall:** using `Int.max` / `int.MaxValue` as "impossible" in Swift or C#. Adding 1 to it overflows. `amount + 1` is safe, because no real answer can need more coins than the amount itself (that would be all 1s).
-- **Pitfall:** in Swift, `1...amount` crashes when `amount` is 0; `stride(from:through:by:)` doesn't.
+- **Pitfall:** using `Int.max` / `int.MaxValue` as "impossible" in C# (or Java). Adding 1 to it overflows. `amount + 1` is safe, because no real answer can need more coins than the amount itself (that would be all 1s).
 
 ## Quick recap
 

@@ -23,15 +23,6 @@ print(price(4, 3))      # 12
 print(price(4, 3, 2))   # 10
 ```
 
-```swift
-func price(_ cost: Int, _ quantity: Int, discount: Int = 0) -> Int {
-    cost * quantity - discount
-}
-
-print(price(4, 3))                // 12
-print(price(4, 3, discount: 2))   // 10
-```
-
 ```csharp
 int Price(int cost, int quantity, int discount = 0)
 {
@@ -101,17 +92,6 @@ replace(shopping)
 print(shopping)              # ['bread', 'milk']
 ```
 
-```swift
-// Swift arrays are value types: a function gets a copy unless the parameter is `inout`.
-func addItem(_ list: inout [String]) {
-    list.append("milk")      // inout: changes the caller's array
-}
-
-var shopping = ["bread"]
-addItem(&shopping)
-print(shopping)              // ["bread", "milk"]
-```
-
 ```csharp
 void AddItem(List<string> list)
 {
@@ -128,7 +108,7 @@ Replace(shopping);
 Console.WriteLine(string.Join(", ", shopping));   // bread, milk
 ```
 
-> **Gotcha:** Swift is different: arrays, dictionaries and structs are **values**, so a function gets a copy. It can only change the caller's array if the parameter is marked `inout` and the call uses `&`. Classes are still shared by reference.
+> **Gotcha:** C# `struct`s are different: they're **values**, so a function gets a copy unless the parameter is marked `ref`. Lists, arrays and classes are shared by reference.
 
 ## Following a chain of calls
 
@@ -174,15 +154,6 @@ def sum_to(n):
 print(sum_to(4))   # 10
 ```
 
-```swift
-func sumTo(_ n: Int) -> Int {
-    if n == 0 { return 0 }       // base case
-    return n + sumTo(n - 1)      // smaller problem
-}
-
-print(sumTo(4))   // 10
-```
-
 ```csharp
 int SumTo(int n)
 {
@@ -215,5 +186,5 @@ There's more on recursion in [Recursion, Graphs & DP](/notes/algorithms/recursio
 
 - Substitute the arguments into the parameters, then read the body.
 - Only what's **returned** comes back; printing isn't returning.
-- Changing an object or list inside a function is visible to the caller; reassigning the parameter isn't (Swift copies arrays and structs).
+- Changing an object or list inside a function is visible to the caller; reassigning the parameter isn't (C# structs are copied).
 - Inner calls run first. For recursion, go down to the base case, then build the answers back up.

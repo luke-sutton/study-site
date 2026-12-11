@@ -112,18 +112,6 @@ def rob(nums: list[int]) -> int:
     return one_back                                    # 5.
 ```
 
-```swift
-func rob(_ nums: [Int]) -> Int {
-    var twoBack = 0, oneBack = 0                       // 1.
-    for amount in nums {                               // 2.
-        let current = max(oneBack, twoBack + amount)   // 3.
-        twoBack = oneBack                              // 4.
-        oneBack = current
-    }
-    return oneBack                                     // 5.
-}
-```
-
 ```csharp
 public int Rob(int[] nums)
 {

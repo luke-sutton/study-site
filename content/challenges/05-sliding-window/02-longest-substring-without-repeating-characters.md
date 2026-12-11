@@ -117,21 +117,6 @@ def length_of_longest_substring(s: str) -> int:
     return best                                          # 8.
 ```
 
-```swift
-func lengthOfLongestSubstring(_ s: String) -> Int {
-    var lastSeen: [Character: Int] = [:]                     // 1.
-    var left = 0, best = 0
-    for (right, c) in s.enumerated() {                       // 2. and 3.
-        if let previous = lastSeen[c], previous >= left {    // 4. a repeat inside the window
-            left = previous + 1                              // 5.
-        }
-        lastSeen[c] = right                                  // 6.
-        best = max(best, right - left + 1)                   // 7.
-    }
-    return best                                              // 8.
-}
-```
-
 ```csharp
 public int LengthOfLongestSubstring(string s)
 {
