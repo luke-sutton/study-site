@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { codeLangByTopic, questions, quizTopics as topics, topicById, type Difficulty, type Question } from '@/lib/content'
+import { codeLangByTopic, groupTopics, questions, quizTopics as topics, topicById, type Difficulty, type Question, type Topic } from '@/lib/content'
 import { checkText, difficultyLabels, filterQuestions, pickQuestions, shuffle, type QuizSettings } from '@/lib/quiz'
 import { highlight, renderInline } from '@/lib/markdown'
 
@@ -45,6 +45,14 @@ function toggleTopic(id: string) {
   else settings.topics.push(id)
 }
 const allSelected = computed(() => settings.topics.length === topics.length)
+const groupedTopics = groupTopics(topics)
+const groupSelected = (list: Topic[]) => list.every((t) => settings.topics.includes(t.id))
+function toggleGroup(list: Topic[]) {
+  const ids = list.map((t) => t.id)
+  settings.topics = groupSelected(list)
+    ? settings.topics.filter((id) => !ids.includes(id))
+    : [...settings.topics, ...ids.filter((id) => !settings.topics.includes(id))]
+}
 function selectAll() {
   settings.topics = allSelected.value ? [] : topics.map((t) => t.id)
 }
@@ -221,21 +229,29 @@ function setDifficulty(e: Event) {
           Select one or more topics. The number on each topic is how many of its questions match your difficulty and
           question-type settings below.
         </p>
-        <div class="chips" role="group" aria-label="Topics">
-          <button
-            v-for="t in topics"
-            :key="t.id"
-            type="button"
-            class="chip"
-            :class="{ on: settings.topics.includes(t.id) }"
-            :style="{ '--accent': t.color }"
-            :aria-pressed="settings.topics.includes(t.id)"
-            @click="toggleTopic(t.id)"
-          >
-            <span class="check" aria-hidden="true">{{ settings.topics.includes(t.id) ? '✓' : '' }}</span>
-            {{ t.name }}
-            <span class="chip-count" :title="`${poolFor(t.id)} questions match your settings`">{{ poolFor(t.id) }}</span>
-          </button>
+        <div v-for="g in groupedTopics" :key="g.group.id" class="chip-group">
+          <div class="chip-group-head">
+            <h3 :id="`quiz-${g.group.id}`">{{ g.group.name }}</h3>
+            <button type="button" class="link-btn small" @click="toggleGroup(g.topics)">
+              {{ groupSelected(g.topics) ? 'Clear' : 'Select' }}<span class="sr-only"> {{ g.group.name }}</span>
+            </button>
+          </div>
+          <div class="chips" role="group" :aria-labelledby="`quiz-${g.group.id}`">
+            <button
+              v-for="t in g.topics"
+              :key="t.id"
+              type="button"
+              class="chip"
+              :class="{ on: settings.topics.includes(t.id) }"
+              :style="{ '--accent': t.color }"
+              :aria-pressed="settings.topics.includes(t.id)"
+              @click="toggleTopic(t.id)"
+            >
+              <span class="check" aria-hidden="true">{{ settings.topics.includes(t.id) ? '✓' : '' }}</span>
+              {{ t.name }}
+              <span class="chip-count" :title="`${poolFor(t.id)} questions match your settings`">{{ poolFor(t.id) }}</span>
+            </button>
+          </div>
         </div>
       </div>
 

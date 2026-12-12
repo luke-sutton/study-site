@@ -17,7 +17,8 @@ npx vue-tsc --build
 
 ```text
 content/
-  topics.json                    topic id, name, short, color, description (order = display order)
+  topic-groups.json              sections topics are listed under (Languages, The Web, Databases…), in display order
+  topics.json                    topic id, group, name, short, color, description (order within a group = display order)
   notes/<topic-id>/NN-slug.md    one notes page per file; NN = order; slug = URL (/notes/<topic>/<slug>)
   questions/<topic-id>.json      quiz questions (topics without a file are "notes only")
   flashcards/<topic-id>.json     flashcards, one file per topic (required for every topic)
@@ -41,6 +42,7 @@ public/_redirects                SPA fallback for Netlify drag-and-drop deploys 
 - Headings are plain descriptive text. Don't use a bare SQL keyword as a heading (`## SELECT`) — write `## Selecting rows with \`SELECT\``. Acronyms (CORS, ACID) are fine.
 - **Language topics share a uniform structure** (javascript, typescript, python, csharp): 01 Getting Started, 02 Variables & Data Types, 03 Operators, 04 Strings, 05 Conditionals, 06 Loops, 07 Functions, 08 Collections, 09 Classes & Objects, 10 Error Handling, 11 Asynchronous Programming, 12 Modules & Packages, then language-specific pages, then **Interview Questions** last. Keep titles/slugs identical so "Compare with" links work. TypeScript pages focus on typing each construct.
 - **Every topic ends with an `Interview Questions` page.**
+- **Every topic has a `group`** from `content/topic-groups.json`; Home, Notes (sidebar and overview), Quiz and Flashcards list topics under these groups. Put a new topic in the best-fitting group rather than adding a one-topic group.
 - `.NET` is one topic (`dotnet`) covering Minimal APIs, controller APIs and MVC.
 - **General skills topics** (not languages): `reading-code`, `debugging`, `testing`, `clean-code`, `code-reviews`, `security`, `command-line`, `devops`. They have notes, flashcards and a quiz like every other topic. Their code examples use the js/python/csharp tabs where it makes sense (`command-line` uses bash, `devops` uses yaml/dockerfile). "What does this print?" practice also lives in each language's own quiz. Run every snippet and check its output matches before adding it.
 - **Every topic has a quiz file.** Aim for ~30 questions per new topic with a mix of difficulties, and keep each file's "answer is the longest option" rate near 17% (the distractors need to be as specific as the answer).

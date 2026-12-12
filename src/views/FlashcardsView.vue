@@ -3,7 +3,7 @@
 // No settings. When the deck runs out it is reshuffled and keeps going until the user exits.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { codeLangByTopic, flashcardTopics, flashcardsForTopic, flashcards, topicById, type Flashcard } from '@/lib/content'
+import { codeLangByTopic, flashcardTopics, groupTopics, flashcardsForTopic, flashcards, topicById, type Flashcard } from '@/lib/content'
 import { shuffle } from '@/lib/quiz'
 import { highlight, renderInline } from '@/lib/markdown'
 
@@ -179,21 +179,32 @@ function onCardClick() {
       <p class="muted small">{{ flashcards.length }} cards across {{ flashcardTopics.length }} topics</p>
     </section>
 
-    <section class="topic-grid">
-      <RouterLink
-        v-for="t in flashcardTopics"
-        :key="t.id"
-        :to="`/flashcards/${t.id}`"
-        class="topic-card link flashcard-topic"
-        :style="{ '--accent': t.color }"
-      >
-        <div class="project-card-top">
-          <span class="topic-badge">{{ t.short }}</span>
-          <span class="muted small">{{ flashcardsForTopic(t.id).length }} cards</span>
-        </div>
-        <h2>{{ t.name }}</h2>
-        <p>{{ t.description }}</p>
-      </RouterLink>
+    <section
+      v-for="g in groupTopics(flashcardTopics)"
+      :key="g.group.id"
+      class="topic-section"
+      :aria-labelledby="`cards-${g.group.id}`"
+    >
+      <div class="topic-section-head">
+        <h2 :id="`cards-${g.group.id}`">{{ g.group.name }}</h2>
+        <p>{{ g.group.description }}</p>
+      </div>
+      <div class="topic-grid">
+        <RouterLink
+          v-for="t in g.topics"
+          :key="t.id"
+          :to="`/flashcards/${t.id}`"
+          class="topic-card link flashcard-topic"
+          :style="{ '--accent': t.color }"
+        >
+          <div class="project-card-top">
+            <span class="topic-badge">{{ t.short }}</span>
+            <span class="muted small">{{ flashcardsForTopic(t.id).length }} cards</span>
+          </div>
+          <h3>{{ t.name }}</h3>
+          <p>{{ t.description }}</p>
+        </RouterLink>
+      </div>
     </section>
   </main>
 </template>

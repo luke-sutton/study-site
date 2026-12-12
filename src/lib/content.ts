@@ -1,5 +1,5 @@
 // Loads all study content at build time.
-// - Topics:    content/topics.json
+// - Topics:    content/topics.json (each topic has a `group` from content/topic-groups.json)
 // - Notes:     content/notes/<topic-id>/<NN-slug>.md   (NN controls ordering)
 // - Questions: content/questions/<topic-id>.json
 // - Projects:   content/projects/<NN-slug>.md
@@ -7,9 +7,11 @@
 // Add/edit files in /content and they are picked up automatically.
 
 import topicsJson from '@content/topics.json'
+import groupsJson from '@content/topic-groups.json'
 
 export interface Topic {
   id: string
+  group: string
   name: string
   short: string
   color: string
@@ -49,7 +51,34 @@ export interface TextQuestion extends QuestionBase {
 
 export type Question = ChoiceQuestion | TextQuestion
 
-export const topics: Topic[] = topicsJson as Topic[]
+export interface TopicGroup {
+  id: string
+  name: string
+  description: string
+}
+
+/** Sections that topics are listed under (Languages, Databases…), in display order. */
+export const topicGroups: TopicGroup[] = groupsJson as TopicGroup[]
+
+const groupIndex = (t: Topic) => topicGroups.findIndex((g) => g.id === t.group)
+
+/** Every topic, ordered by its group, then by its position in topics.json. */
+export const topics: Topic[] = (topicsJson as Topic[])
+  .map((t, i) => ({ t, i }))
+  .sort((a, b) => groupIndex(a.t) - groupIndex(b.t) || a.i - b.i)
+  .map(({ t }) => t)
+
+export interface GroupedTopics {
+  group: TopicGroup
+  topics: Topic[]
+}
+
+/** Split a list of topics into their groups, leaving out groups with no topics in the list. */
+export function groupTopics(list: Topic[]): GroupedTopics[] {
+  return topicGroups
+    .map((group) => ({ group, topics: list.filter((t) => t.group === group.id) }))
+    .filter((g) => g.topics.length > 0)
+}
 
 export function topicById(id: string): Topic | undefined {
   return topics.find((t) => t.id === id)

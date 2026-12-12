@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { topics, notes, notesForTopic, topicById, questionCount, type NotePage } from '@/lib/content'
+import { topics, groupTopics, notes, notesForTopic, topicById, questionCount, type NotePage } from '@/lib/content'
 import { renderNote } from '@/lib/markdown'
 import MarkdownBody from '@/components/MarkdownBody.vue'
 
@@ -73,30 +73,33 @@ const results = computed<Hit[]>(() => {
         enterkeyhint="search"
       />
       <nav>
-        <div v-for="t in topics" :key="t.id" class="side-group">
-          <button
-            type="button"
-            class="side-topic"
-            :class="{ active: t.id === topicId }"
-            :style="{ '--accent': t.color }"
-            :aria-expanded="open.has(t.id)"
-            @click="toggle(t.id)"
-          >
-            <span class="dot"></span>
-            {{ t.name }}
-            <span class="chev">{{ open.has(t.id) ? '−' : '+' }}</span>
-          </button>
-          <ul v-if="open.has(t.id)">
-            <li>
-              <RouterLink :to="`/notes/${t.id}`" class="side-link" exact-active-class="active">Overview</RouterLink>
-            </li>
-            <li v-for="n in notesForTopic(t.id)" :key="n.slug">
-              <RouterLink :to="`/notes/${t.id}/${n.slug}`" class="side-link" active-class="active">
-                <span class="side-num">{{ pad(n.order) }}</span>{{ n.title }}
-              </RouterLink>
-            </li>
-          </ul>
-        </div>
+        <template v-for="g in groupTopics(topics)" :key="g.group.id">
+          <p class="side-heading">{{ g.group.name }}</p>
+          <div v-for="t in g.topics" :key="t.id" class="side-group">
+            <button
+              type="button"
+              class="side-topic"
+              :class="{ active: t.id === topicId }"
+              :style="{ '--accent': t.color }"
+              :aria-expanded="open.has(t.id)"
+              @click="toggle(t.id)"
+            >
+              <span class="dot"></span>
+              {{ t.name }}
+              <span class="chev">{{ open.has(t.id) ? '−' : '+' }}</span>
+            </button>
+            <ul v-if="open.has(t.id)">
+              <li>
+                <RouterLink :to="`/notes/${t.id}`" class="side-link" exact-active-class="active">Overview</RouterLink>
+              </li>
+              <li v-for="n in notesForTopic(t.id)" :key="n.slug">
+                <RouterLink :to="`/notes/${t.id}/${n.slug}`" class="side-link" active-class="active">
+                  <span class="side-num">{{ pad(n.order) }}</span>{{ n.title }}
+                </RouterLink>
+              </li>
+            </ul>
+          </div>
+        </template>
       </nav>
     </aside>
 
@@ -173,13 +176,19 @@ const results = computed<Hit[]>(() => {
       <section v-else class="topic-overview">
         <h1>Notes</h1>
         <p class="lead">Pick a topic. Each one is split into short pages you can read in order.</p>
-        <div class="topic-grid compact">
-          <RouterLink v-for="t in topics" :key="t.id" :to="`/notes/${t.id}`" class="topic-card link" :style="{ '--accent': t.color }">
-            <div class="topic-badge">{{ t.short }}</div>
-            <h2>{{ t.name }}</h2>
-            <p>{{ notesForTopic(t.id).length }} pages</p>
-          </RouterLink>
-        </div>
+        <section v-for="g in groupTopics(topics)" :key="g.group.id" class="topic-section" :aria-labelledby="`notes-${g.group.id}`">
+          <div class="topic-section-head">
+            <h2 :id="`notes-${g.group.id}`">{{ g.group.name }}</h2>
+            <p>{{ g.group.description }}</p>
+          </div>
+          <div class="topic-grid compact">
+            <RouterLink v-for="t in g.topics" :key="t.id" :to="`/notes/${t.id}`" class="topic-card link" :style="{ '--accent': t.color }">
+              <div class="topic-badge">{{ t.short }}</div>
+              <h3>{{ t.name }}</h3>
+              <p>{{ notesForTopic(t.id).length }} pages</p>
+            </RouterLink>
+          </div>
+        </section>
       </section>
     </main>
   </div>

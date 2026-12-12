@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { topics, notesForTopic, questionCount, notes, questions, projects, challengeCount, flashcards, flashcardsForTopic } from '@/lib/content'
+import { topics, groupTopics, notesForTopic, questionCount, notes, questions, projects, challengeCount, flashcards, flashcardsForTopic } from '@/lib/content'
 </script>
 
 <template>
@@ -22,23 +22,29 @@ import { topics, notesForTopic, questionCount, notes, questions, projects, chall
       <p class="muted small">{{ topics.length }} topics · {{ notes.length }} note pages · {{ questions.length }} questions · {{ flashcards.length }} flashcards · {{ projects.length }} projects · {{ challengeCount }} coding challenges</p>
     </section>
 
-    <section class="topic-grid">
-      <RouterLink
-        v-for="t in topics"
-        :key="t.id"
-        :to="`/topics/${t.id}`"
-        class="topic-card link"
-        :style="{ '--accent': t.color }"
-      >
-        <div class="topic-badge">{{ t.short }}</div>
-        <h2>{{ t.name }}</h2>
-        <p>{{ t.description }}</p>
-        <div class="topic-card-meta">
-          <span>{{ notesForTopic(t.id).length }} notes</span>
-          <span v-if="questionCount(t.id)">{{ questionCount(t.id) }} questions</span>
-          <span v-if="flashcardsForTopic(t.id).length">{{ flashcardsForTopic(t.id).length }} cards</span>
-        </div>
-      </RouterLink>
+    <section v-for="g in groupTopics(topics)" :key="g.group.id" class="topic-section" :aria-labelledby="`group-${g.group.id}`">
+      <div class="topic-section-head">
+        <h2 :id="`group-${g.group.id}`">{{ g.group.name }}</h2>
+        <p>{{ g.group.description }}</p>
+      </div>
+      <div class="topic-grid">
+        <RouterLink
+          v-for="t in g.topics"
+          :key="t.id"
+          :to="`/topics/${t.id}`"
+          class="topic-card link"
+          :style="{ '--accent': t.color }"
+        >
+          <div class="topic-badge">{{ t.short }}</div>
+          <h3>{{ t.name }}</h3>
+          <p>{{ t.description }}</p>
+          <div class="topic-card-meta">
+            <span>{{ notesForTopic(t.id).length }} notes</span>
+            <span v-if="questionCount(t.id)">{{ questionCount(t.id) }} questions</span>
+            <span v-if="flashcardsForTopic(t.id).length">{{ flashcardsForTopic(t.id).length }} cards</span>
+          </div>
+        </RouterLink>
+      </div>
     </section>
   </main>
 </template>

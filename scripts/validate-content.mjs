@@ -7,6 +7,17 @@ const root = new URL('../content/', import.meta.url).pathname
 const topics = JSON.parse(readFileSync(join(root, 'topics.json'), 'utf8'))
 const ids = new Set(topics.map((t) => t.id))
 const errors = []
+
+// Topic groups: content/topic-groups.json; every topic needs a valid "group", every group needs a topic
+const groups = JSON.parse(readFileSync(join(root, 'topic-groups.json'), 'utf8'))
+const groupIds = new Set(groups.map((g) => g.id))
+for (const g of groups) {
+  for (const key of ['id', 'name', 'description']) if (!g[key]) errors.push(`topic-groups.json: a group is missing "${key}"`)
+  if (!topics.some((t) => t.group === g.id)) errors.push(`topic-groups.json: group "${g.id}" has no topics`)
+}
+for (const t of topics) {
+  if (!groupIds.has(t.group)) errors.push(`topics.json: "${t.id}" needs a "group" that is one of: ${[...groupIds].join(', ')}`)
+}
 let total = 0
 let choiceTotal = 0
 let answerLongest = 0 // correct answer is the longest option (should be ~1 in 6)
