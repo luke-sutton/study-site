@@ -1,24 +1,307 @@
 <script setup lang="ts">
 // "Build an App": one guide page listing everything a complete web app needs, in the order to add it,
-// with links into the notes. Content lives in content/build-a-web-app.md.
-import { computed } from 'vue'
-import { buildGuide } from '@/lib/content'
-import { renderNote } from '@/lib/markdown'
+// with links into the notes. Content lives in content/build-a-web-app.md and content/build-examples/.
+// - Each stage is a collapsible card, one open at a time; Previous/Next buttons move between stages.
+// - Checklist ticks are saved in localStorage.
+// - "First project" hides checklist items tagged {later} (and stages left with no items).
+// - A worked example (RoomBook) is shown in every stage for the chosen kind of app; stages that kind
+//   of app doesn't need are marked "Not needed" and left out of the progress counts.
+import { computed, nextTick, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { buildExamples, buildGuide, type GuideItem, type GuideStage } from '@/lib/content'
+import { renderInline, renderNote } from '@/lib/markdown'
 import MarkdownBody from '@/components/MarkdownBody.vue'
 
-const rendered = computed(() => renderNote(buildGuide.body))
-// The contents list only needs the stage headings, not every sub-heading
-const stages = computed(() => rendered.value.toc.filter((h) => h.depth === 2))
+const PROGRESS_KEY = 'build-progress'
+const MODE_KEY = 'build-mode'
+const EXAMPLE_KEY = 'build-example'
+type Mode = 'full' | 'first'
+
+const intro = renderNote(buildGuide.intro).html
+const outro = renderNote(buildGuide.outro)
+const stages = buildGuide.stages.map((s) => ({
+  ...s,
+  beforeHtml: renderNote(s.before).html,
+  afterHtml: renderNote(s.after).html,
+  items: s.items.map((i) => ({ ...i, html: renderInline(i.text) })),
+}))
+type Stage = (typeof stages)[number]
+
+// ---- Worked example: which kind of app ----
+const examples = buildExamples.map((e) => ({
+  ...e,
+  introHtml: renderNote(e.intro).html,
+  stageHtml: Object.fromEntries(Object.entries(e.stages).map(([n, s]) => [n, renderNote(s.body).html])) as Record<number, string>,
+}))
+const savedExample = localStorage.getItem(EXAMPLE_KEY)
+const exampleId = ref(examples.some((e) => e.id === savedExample) ? savedExample! : (examples[1] ?? examples[0])?.id ?? '')
+watch(exampleId, (id) => localStorage.setItem(EXAMPLE_KEY, id))
+const example = computed(() => examples.find((e) => e.id === exampleId.value))
+
+function skipReason(s: Stage): string {
+  return example.value?.stages[s.num]?.skip ?? ''
+}
+
+// ---- Mode: full checklist or first project ----
+const mode = ref<Mode>(localStorage.getItem(MODE_KEY) === 'first' ? 'first' : 'full')
+watch(mode, (m) => localStorage.setItem(MODE_KEY, m))
+
+function itemsFor(s: Stage) {
+  return mode.value === 'first' ? s.items.filter((i) => !i.later) : s.items
+}
+const visibleStages = computed(() => stages.filter((s) => itemsFor(s).length > 0))
+const hiddenStages = computed(() => stages.filter((s) => itemsFor(s).length === 0))
+const skippedCount = computed(() => visibleStages.value.filter((s) => skipReason(s)).length)
+
+// ---- Progress (stages the chosen kind of app skips don't count) ----
+function loadProgress(): Set<string> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '[]')
+    return new Set(Array.isArray(saved) ? saved.filter((x) => typeof x === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+const done = ref(loadProgress())
+
+function toggleItem(item: GuideItem) {
+  const next = new Set(done.value)
+  if (next.has(item.id)) next.delete(item.id)
+  else next.add(item.id)
+  done.value = next
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify([...next]))
+}
+
+function countable(s: Stage) {
+  return skipReason(s) ? [] : itemsFor(s)
+}
+function doneIn(s: Stage) {
+  return countable(s).filter((i) => done.value.has(i.id)).length
+}
+function isComplete(s: Stage) {
+  return !skipReason(s) && doneIn(s) === countable(s).length
+}
+const totalItems = computed(() => visibleStages.value.reduce((n, s) => n + countable(s).length, 0))
+const totalDone = computed(() => visibleStages.value.reduce((n, s) => n + doneIn(s), 0))
+const percent = computed(() => (totalItems.value ? Math.round((totalDone.value / totalItems.value) * 100) : 0))
+
+function resetProgress() {
+  if (!confirm('Untick every item on this page?')) return
+  done.value = new Set()
+  localStorage.removeItem(PROGRESS_KEY)
+}
+
+// ---- Open / closed stages: one card open at a time ----
+const open = ref(new Set<number>())
+
+/** Scroll a stage's heading into view, e.g. after a long card above it has closed. */
+function scrollToStage(s: GuideStage, always = false) {
+  nextTick(() => {
+    const el = document.getElementById(s.id)
+    if (!el) return
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 60
+    const top = el.getBoundingClientRect().top
+    if (always || top < headerH || top > window.innerHeight - 80) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+}
+
+/** Open one stage (closing any other) and show it. */
+function openStage(s: GuideStage, always = false) {
+  open.value = new Set([s.num])
+  history.replaceState(history.state, '', `#${s.id}`)
+  scrollToStage(s, always)
+}
+
+function toggleStage(s: GuideStage) {
+  if (open.value.has(s.num)) open.value = new Set()
+  else openStage(s)
+}
+
+/** Previous/Next and the contents links: open that stage and scroll its heading to the top. */
+function goTo(to: Stage) {
+  openStage(to, true)
+}
+function neighbour(s: Stage, step: -1 | 1): Stage | undefined {
+  const list = visibleStages.value
+  return list[list.indexOf(s) + step]
+}
+
+// Opening /build#6-design-the-database (or clicking a contents link) opens that stage
+const route = useRoute()
+function openFromHash(hash: string) {
+  const s = stages.find((x) => `#${x.id}` === hash)
+  if (s && !open.value.has(s.num)) open.value = new Set([s.num])
+}
+watch(() => route.hash, openFromHash, { immediate: true })
 </script>
 
 <template>
   <main class="page project-page build-page">
     <h1 class="note-title">{{ buildGuide.title }}</h1>
     <div class="note-body-wrap">
-      <MarkdownBody :html="rendered.html" />
-      <nav v-if="stages.length > 2" class="toc" aria-label="On this page">
+      <div class="build-main">
+        <MarkdownBody :html="intro" />
+
+        <div class="build-controls">
+          <div class="build-control">
+            <div id="example-label" class="build-control-label">Worked example: what kind of app?</div>
+            <div class="build-choices" role="radiogroup" aria-labelledby="example-label">
+              <button
+                v-for="e in examples"
+                :key="e.id"
+                type="button"
+                role="radio"
+                :aria-checked="exampleId === e.id"
+                :class="{ active: exampleId === e.id }"
+                @click="exampleId = e.id"
+              >
+                {{ e.label }}
+              </button>
+            </div>
+            <p v-if="example" class="build-hint muted small">
+              {{ example.summary }}
+              <template v-if="skippedCount">{{ skippedCount }} {{ skippedCount === 1 ? 'stage isn’t' : 'stages aren’t' }} needed for this kind of app.</template>
+            </p>
+          </div>
+
+          <div class="build-control">
+            <div id="mode-label" class="build-control-label">Checklist</div>
+            <div class="build-choices" role="radiogroup" aria-labelledby="mode-label">
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="mode === 'full'"
+                :class="{ active: mode === 'full' }"
+                @click="mode = 'full'"
+              >
+                Full checklist
+              </button>
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="mode === 'first'"
+                :class="{ active: mode === 'first' }"
+                @click="mode = 'first'"
+              >
+                First project
+              </button>
+            </div>
+            <p class="build-hint muted small">
+              <template v-if="mode === 'full'">Everything a production app needs. Items marked <span class="later-tag">Later</span> can wait for a first project.</template>
+              <template v-else>Only what a learning or portfolio app needs. {{ hiddenStages.length }} stages and the items marked <em>Later</em> are hidden.</template>
+            </p>
+          </div>
+
+          <div class="build-progress">
+            <div
+              class="build-progress-bar"
+              role="progressbar"
+              :aria-valuenow="percent"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Checklist progress"
+            >
+              <span :style="{ width: `${percent}%` }"></span>
+            </div>
+            <span class="small"><strong>{{ totalDone }}</strong> of {{ totalItems }} done</span>
+          </div>
+
+          <div class="build-actions">
+            <button type="button" class="link-btn small" :disabled="!done.size" @click="resetProgress">Reset progress</button>
+          </div>
+        </div>
+
+        <details v-if="example" class="example-about">
+          <summary>
+            <span class="example-label">The example app</span>
+            <span class="example-about-title">{{ example.title }}</span>
+          </summary>
+          <MarkdownBody :html="example.introHtml" />
+        </details>
+
+        <section
+          v-for="s in visibleStages"
+          :key="s.num"
+          class="stage-card"
+          :class="{ open: open.has(s.num), complete: isComplete(s), skipped: !!skipReason(s) }"
+        >
+          <h2 :id="s.id" class="stage-heading">
+            <button
+              type="button"
+              class="stage-toggle"
+              :aria-expanded="open.has(s.num)"
+              :aria-controls="`${s.id}-body`"
+              @click="toggleStage(s)"
+            >
+              <span class="stage-num" aria-hidden="true">{{ isComplete(s) ? '✓' : s.num }}</span>
+              <span class="stage-text">
+                <span class="stage-title"><span class="sr-only">{{ s.num }}. </span>{{ s.title }}</span>
+                <span class="stage-why">{{ s.why }}</span>
+              </span>
+              <span v-if="skipReason(s)" class="stage-count skip-tag">Not needed</span>
+              <span v-else class="stage-count" :aria-label="`${doneIn(s)} of ${countable(s).length} done`">
+                {{ doneIn(s) }}/{{ countable(s).length }}
+              </span>
+              <span class="stage-chevron" aria-hidden="true"></span>
+            </button>
+          </h2>
+
+          <div v-show="open.has(s.num)" :id="`${s.id}-body`" class="stage-body">
+            <aside v-if="skipReason(s) && example" class="example-box skip-box">
+              <div class="example-label">Not needed for this kind of app · {{ example.label }}</div>
+              <p class="skip-reason">{{ skipReason(s).charAt(0).toUpperCase() + skipReason(s).slice(1) }}</p>
+              <MarkdownBody v-if="example.stages[s.num]?.body" :html="example.stageHtml[s.num] ?? ''" />
+            </aside>
+
+            <MarkdownBody v-if="s.before" :html="s.beforeHtml" />
+            <ul v-if="!skipReason(s)" class="stage-checklist">
+              <li v-for="item in itemsFor(s)" :key="item.id" :class="{ checked: done.has(item.id) }">
+                <label>
+                  <input type="checkbox" :checked="done.has(item.id)" @change="toggleItem(item)" />
+                  <span class="item-text"
+                    ><span v-html="item.html"></span>
+                    <span v-if="item.later" class="later-tag">Later</span></span
+                  >
+                </label>
+              </li>
+            </ul>
+
+            <aside v-if="!skipReason(s) && example?.stages[s.num]" class="example-box">
+              <div class="example-label">In our example · {{ example.label }}</div>
+              <MarkdownBody :html="example.stageHtml[s.num] ?? ''" />
+            </aside>
+
+            <MarkdownBody v-if="s.after" :html="s.afterHtml" />
+
+            <div class="pager stage-pager">
+              <button v-if="neighbour(s, -1)" type="button" class="pager-link" @click="goTo(neighbour(s, -1)!)">
+                <span class="muted small">← Previous</span>{{ neighbour(s, -1)!.num }}. {{ neighbour(s, -1)!.title }}
+              </button>
+              <span v-else></span>
+              <button v-if="neighbour(s, 1)" type="button" class="pager-link next" @click="goTo(neighbour(s, 1)!)">
+                <span class="muted small">Next →</span>{{ neighbour(s, 1)!.num }}. {{ neighbour(s, 1)!.title }}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <MarkdownBody :html="outro.html" />
+      </div>
+
+      <nav class="toc" aria-label="On this page">
         <div class="toc-title">On this page</div>
-        <a v-for="h in stages" :key="h.id" :href="`#${h.id}`" :class="`toc-${h.depth}`">{{ h.text }}</a>
+        <a
+          v-for="s in visibleStages"
+          :key="s.id"
+          :href="`#${s.id}`"
+          class="toc-stage"
+          :class="{ complete: isComplete(s), skipped: !!skipReason(s) }"
+          @click.prevent="goTo(s)"
+        >
+          <span>{{ s.num }}. {{ s.title }}</span>
+          <span class="toc-count">{{ skipReason(s) ? '–' : `${doneIn(s)}/${countable(s).length}` }}</span>
+        </a>
+        <a v-for="h in outro.toc.filter((h) => h.depth === 2)" :key="h.id" :href="`#${h.id}`">{{ h.text }}</a>
       </nav>
     </div>
   </main>

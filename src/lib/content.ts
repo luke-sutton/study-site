@@ -2,13 +2,14 @@
 // - Topics:    content/topics.json (each topic has a `group` from content/topic-groups.json)
 // - Notes:     content/notes/<topic-id>/<NN-slug>.md   (NN controls ordering)
 // - Questions: content/questions/<topic-id>.json
-// - Build guide: content/build-a-web-app.md (the "Build an App" page)
+// - Build guide: content/build-a-web-app.md (the "Build an App" page) and content/build-examples/*.md (its worked examples)
 // - Challenges: content/challenges/<NN-slug>.md and content/challenges/<NN-section>/<NN-slug>.md
 // Add/edit files in /content and they are picked up automatically.
 
 import topicsJson from '@content/topics.json'
 import groupsJson from '@content/topic-groups.json'
 import buildGuideRaw from '@content/build-a-web-app.md?raw'
+import { slugify } from './markdown'
 
 export interface Topic {
   id: string
@@ -138,20 +139,133 @@ export function questionCount(topicId: string): number {
 export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 
 // ---------- Build an App guide ----------
-// content/build-a-web-app.md: one page (# Title, then the stages as ## sections) shown at /build.
+// content/build-a-web-app.md: one page shown at /build. After the # title comes an intro, then the stages
+// ("## N. Title"), each with a "**Why now:** …" line, prose, one "- [ ]" checklist and a **Read:** line,
+// then closing ## sections (production-ready checklist, Quick recap).
+// Checklist items starting "{later}" can be hidden with the page's "First project" option.
 
+export interface GuideItem {
+  /** Stable key for saved progress (slug of the item's text) */
+  id: string
+  /** Markdown, without the "{later}" tag */
+  text: string
+  later: boolean
+}
+
+export interface GuideStage {
+  num: number
+  title: string
+  /** Heading id, e.g. "1-plan-the-app" */
+  id: string
+  why: string
+  /** Markdown before and after the checklist */
+  before: string
+  after: string
+  items: GuideItem[]
+}
 
 export interface Guide {
   title: string
-  body: string
+  intro: string
+  stages: GuideStage[]
+  outro: string
+}
+
+const CHECK_ITEM = /^- \[ \] (\{later\} )?(.+)$/
+
+function parseStage(num: number, title: string, body: string): GuideStage {
+  const why = body.match(/^\*\*Why now:\*\*\s*(.+)$/m)
+  const lines = (why ? body.replace(why[0], '') : body).split('\n')
+  const first = lines.findIndex((l) => CHECK_ITEM.test(l))
+  let last = first
+  while (last + 1 < lines.length && CHECK_ITEM.test(lines[last + 1]!)) last++
+  const items = first < 0 ? [] : lines.slice(first, last + 1).map((l) => {
+    const m = l.match(CHECK_ITEM)!
+    return { id: slugify(m[2]!), text: m[2]!, later: !!m[1] }
+  })
+  return {
+    num,
+    title,
+    id: slugify(`${num}. ${title}`),
+    why: why?.[1]?.trim() ?? '',
+    before: (first < 0 ? lines : lines.slice(0, first)).join('\n').trim(),
+    after: first < 0 ? '' : lines.slice(last + 1).join('\n').trim(),
+    items,
+  }
 }
 
 function parseGuide(raw: string): Guide {
   const h1 = raw.match(/^#\s+(.+)$/m)
-  return { title: h1?.[1]?.trim() ?? 'Build an App', body: h1 ? raw.replace(h1[0], '') : raw }
+  const body = h1 ? raw.replace(h1[0], '') : raw
+  // Split at each "## " heading; the first part is the intro
+  const [intro = '', ...sections] = body.split(/^(?=## )/m)
+  const stages: GuideStage[] = []
+  const outro: string[] = []
+  for (const section of sections) {
+    const m = section.match(/^## (\d+)\.\s+(.+)\n/)
+    if (m && !outro.length) stages.push(parseStage(Number(m[1]), m[2]!.trim(), section.slice(m[0].length)))
+    else outro.push(section)
+  }
+  return { title: h1?.[1]?.trim() ?? 'Build an App', intro: intro.trim(), stages, outro: outro.join('').trim() }
 }
 
 export const buildGuide: Guide = parseGuide(buildGuideRaw)
+
+// ---------- Build an App worked examples ----------
+// content/build-examples/NN-<id>.md: the same example app (RoomBook) built as a different kind of app.
+// Front matter (id, label, summary), # Title, an intro, then one "## N. Stage title" section per guide stage.
+// A section starting "**Skip this stage:** …" marks a stage this kind of app doesn't need.
+
+export interface ExampleStage {
+  /** Markdown shown in the stage's "In our example" box (without the skip line) */
+  body: string
+  /** Why this kind of app skips the stage, or '' if it doesn't */
+  skip: string
+}
+
+export interface BuildExample {
+  id: string
+  label: string
+  summary: string
+  title: string
+  intro: string
+  /** Keyed by stage number */
+  stages: Record<number, ExampleStage>
+}
+
+const exampleFiles = import.meta.glob('/content/build-examples/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+function parseExample(raw: string): BuildExample {
+  const { meta, rest } = parseFrontMatter(raw)
+  const h1 = rest.match(/^#\s+(.+)$/m)
+  const [intro = '', ...sections] = (h1 ? rest.replace(h1[0], '') : rest).split(/^(?=## )/m)
+  const stages: Record<number, ExampleStage> = {}
+  for (const section of sections) {
+    const m = section.match(/^## (\d+)\.\s+.+\n/)
+    if (!m) continue
+    let body = section.slice(m[0].length).trim()
+    const skip = body.match(/^\*\*Skip this stage:\*\*\s*(.+)$/m)
+    if (skip) body = body.replace(skip[0], '').trim()
+    stages[Number(m[1])] = { body, skip: skip?.[1]?.trim() ?? '' }
+  }
+  return {
+    id: meta.id ?? '',
+    label: meta.label ?? '',
+    summary: meta.summary ?? '',
+    title: h1?.[1]?.trim() ?? meta.label ?? '',
+    intro: intro.trim(),
+    stages,
+  }
+}
+
+/** In file-name order (01-vue, 02-vue-dotnet…) */
+export const buildExamples: BuildExample[] = Object.keys(exampleFiles)
+  .sort()
+  .map((path) => parseExample(exampleFiles[path]!))
 
 /** Splits an optional "---\nkey: value\n---" block off the top of a Markdown file. */
 function parseFrontMatter(raw: string): { meta: Record<string, string>; rest: string } {

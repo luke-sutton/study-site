@@ -105,12 +105,77 @@ if (existsSync(flashDir)) {
 
 // Build an App guide: content/build-a-web-app.md, one page with a # title and ## stages
 const guideFile = join(root, 'build-a-web-app.md')
+const guideStages = [] // "N. Title" for each stage, used to check the worked examples
 if (!existsSync(guideFile)) errors.push('build-a-web-app.md is missing (the Build an App page)')
 else {
   const guide = readFileSync(guideFile, 'utf8')
   if (!/^#\s+\S/m.test(guide)) errors.push('build-a-web-app.md: missing a "# Title" line')
   if (!/^> \*\*Remember:\*\*/m.test(guide)) errors.push('build-a-web-app.md: missing a "> **Remember:**" line')
   if (!/^## Quick recap/m.test(guide)) errors.push('build-a-web-app.md: missing a "## Quick recap" section')
+  // Stages: "## N. Title", numbered 1, 2, 3…; each has a "**Why now:**" line, one "- [ ]" checklist
+  // (items may start "{later}"; a stage whose items are all {later} is hidden for a first project) and a **Read:** line.
+  const sections = guide.split(/^(?=## )/m).slice(1)
+  const itemIds = new Set()
+  let expected = 1
+  guideStages.length = 0
+  for (const section of sections) {
+    const m = section.match(/^## (\d+)\.\s+(.+)/)
+    if (!m) continue
+    const where = `build-a-web-app.md: stage "${m[1]}. ${m[2]}"`
+    guideStages.push(`${m[1]}. ${m[2].trim()}`)
+    if (Number(m[1]) !== expected) errors.push(`${where}: expected stage number ${expected}`)
+    expected = Number(m[1]) + 1
+    if (!/^\*\*Why now:\*\* \S/m.test(section)) errors.push(`${where}: missing a "**Why now:** …" line`)
+    if (!/^\*\*Read:\*\* /m.test(section)) errors.push(`${where}: missing a "**Read:**" line`)
+    const lines = section.split('\n')
+    const itemLines = lines.map((l, i) => (/^- \[[ x]\] /.test(l) ? i : -1)).filter((i) => i >= 0)
+    if (!itemLines.length) errors.push(`${where}: no "- [ ]" checklist`)
+    else if (itemLines.at(-1) - itemLines[0] !== itemLines.length - 1) errors.push(`${where}: checklist items must be one unbroken list`)
+    for (const i of itemLines) {
+      const item = lines[i].match(/^- \[ \] (\{later\} )?(.+)$/)
+      if (!item) { errors.push(`${where}: checklist items must start "- [ ] " (unticked): ${lines[i]}`); continue }
+      if (/\{later\}/.test(item[2])) errors.push(`${where}: "{later}" must come straight after "- [ ] "`)
+      const id = item[2].toLowerCase().replace(/[^a-z0-9#\s-]/g, '').trim().replace(/\s+/g, '-')
+      if (itemIds.has(id)) errors.push(`${where}: duplicate checklist item (progress is saved by item text): ${item[2]}`)
+      itemIds.add(id)
+    }
+  }
+  if (expected === 1) errors.push('build-a-web-app.md: no stages ("## 1. Title")')
+}
+
+// Build an App worked examples: content/build-examples/NN-<id>.md, the example app built as one kind of app.
+// Front matter (id, label, summary), a # title, an intro, then exactly one "## N. Title" section per guide
+// stage, in order and with the same titles. A section may start "**Skip this stage:** reason".
+const exampleDir = join(root, 'build-examples')
+const exampleFiles = existsSync(exampleDir) ? readdirSync(exampleDir).filter((f) => f.endsWith('.md')).sort() : []
+const exampleIds = new Set()
+for (const f of exampleFiles) {
+  const where = `build-examples/${f}`
+  const raw = readFileSync(join(exampleDir, f), 'utf8')
+  const front = raw.match(/^---\n([\s\S]*?)\n---\n/)
+  const meta = Object.fromEntries((front?.[1] ?? '').split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]))
+  for (const key of ['id', 'label', 'summary']) if (!meta[key]) errors.push(`${where}: missing "${key}:" in the --- block`)
+  if (meta.id && exampleIds.has(meta.id)) errors.push(`${where}: duplicate id "${meta.id}"`)
+  exampleIds.add(meta.id)
+  const body = front ? raw.slice(front[0].length) : raw
+  if (!/^#\s+\S/m.test(body)) errors.push(`${where}: missing a "# Title" line`)
+  const sections = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim())
+  if (sections.join('|') !== guideStages.join('|')) {
+    const missing = guideStages.filter((t) => !sections.includes(t))
+    const extra = sections.filter((t) => !guideStages.includes(t))
+    errors.push(
+      `${where}: needs one "## N. Title" section per guide stage, in order, with the guide's titles` +
+        (missing.length ? `; missing: ${missing.join(', ')}` : '') +
+        (extra.length ? `; not in the guide: ${extra.join(', ')}` : ''),
+    )
+  }
+  for (const section of body.split(/^(?=## )/m).slice(1)) {
+    const heading = section.match(/^## (.+)/)[1]
+    const text = section.replace(/^## .+\n/, '').trim()
+    if (!text) errors.push(`${where}: "${heading}" is empty`)
+    if (/\*\*Skip this stage:\*\*/.test(text) && !/^\*\*Skip this stage:\*\* \S/.test(text))
+      errors.push(`${where}: "${heading}": "**Skip this stage:** reason" must be the section's first line`)
+  }
 }
 
 // Coding challenges:
@@ -180,6 +245,7 @@ for (const dir of challengeSectionDirs) {
 const mdFiles = [
   ...topics.flatMap((t) => (existsSync(join(root, 'notes', t.id)) ? readdirSync(join(root, 'notes', t.id)).filter((f) => f.endsWith('.md')).map((f) => join('notes', t.id, f)) : [])),
   ...(existsSync(guideFile) ? ['build-a-web-app.md'] : []),
+  ...exampleFiles.map((f) => join('build-examples', f)),
   ...readdirSync(challengeDir).filter((f) => f.endsWith('.md')).map((f) => join('challenges', f)),
   ...challengeSectionDirs.flatMap((dir) => readdirSync(join(challengeDir, dir)).filter((f) => f.endsWith('.md')).map((f) => join('challenges', dir, f))),
 ]
@@ -205,4 +271,4 @@ if (errors.length) {
   process.exit(1)
 }
 console.log(stats.join('\n'))
-console.log(`✔ ${total} questions OK, ${flashTotal} flashcards OK, build guide OK, ${challengeCount} coding challenges OK (answer is the longest option in ${longestPct}% of multiple-choice questions)`)
+console.log(`✔ ${total} questions OK, ${flashTotal} flashcards OK, build guide OK (${exampleFiles.length} worked examples), ${challengeCount} coding challenges OK (answer is the longest option in ${longestPct}% of multiple-choice questions)`)

@@ -990,6 +990,368 @@ pre.code code {
   gap: 0.5rem;
   margin: -0.75rem 0 1.75rem;
 }
+/* ============ Build an App ============ */
+.build-main {
+  min-width: 0;
+  max-width: 78ch;
+}
+.build-controls {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1.25rem;
+  padding: 1rem 1.2rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.build-control {
+  display: grid;
+  gap: 0.4rem;
+}
+.build-control-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.build-choices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.build-choices button {
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.build-choices button.active {
+  background: var(--brand);
+  color: var(--brand-contrast);
+}
+.build-hint {
+  margin: 0;
+}
+/* Worked example: "The example app" panel and the box in each stage */
+.example-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-strong);
+}
+.example-about {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-elev);
+}
+.example-about summary {
+  padding: 0.85rem 1.2rem;
+  cursor: pointer;
+}
+.example-about summary::marker {
+  color: var(--text-muted);
+}
+.example-about-title {
+  font-weight: 700;
+  color: var(--heading);
+}
+.example-about summary > span {
+  display: inline;
+}
+.example-about summary .example-label {
+  margin-right: 0.6rem;
+}
+.example-about[open] summary {
+  border-bottom: 1px solid var(--border);
+}
+.example-about > .prose {
+  padding: 0 1.2rem 1rem;
+}
+.example-box {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.1rem 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--border));
+  border-left: 4px solid var(--brand);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand) 6%, var(--bg-elev));
+}
+.example-box > .prose > :first-child {
+  margin-top: 0.5rem;
+}
+.example-box :not(pre) > code,
+.stage-checklist code {
+  overflow-wrap: anywhere;
+}
+.example-box .prose pre.code {
+  background: var(--code-bg);
+}
+.skip-box {
+  border-color: var(--border);
+  border-left-color: var(--text-muted);
+  background: var(--bg-elev-2);
+}
+.skip-box .example-label {
+  color: var(--text-muted);
+}
+.skip-reason {
+  margin: 0.5rem 0 0.6rem;
+  font-weight: 600;
+}
+.skip-tag {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.stage-card.skipped .stage-num,
+.stage-card.skipped .stage-title {
+  opacity: 0.6;
+}
+.toc .toc-stage.skipped {
+  opacity: 0.55;
+}
+.build-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.build-progress-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-elev-2);
+  overflow: hidden;
+}
+.build-progress-bar span {
+  display: block;
+  height: 100%;
+  background: var(--good);
+  transition: width 0.25s;
+}
+.build-progress .small {
+  white-space: nowrap;
+}
+.build-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+.btn-sm {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.88rem;
+}
+.build-actions .link-btn {
+  font-size: 0.88rem;
+}
+.link-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+.later-tag {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  vertical-align: 0.1em;
+}
+.stage-card {
+  margin: 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-elev);
+}
+.stage-card.open {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+}
+.stage-heading {
+  margin: 0;
+  font-size: 1rem;
+}
+.stage-toggle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.stage-toggle:hover .stage-title {
+  color: var(--brand-strong);
+}
+.stage-num {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stage-card.complete .stage-num {
+  background: var(--good-bg);
+  border-color: var(--good);
+  color: var(--good);
+}
+.stage-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.stage-title {
+  color: var(--heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.stage-why {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+.stage-count {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.stage-chevron {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.stage-card.open .stage-chevron {
+  transform: rotate(45deg);
+}
+.stage-body {
+  padding: 0 1.25rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.stage-body > .prose:first-child > :first-child {
+  margin-top: 1rem;
+}
+.stage-checklist {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+.stage-checklist li {
+  margin: 0.15rem 0;
+}
+.stage-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.stage-checklist label:hover {
+  background: var(--bg-elev-2);
+}
+.stage-checklist input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--good);
+  cursor: pointer;
+}
+.stage-checklist li.checked .item-text > span:first-child {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
+}
+.stage-pager {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+.stage-pager .pager-link {
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.stage-pager .pager-link.next {
+  text-align: right;
+}
+.toc .toc-stage {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.toc-count {
+  flex: none;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.toc .toc-stage.complete .toc-count {
+  color: var(--good);
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .build-controls {
+    padding: 0.85rem 0.9rem;
+  }
+  .build-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-self: stretch;
+  }
+  .build-choices button {
+    padding: 0.45rem 0.5rem;
+  }
+  .stage-toggle {
+    gap: 0.6rem;
+    padding: 0.75rem 0.8rem;
+  }
+  .stage-title {
+    font-size: 1rem;
+  }
+  .stage-body {
+    padding: 0 0.85rem 1rem;
+  }
+}
+@media (max-width: 400px) {
+  .stage-num {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .stage-chevron {
+    display: none;
+  }
+}
+
 /* ============ Coding challenges ============ */
 .challenges,
 .challenge-page {
