@@ -63,6 +63,29 @@ Every save creates a **version**. Editors can compare versions and **roll back**
 
 By convention, a toggle property with the alias `umbracoNaviHide` hides a page from menus. Umbraco's `IsVisible()` method checks it, so navigation code filters with `.Where(x => x.IsVisible())` (see [Razor Templates & Views](/notes/umbraco/razor-templates-and-views)). The page still exists and can be linked to.
 
+## A "page not found" page
+
+When a URL doesn't match any published page, Umbraco shows a plain 404 error. To show a friendly page instead:
+
+1. Create a "Not Found" document type and template, then create and publish a **Page not found** page (tick `umbracoNaviHide` so it stays out of menus).
+2. Copy the page's **key** (its `Guid`, shown on the page's Info tab) into `appsettings.json`:
+
+```json
+{
+  "Umbraco": {
+    "CMS": {
+      "Content": {
+        "Error404Collection": [
+          { "Culture": "default", "ContentKey": "8c5f3a52-7f0e-4a51-b3d4-1d3f0e6a9b21" }
+        ]
+      }
+    }
+  }
+}
+```
+
+Umbraco now renders that page, with a **404** status code, for every URL it can't find. On a multilingual site, add one entry per culture (`"Culture": "da-DK"`), keeping `"default"` as the fallback. Use the key rather than the integer id (`ContentId`): keys stay the same when content is copied between environments.
+
 ## The media library
 
 The **Media** section stores images, PDFs and other files in folders. Content references media through a **Media Picker**, so one image can be used on many pages and replaced in one place.
@@ -89,5 +112,6 @@ A common set-up: Writers can save but not publish, and Editors review and publis
 - **Save** makes a draft, **publish** makes it live; preview shows drafts safely.
 - Pages can be **scheduled**; every save is a **version** you can roll back to, and old versions are cleaned up.
 - `umbracoNaviHide` plus `IsVisible()` hides pages from menus; renamed pages get automatic **redirects**.
+- A friendly 404 page is a content page whose key is set in `Umbraco:CMS:Content:Error404Collection`.
 - The **media library** holds reusable files with focal points; media URLs are public.
 - **User groups** control sections, actions and start nodes.

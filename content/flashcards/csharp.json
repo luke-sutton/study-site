@@ -26,5 +26,13 @@
   { "front": "Why use generics?", "back": "Type-safe, reusable code without boxing or casting, e.g. `List<T>` or `T Max<T>(T a, T b) where T : IComparable<T>`.", "note": "generics-and-delegates" },
   { "front": "What are `Func` and `Action`?", "back": "Built-in delegate types. `Func<int, string>` takes an `int` and returns a `string`; `Action<int>` takes an `int` and returns nothing.", "note": "generics-and-delegates" },
   { "front": "What does the garbage collector do?", "back": "Frees heap memory that nothing references any more. It works in generations (0, 1, 2) because most objects die young.", "note": "memory-and-modern-csharp" },
-  { "front": "What do nullable reference types do?", "back": "With `<Nullable>enable</Nullable>`, `string` means never null and `string?` means may be null. The compiler warns about possible null dereferences.", "note": "memory-and-modern-csharp" }
+  { "front": "What do nullable reference types do?", "back": "With `<Nullable>enable</Nullable>`, `string` means never null and `string?` means may be null. The compiler warns about possible null dereferences.", "note": "memory-and-modern-csharp" },
+  { "front": "How does C# code run?", "back": "The compiler turns it into IL (in a `.dll`). At runtime the CLR JIT-compiles the IL to machine code and manages memory with a garbage collector.", "note": "getting-started" },
+  { "front": "What is `7 / 2` in C#?", "back": "`3`, because dividing two `int`s does integer division. Make one side a `double` (`7 / 2.0` or `(double)a / b`) to get 3.5.", "note": "operators" },
+  { "front": "Can you write `if (count)` when `count` is an `int`?", "back": "No. C# has no truthy values: conditions must be a `bool`, e.g. `if (count > 0)`.", "note": "conditionals" },
+  { "front": "Can you remove items from a `List<T>` inside a `foreach` over it?", "back": "No, it throws `InvalidOperationException`. Use `list.RemoveAll(...)`, loop backwards with `for`, or loop over a copy.", "note": "loops" },
+  { "front": "What is block scope in C#?", "back": "A local variable exists only inside the `{ }` block where it's declared, e.g. a `for` loop's `i` is gone after the loop.", "note": "functions" },
+  { "front": "What does a lambda capture from the surrounding method?", "back": "The variable itself, not a copy of its value, so it sees later changes. All lambdas made in one `for` loop share its single `i`.", "note": "functions" },
+  { "front": "In what order should `catch` blocks go?", "back": "Most specific first, e.g. `FormatException` before `Exception`. A catch after a more general one is unreachable and won't compile.", "note": "error-handling" },
+  { "front": "What is the difference between `First` and `Single`?", "back": "`First` returns the first match. `Single` throws if there isn't exactly one match. Both throw on no match; the `OrDefault` versions return `default` instead.", "note": "linq" }
 ]

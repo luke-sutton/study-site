@@ -29,6 +29,8 @@ git push origin --delete feature/login   # delete a remote branch
 | `git fetch` | ✅ | ❌ — safe to run any time |
 | `git pull` | ✅ | ✅ — merges (or rebases) |
 
+> **Note:** If only the remote has new commits, `git pull` simply fast-forwards your branch. If **both** sides have new commits and you haven't told Git which you prefer, recent versions stop with "Need to specify how to reconcile divergent branches". Choose once with `git config --global pull.rebase false` (merge) or `true` (rebase), or pass `--no-rebase` / `--rebase` each time.
+
 ### Remote-tracking branches
 
 After a fetch, `origin/main` shows where `main` was on the remote. Compare with `git log main..origin/main` (commits you don't have yet) or `git status` ("Your branch is behind 'origin/main' by 2 commits").

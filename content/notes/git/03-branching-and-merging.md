@@ -16,6 +16,8 @@ git branch -D feature/login    # force delete
 git branch -m old-name new-name   # rename
 ```
 
+> **Note:** Uncommitted changes belong to your working directory, not to a branch. When you switch, they come with you, unless the other branch has a different version of the same file: then Git refuses to switch until you commit, stash or restore them.
+
 `git checkout` is the older command that does both switching branches and restoring files; `git switch` and `git restore` split those jobs and are clearer.
 
 ## Branch naming

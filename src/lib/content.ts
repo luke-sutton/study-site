@@ -140,7 +140,7 @@ export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 
 // ---------- Build an App guide ----------
 // content/build-a-web-app.md: one page shown at /build. After the # title comes an intro, then the stages
-// ("## N. Title"), each with a "**Why now:** …" line, prose, one "- [ ]" checklist and a **Read:** line,
+// ("## N. Title"), each with a "**Why now:** …" line, prose, one "- [ ]" checklist and a **Read:** line.
 // The page is tailored to the visitor's app with tags. An item or block is shown only if ALL its tags match;
 // "{!x}" means "not x".
 //   {frontend}  the app has a front end (Frontend or Full-stack)
@@ -148,6 +148,8 @@ export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 //   {auth}      users sign in
 //   {database}  the app has its own database (needs a back end)
 //   {api}       the front end calls an API: its own (Full-stack) or an existing one (Frontend + "Calls an API")
+//   {personal}  the app stores personal data or tracks people (analytics, cookies)
+//   {files}     the app accepts file uploads or sends email (needs a back end)
 //   {later}     checklist items only: a personal project can skip it ("Personal project" hides it)
 // Tags can go on: checklist items ("- [ ] {later} {backend} …"), other list items and table rows
 // ("- {auth} …", "| {database} **Data** | …"), links on the **Read:** line ("{backend} [Logging](/notes/dotnet/logging)"),
@@ -157,25 +159,27 @@ export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 export type AppType = 'frontend' | 'backend' | 'fullstack'
 export const APP_TYPES: { id: AppType; label: string; hint: string }[] = [
   { id: 'fullstack', label: 'Full-stack', hint: 'A front end and a back end: SPA + API, or server-rendered pages.' },
-  { id: 'frontend', label: 'Frontend', hint: 'Runs in the browser with no server of its own, e.g. a Vue app on a static host.' },
+  { id: 'frontend', label: 'Frontend', hint: 'Runs in the browser with no server of its own, e.g. a single-page app on a static host.' },
   { id: 'backend', label: 'Backend', hint: 'An API (and usually a database), with no user interface of its own.' },
 ]
 
 /** The follow-up questions asked for each type of app (a Frontend app is asked about sign-in only once it calls an API) */
-export type AppFeature = 'auth' | 'database' | 'api'
+export type AppFeature = 'auth' | 'database' | 'api' | 'personal' | 'files'
 export const APP_FEATURES: { id: AppFeature; label: string; hint: string; types: AppType[] }[] = [
   { id: 'api', label: 'Calls an API', hint: 'An existing API or a third-party service (your own, a company one, weather, payments…).', types: ['frontend'] },
   { id: 'database', label: 'Has its own database', hint: 'Turn off for a proxy, webhook handler or service that only wraps other APIs.', types: ['backend', 'fullstack'] },
   { id: 'auth', label: 'Users sign in', hint: 'Accounts, roles or private data.', types: ['frontend', 'backend', 'fullstack'] },
+  { id: 'personal', label: 'Stores personal data', hint: 'Names, emails or addresses, or tracks visitors with analytics or cookies.', types: ['frontend', 'backend', 'fullstack'] },
+  { id: 'files', label: 'Uploads files or sends email', hint: 'Users attach files, or the app emails them (sign-up, receipts, reminders).', types: ['backend', 'fullstack'] },
 ]
 /** Starting answers for each type of app: a plain front end needs nothing extra */
 export const DEFAULT_FEATURES: Record<AppType, Record<AppFeature, boolean>> = {
-  frontend: { api: false, auth: false, database: false },
-  backend: { api: false, auth: true, database: true },
-  fullstack: { api: true, auth: true, database: true },
+  frontend: { api: false, auth: false, database: false, personal: false, files: false },
+  backend: { api: false, auth: true, database: true, personal: true, files: false },
+  fullstack: { api: true, auth: true, database: true, personal: true, files: false },
 }
 
-export const GUIDE_TAGS = ['frontend', 'backend', 'auth', 'database', 'api'] as const
+export const GUIDE_TAGS = ['frontend', 'backend', 'auth', 'database', 'api', 'personal', 'files'] as const
 export type GuideTag = (typeof GUIDE_TAGS)[number]
 /** What the visitor's app has, used to match tags */
 export type AppProfile = Record<GuideTag, boolean>
@@ -190,6 +194,8 @@ export function appProfile(type: AppType, features: Record<AppFeature, boolean>)
     auth: features.auth && (type !== 'frontend' || features.api),
     database: backend && features.database,
     api: type === 'fullstack' || (type === 'frontend' && features.api),
+    personal: features.personal,
+    files: backend && features.files,
   }
 }
 

@@ -12,6 +12,16 @@
 
 Together these are called **observability**. On top of them, an **error tracker** (Sentry, for example) groups crashes and shows the stack trace, the user's browser and what they did just before.
 
+## Writing useful logs
+
+Logs are only useful if you can search them when something breaks:
+
+- **Use log levels**: `Debug` (detail for developers, usually off in production), `Information` (normal events: "order 1234 placed"), `Warning` (unexpected but handled), `Error` (something failed), `Critical` (the app can't carry on). Production usually records `Information` and above.
+- **Log structured data**, such as JSON with named fields (`orderId`, `userId`, `durationMs`), so a log service can filter and count them.
+- **Add a request or correlation ID** to every log line for one request, so you can follow it across services.
+- **Never log secrets or personal data** (passwords, tokens, card numbers).
+- **Send logs to one place** (a log service or your platform's log viewer), because containers and servers come and go.
+
 ## What to alert on
 
 Alert on **symptoms users feel**, not on every small blip:
@@ -33,7 +43,7 @@ A **health check** is a simple endpoint, such as `GET /health`, that returns `20
 
 | Technique | How it works | Benefit |
 |---|---|---|
-| **Rollback** | redeploy the previous artefact | quick undo; possible because each release is a versioned artefact |
+| **Rollback** | redeploy the previous artefact (an earlier deploy on Netlify, the previous image tag for containers) | quick undo; possible because each release is a versioned artefact |
 | **Blue-green deployment** | run the new version (green) next to the old (blue), then switch traffic over | instant switch, instant switch back |
 | **Canary release** | send a small share of users (say 5%) to the new version first, and watch the metrics | problems affect few users |
 | **Feature flags** | ship code switched off; turn it on (for some or all users) with a setting | release is separate from deploy; turn a feature off without redeploying |
@@ -50,6 +60,7 @@ A **health check** is a simple endpoint, such as `GET /health`, that returns `20
 ## Quick recap
 
 - Logs (what happened), metrics (how much, how fast), traces (where the time went), plus an error tracker.
+- Logs: levels, structured fields, a request ID, no secrets, all in one place.
 - Alert on what users feel: errors, slowness, downtime.
 - Health check endpoints let platforms restart broken instances.
 - Roll back, blue-green, canary and feature flags make releases safe; keep database changes backwards-compatible.

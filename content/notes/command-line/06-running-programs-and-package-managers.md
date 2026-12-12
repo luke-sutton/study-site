@@ -62,6 +62,30 @@ When it's active, your prompt usually shows `(.venv)`, and `python` and `pip` po
 
 For language versions, version managers such as **nvm** or **fnm** (Node), **pyenv** (Python) let you switch versions per project.
 
+## Calling a web address with `curl`
+
+`curl` sends an HTTP request from the terminal and prints the response. It's the quickest way to check that an API is running, or to try an endpoint before writing front-end code:
+
+```bash
+curl http://localhost:3000/api/health          # GET: print the response body
+curl -i http://localhost:3000/api/rooms        # -i: show the status line and headers too
+curl -X POST http://localhost:3000/api/rooms \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Board room"}'                  # POST some JSON
+curl -L -o node.pkg https://example.com/node.pkg   # -L: follow redirects, -o: save to a file
+```
+
+| Option | Does |
+|---|---|
+| `-i` | include the response status and headers |
+| `-X POST` | use another method (`PUT`, `DELETE`…); `-d` on its own already means `POST` |
+| `-H "Name: value"` | add a request header |
+| `-d '…'` | send a request body (single quotes keep JSON's `"` intact) |
+| `-o file` | save the response to a file instead of printing it |
+| `-L` | follow redirects |
+
+The backslash `\` at the end of a line continues the command on the next line. In PowerShell, use `Invoke-RestMethod` (or `curl.exe`, since `curl` there can be an alias for `Invoke-WebRequest`).
+
 ## Long-running programs and processes
 
 A dev server or `tail -f` keeps running and holds on to your terminal:
@@ -82,5 +106,6 @@ A dev server or `tail -f` keeps running and holds on to your terminal:
 - npm, pip + venv and dotnet install dependencies and run tasks.
 - Generated folders (`node_modules`, `.venv`, `.build`) stay out of git.
 - `npm run <script>` and `npx <tool>` use the project's own tools.
+- `curl` calls a URL: `-i` for headers, `-X`, `-H` and `-d` to send data.
 - Activate a Python virtual environment before installing or running.
 - Ctrl + C stops a program; `lsof -i :PORT` finds what's using a port; `kill` stops it.

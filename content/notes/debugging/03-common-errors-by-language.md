@@ -1,6 +1,6 @@
 # Common Errors by Language
 
-> **Remember:** Most errors you'll meet are one of a few kinds: using a **missing value** (`null`, `undefined`, `None`, `nil`), reading **past the end** of a list, looking up a **missing key**, a **wrong type**, or a **misspelt name**. Learn to recognise each language's name for them.
+> **Remember:** Most errors you'll meet are one of a few kinds: using a **missing value** (`null`, `undefined`, `None`, `nil`), reading **past the end** of a list, looking up a **missing key**, a **wrong type**, or a **misspelt name**. Learn to recognise each language's name for them, and the common logic bugs that give wrong answers without any error.
 
 ## The same problems, different names
 
@@ -44,6 +44,59 @@ Some bugs never throw anything; the program just gives the wrong answer. Watch f
 | `0` or an empty list | a loop that never ran, or a filter that matched nothing |
 | A date that's a day out | time zones |
 
+## Common logic bugs
+
+These are the mistakes behind most "wrong answer, no error" bugs. Learn to spot them when you read code:
+
+| Bug | What it looks like | Fix |
+|---|---|---|
+| **Off-by-one** | `for (let i = 0; i <= items.length; i++)` runs one pass too many | check the first and last pass; use `<` with a length |
+| **Assignment instead of comparison** | `if (x = 5)` in JavaScript sets `x` and is always true | use `===` (Python and C# refuse to compile this) |
+| **Forgetting `await`** | you get a `Promise`, coroutine or `Task` instead of the value, or the code carries on before the work is done | `await` the call (and make the function `async`) |
+| **Two names, one list** | `const copy = list` doesn't copy: changing `copy` changes `list` too | make a real copy: `[...list]`, `list.copy()`, `new List<T>(list)` |
+| **Whole-number division** | in C#, `7 / 2` is `3` | make one side a decimal: `7 / 2.0` |
+| **Comparing decimals exactly** | `0.1 + 0.2 === 0.3` is false | compare with a small tolerance, or use whole pence / `decimal` for money |
+| **Sorting numbers as text** | in JavaScript, `[10, 9, 1].sort()` gives `[1, 10, 9]` | pass a compare function: `.sort((a, b) => a - b)` |
+
+The "two names, one list" bug looks the same in all three languages:
+
+```js
+const original = [1, 2, 3]
+const copy = original        // not a copy: both names point at one array
+copy.push(4)
+console.log(original)        // [ 1, 2, 3, 4 ]
+```
+
+```python
+original = [1, 2, 3]
+copy = original              # not a copy: both names point at one list
+copy.append(4)
+print(original)              # [1, 2, 3, 4]
+```
+
+```csharp
+var original = new List<int> { 1, 2, 3 };
+var copy = original;         // not a copy: both names point at one list
+copy.Add(4);
+Console.WriteLine(string.Join(", ", original));   // 1, 2, 3, 4
+```
+
+## Don't hide errors
+
+An empty `catch` (or `except: pass`) makes the error disappear, but not the bug. The program carries on with bad data and fails later, somewhere harder to trace, with no message to help you.
+
+```js
+try {
+  saveOrder(order)
+} catch (err) {
+  // ✗ empty: the order silently isn't saved
+}
+```
+
+- **Only catch errors you can actually handle** (show a message, retry, use a default). Let the rest crash loudly, where the stack trace points at the cause.
+- When you do catch one, **log it with its stack trace**, and re-throw it if the caller needs to know.
+- Catch the **specific** error you expect (`KeyError`, `FormatException`), not every possible error.
+
 ## Errors from outside your code
 
 | Error | Usually means |
@@ -61,5 +114,7 @@ Some bugs never throw anything; the program just gives the wrong answer. Watch f
 
 - Missing values, out-of-range indexes, missing keys, wrong types and misspelt names cause most errors.
 - JavaScript often gives `undefined` or `NaN` instead of an error, so the bug appears later.
+- Watch for logic bugs: off-by-one, a missing `await`, two names sharing one list, whole-number division, exact decimal comparisons.
+- Don't swallow errors with an empty `catch`; catch only what you can handle, and log the rest.
 - Each language has tools that prevent missing-value bugs; use them.
 - `ECONNREFUSED`, `EADDRINUSE`, `ENOENT` and HTTP status codes point outside your code.

@@ -26,5 +26,13 @@
   { "front": "What is the GIL?", "back": "The Global Interpreter Lock in CPython lets only one thread run Python bytecode at a time. Threads help with I/O; use processes for CPU-heavy work.", "note": "asynchronous-programming" },
   { "front": "How do you run several coroutines at once with asyncio?", "back": "`await asyncio.gather(task1(), task2())` runs them concurrently and returns their results in order.", "note": "asynchronous-programming" },
   { "front": "What does `if __name__ == \"__main__\":` do?", "back": "Runs the code below it only when the file is executed directly, not when it's imported as a module.", "note": "modules-and-packages" },
-  { "front": "What is a virtual environment?", "back": "An isolated folder of packages for one project (`python -m venv .venv`), so projects don't clash over versions.", "note": "modules-and-packages" }
+  { "front": "What is a virtual environment?", "back": "An isolated folder of packages for one project (`python -m venv .venv`), so projects don't clash over versions.", "note": "modules-and-packages" },
+  { "front": "How do you change what `print()` puts between values and at the end?", "back": "Use `sep` and `end`: `print(\"a\", \"b\", sep=\"-\")` prints `a-b`; `end=\"\"` stops the new line.", "note": "getting-started" },
+  { "front": "Does `b = a.copy()` copy the lists inside a list?", "back": "No. `copy()` is shallow: the outer list is new but nested lists are shared. Use `copy.deepcopy(a)` for nested data.", "note": "collections" },
+  { "front": "Why is removing items from a list while looping over it a bug?", "back": "The items shift left, so the loop skips the one after each removal. Build a new list instead: `[n for n in nums if n != 2]`.", "note": "loops" },
+  { "front": "Why does `[lambda: i for i in range(3)]` give functions that all return 2?", "back": "A closure looks the variable up when it's called, not when it's created. By then the loop has finished and `i` is 2.", "note": "functions" },
+  { "front": "Why can assigning to a global inside a function raise `UnboundLocalError`?", "back": "Assigning makes the name local to the whole function, so reading it first fails. Use `global` (or better, pass the value in and return it).", "note": "functions" },
+  { "front": "What goes wrong with a mutable class attribute like `members = []`?", "back": "It's created once and shared by every instance. Create per-object lists in `__init__`: `self.members = []`.", "note": "classes-and-objects" },
+  { "front": "When does the body of a generator function run?", "back": "Not when you call it: calling it just returns a generator. Each `next()` (or loop step) runs the body up to the next `yield`.", "note": "comprehensions-and-generators" },
+  { "front": "Why do decorators stacked as `@a` above `@b` apply in that order?", "back": "They apply bottom-up: `f = a(b(f))`. `b` wraps the function first, then `a` wraps the result.", "note": "decorators" }
 ]

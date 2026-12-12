@@ -8,7 +8,7 @@ The steps apply whatever language or framework you use. The linked notes show th
 
 - **Checklist:** choose **Personal project** to hide the items marked *Later*. They matter once real users and real data arrive, but a learning or portfolio project can skip them for now. Choose **Production app** to see everything.
 - **Type of app:** choose **Full-stack** (a front end and a back end), **Frontend** (runs in the browser, with no server of its own) or **Backend** (an API with no user interface).
-- **What does it need?** answer a couple of quick questions (does it call an API, do users sign in, does it have its own database?). The stages, checklists and reading links then only show what your app needs.
+- **What does it need?** answer a couple of quick questions (does it call an API, have its own database, store personal data?). The stages, checklists and reading links then only show what your app needs.
 
 > **Note:** The order is a guide, not a waterfall. Some things never stop: **tests**, **code reviews** and **security** start on day one and grow with every feature. You'll also revisit stages as you learn. What matters is that nothing on this list is left until "just before launch".
 
@@ -28,7 +28,8 @@ Before any code, agree what you're building, for whom, and how well it must work
 - [ ] {api} {!backend} List the endpoints of the **existing API** you'll call, and check its terms: keys, CORS, rate limits and cost
 - [ ] {backend} {!database} List the **APIs and services** it depends on, and check their terms: keys, rate limits and cost
 - [ ] {frontend} {backend} Choose the **shape**: server-rendered pages, or a SPA that calls your own API
-- [ ] Choose the **stack** (language, framework, hosting) and the **MVP**: the smallest release that's useful
+- [ ] Choose the **stack**: language, framework and hosting
+- [ ] Choose the **MVP**: the smallest release that's useful
 - [ ] {later} Record big decisions as **ADRs**
 
 **Read:** [Planning an Application](/notes/architecture/planning-an-application) · [Application Architecture](/notes/architecture/application-architecture) · {frontend} [Rendering Approaches & Delivery](/notes/web-fundamentals/rendering-approaches-and-delivery) · {backend} [HTTP Requests & Responses](/notes/web-fundamentals/http-requests-and-responses) · {api} {!backend} [APIs & Real-time](/notes/web-fundamentals/apis-and-real-time) · [Design Principles](/notes/architecture/design-principles)
@@ -110,18 +111,20 @@ my-app/
 
 **Read:** [Git: Getting Started](/notes/git/getting-started) · [Everyday Commands](/notes/git/everyday-commands) · [Remotes & Collaboration](/notes/git/remotes-and-collaboration) · [Branching & Merging](/notes/git/branching-and-merging) · [Comments & Formatting](/notes/clean-code/comments-and-formatting) · [Code Reviews](/notes/code-reviews/getting-started) · {frontend} [Getting Started (Vue)](/notes/vue/getting-started) · {frontend} [TypeScript: Getting Started](/notes/typescript/getting-started) · {backend} [Getting Started (.NET)](/notes/dotnet/getting-started) · {backend} [Dependency Injection & Middleware](/notes/dotnet/dependency-injection-and-middleware) · {!frontend} [Minimal APIs](/notes/dotnet/minimal-apis) · {frontend} {backend} [MVC Apps](/notes/dotnet/mvc-apps) · [Running Programs & Package Managers](/notes/command-line/running-programs-and-package-managers)
 
-## 3. Automate builds and tests from day one
+## 3. Automate builds, tests and deploys from day one
 
-**Why now:** Catches breakage from the first commit.
+**Why now:** Proves the whole path to live, while it's tiny.
 
-A pipeline that runs on every pull request is cheap to add to a tiny app and painful to add to a big one.
+A pipeline that builds, tests and deploys the walking skeleton on every merge is cheap to add to a tiny app and painful to add to a big one. Deploying early means "it works on my machine" problems show up in week one, not launch week.
 
-- [ ] CI runs on every pull request: restore, **build**, **lint**, **type-check**, **test**
+- [ ] CI runs on every pull request: install dependencies, **build**, **lint**, **type-check**, **test**
 - [ ] The first tests exist (even one per project), so the test setup is proven
-- [ ] {later} Dependency and secret scanning run in CI
+- [ ] {!backend} The app is built to **static files** and served from a static host or CDN (Netlify, Azure Static Web Apps, Cloudflare Pages)
+- [ ] {frontend} SPA fallback and caching headers set on the host
+- [ ] The walking skeleton is **deployed automatically** from `main` to a host with a public HTTPS address
 - [ ] {later} Builds produce a versioned **artifact** (a published app, a container image or a folder of static files)
 
-**Read:** [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) · [Builds & Configuration](/notes/devops/builds-and-configuration) · [Testing: Getting Started](/notes/testing/getting-started)
+**Read:** [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) · [Builds & Configuration](/notes/devops/builds-and-configuration) · [Hosting Options](/notes/devops/hosting-options) · [Testing: Getting Started](/notes/testing/getting-started) · {frontend} [Deployment & DevOps (Vue)](/notes/vue/deployment-and-devops) · {backend} [Deployment & DevOps (.NET)](/notes/dotnet/deployment-and-devops)
 
 ## 4. Configuration, environments and secrets
 
@@ -154,15 +157,25 @@ Code is easy to change; data with years of history isn't. Design it carefully.
 - [ ] {database} **Seed data** for development and tests (fake, never copies of real customers), plus a **teardown/reset script** so anyone can rebuild the local database in one command
 - [ ] {database} **Indexes** for the queries you know you'll run
 - [ ] {later} {database} The app connects with a **least-privilege** database user
-- [ ] {later} {database} Mark which columns hold **personal data**
+- [ ] {later} {database} {personal} Mark which columns hold **personal data**
 
 **Read:** [Getting Started (PostgreSQL)](/notes/postgres/getting-started) · [Create, Seed & Teardown Scripts](/notes/postgres/create-seed-and-teardown-scripts) · [Tables & Data Types (SQL Server)](/notes/mssql/tables-and-data-types) · [Keys, Relationships & Normalisation](/notes/mssql/keys-relationships-normalisation) · [Selecting & Filtering Rows](/notes/mssql/selecting-and-filtering) · [Indexes](/notes/mssql/indexes) · [Entity Framework Core](/notes/dotnet/entity-framework-core) · [Calling Stored Procedures](/notes/dotnet/calling-stored-procedures) · [Transactions & Concurrency](/notes/mssql/transactions-and-concurrency)
 
-## 6. Build the API or server side
+## 6. Build the features
 
-**Why now:** The core features.
+**Why now:** The core of the app, one story at a time.
 
-Now build the features, one user story at a time, through every layer.
+::: {frontend} {backend}
+Build one user story at a time **through every layer**: the endpoint and its rules, then the screen that uses it, so each feature works end to end before you start the next.
+:::
+
+::: {!frontend}
+Build the endpoints one user story at a time, through every layer, so each feature works end to end before you start the next.
+:::
+
+::: {!backend}
+This is the heart of a front-end app: build the screens one user story at a time.
+:::
 
 - [ ] {backend} Endpoints follow **REST conventions** and correct **status codes**
 - [ ] {backend} Requests and responses use their own **models (DTOs)**, never database entities
@@ -173,8 +186,17 @@ Now build the features, one user story at a time, through every layer.
 - [ ] {backend} **OpenAPI** documentation is generated
 - [ ] {later} {backend} A **versioning** approach is decided before anyone outside the team depends on the API
 - [ ] {later} {database} Concurrency is handled where two people can edit the same record
+- [ ] {frontend} **Components** organised by feature, with props down and events up
+- [ ] {frontend} **Routing** with lazy-loaded pages
+- [ ] {api} One **API client** module; pages load server data through shared functions or a data-fetching library, not scattered `fetch` calls
+- [ ] {frontend} State shared across pages in **one store**; everything else stays in its component
+- [ ] {api} Every view that loads data handles **loading, error, empty and success**
+- [ ] {frontend} **Semantic HTML**, labelled forms, keyboard access and good colour contrast (**accessibility**)
+- [ ] {frontend} Accessibility checked: every page usable with the **keyboard alone**, and no errors from an automated checker (axe or Lighthouse)
+- [ ] {frontend} **Responsive** layouts that work on phones first
+- [ ] {frontend} Dates and numbers converted and formatted correctly
 
-**Read:** [Minimal APIs](/notes/dotnet/minimal-apis) · [Controller APIs](/notes/dotnet/controller-apis) · [APIs & Real-time](/notes/dotnet/apis-and-real-time) · [Serialisation & Deserialisation](/notes/dotnet/serialisation-and-deserialisation) · [API Versioning](/notes/dotnet/api-versioning) · [HTTP Requests & Responses](/notes/web-fundamentals/http-requests-and-responses) · [Design Patterns](/notes/architecture/design-patterns) · [Enterprise Patterns](/notes/architecture/enterprise-patterns)
+**Read:** {backend} [Minimal APIs](/notes/dotnet/minimal-apis) · {backend} [Controller APIs](/notes/dotnet/controller-apis) · {frontend} {backend} [MVC Apps](/notes/dotnet/mvc-apps) · {backend} [APIs & Real-time (.NET)](/notes/dotnet/apis-and-real-time) · {backend} [Serialisation & Deserialisation (.NET)](/notes/dotnet/serialisation-and-deserialisation) · {backend} [API Versioning](/notes/dotnet/api-versioning) · {backend} [HTTP Requests & Responses](/notes/web-fundamentals/http-requests-and-responses) · {backend} [Design Patterns](/notes/architecture/design-patterns) · {backend} [Enterprise Patterns](/notes/architecture/enterprise-patterns) · {frontend} [Components](/notes/vue/components) · {frontend} [Reactivity](/notes/vue/reactivity) · {frontend} [Composables](/notes/vue/composables) · {frontend} [Vue Router](/notes/vue/vue-router) · {frontend} [Pinia](/notes/vue/pinia) · {api} [APIs & Real-time (Vue)](/notes/vue/apis-and-real-time) · {api} [Serialisation & Deserialisation (Vue)](/notes/vue/serialisation-and-deserialisation) · {api} [Asynchronous Programming (JavaScript)](/notes/javascript/asynchronous-programming) · {frontend} [Page Layout & Semantic Elements](/notes/html/page-layout-and-semantic-elements) · {frontend} [Accessibility](/notes/html/accessibility) · {frontend} [ARIA](/notes/html/aria) · {frontend} [Flexbox](/notes/css/flexbox) · {frontend} [Grid](/notes/css/grid) · {frontend} [Responsive Design](/notes/css/responsive-design) · {frontend} [Units & Sizing](/notes/css/units-and-sizing)
 
 ## 7. Validate every input
 
@@ -204,10 +226,9 @@ Decide once how failures look, so every part of the app behaves the same way.
 
 - [ ] {backend} **Global exception handling** on the server, returning a standard error body (such as RFC 9457 **Problem Details**) with a trace ID
 - [ ] {backend} **No stack traces or internals** in production responses
-- [ ] Expected failures (not found, conflict, no results) handled explicitly, not with exceptions everywhere
+- [ ] {backend} Expected failures (not found, conflict) handled explicitly, not with exceptions everywhere
 - [ ] {frontend} A global error handler, friendly error messages and a **404 page** for unknown routes
 - [ ] {later} {api} API calls have a **timeout**, and a failed call shows a message with a way to try again
-- [ ] {later} {backend} {database} Calls to other services have **timeouts and retries**
 - [ ] {backend} {!database} Calls to the APIs it depends on have **timeouts and retries**, and a failure there returns a clear error (such as 502 or 503)
 
 **Read:** {backend} [Dependency Injection & Middleware (global error handling)](/notes/dotnet/dependency-injection-and-middleware) · {frontend} [Logging & Error Handling (Vue)](/notes/vue/logging-and-error-handling) · {backend} [Error Handling (C#)](/notes/csharp/error-handling) · {backend} {!database} [Calling Other APIs (.NET)](/notes/dotnet/apis-and-real-time) · {frontend} [Error Handling (TypeScript)](/notes/typescript/error-handling)
@@ -217,7 +238,7 @@ Decide once how failures look, so every part of the app behaves the same way.
 **Why now:** Before real users or real data arrive.
 
 ::: {backend}
-Add this **before** real users or real data arrive, and before the front end grows around an open API.
+Add this **before** real users or real data arrive. If the plan already says which pages or endpoints need sign-in, adding it now is far easier than retrofitting it later.
 :::
 
 ::: {!backend}
@@ -237,30 +258,7 @@ With no server of your own, sign-in goes through a hosted **identity provider** 
 
 **Read:** [Passwords & Authentication](/notes/security/passwords-and-authentication) · [Authorisation & Access Control](/notes/security/authorisation-and-access-control) · {backend} [Security & Authentication (.NET)](/notes/dotnet/security-and-authentication) · {frontend} [Security & Authentication (Vue)](/notes/vue/security-and-authentication) · {frontend} [Cookies, Sessions & Storage](/notes/web-fundamentals/cookies-sessions-and-storage)
 
-## 10. Build the front end
-
-**Why now:** The screens people actually use.
-
-::: {frontend} {backend}
-With a secure, validated API in place, build the screens.
-:::
-
-::: {!backend}
-This is the heart of a front-end app: build the screens one user story at a time.
-:::
-
-- [ ] {frontend} **Components** organised by feature, with props down and events up
-- [ ] {frontend} **Routing** with lazy-loaded pages
-- [ ] {api} One **API client** module; pages load server data through shared functions or a data-fetching library, not scattered `fetch` calls
-- [ ] {frontend} State shared across pages in **one store**; everything else stays in its component
-- [ ] {api} Every view that loads data handles **loading, error, empty and success**
-- [ ] {frontend} **Semantic HTML**, labelled forms, keyboard access and good colour contrast (**accessibility**)
-- [ ] {frontend} **Responsive** layouts that work on phones first
-- [ ] {frontend} Dates and numbers converted and formatted correctly
-
-**Read:** [Components](/notes/vue/components) · [Reactivity](/notes/vue/reactivity) · [Composables](/notes/vue/composables) · [Vue Router](/notes/vue/vue-router) · [Pinia](/notes/vue/pinia) · {api} [APIs & Real-time (Vue)](/notes/vue/apis-and-real-time) · {api} [Serialisation & Deserialisation (Vue)](/notes/vue/serialisation-and-deserialisation) · {api} [Asynchronous Programming (JavaScript)](/notes/javascript/asynchronous-programming) · [Page Layout & Semantic Elements](/notes/html/page-layout-and-semantic-elements) · [Accessibility](/notes/html/accessibility) · [ARIA](/notes/html/aria) · [Flexbox](/notes/css/flexbox) · [Grid](/notes/css/grid) · [Responsive Design](/notes/css/responsive-design) · [Units & Sizing](/notes/css/units-and-sizing)
-
-## 11. Logging, monitoring and health checks
+## 10. Logging, monitoring and health checks
 
 **Why now:** You can't fix what you can't see.
 
@@ -276,7 +274,7 @@ Make the app **observable** before it goes live, so you can answer "what happene
 
 **Read:** {backend} [Logging (.NET)](/notes/dotnet/logging) · {frontend} [Logging & Error Handling (Vue)](/notes/vue/logging-and-error-handling) · [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) · {backend} [Deployment & DevOps (.NET)](/notes/dotnet/deployment-and-devops) · [Logging, Monitoring & Incident Response](/notes/security/logging-monitoring-and-incident-response)
 
-## 12. Fill in the tests
+## 11. Fill in the tests
 
 **Why now:** Confidence to change and release.
 
@@ -293,7 +291,7 @@ Tests have been growing since you set up CI. Now make sure every level of the py
 
 **Read:** [Writing Unit Tests](/notes/testing/writing-unit-tests) · [Mocks, Stubs & Fakes](/notes/testing/mocks-stubs-and-fakes) · [Integration & End-to-End Tests](/notes/testing/integration-and-end-to-end-tests) · [Coverage & What to Test](/notes/testing/coverage-and-what-to-test) · {backend} [Testing (.NET)](/notes/dotnet/testing) · {frontend} [Testing (Vue)](/notes/vue/testing)
 
-## 13. Harden security
+## 12. Harden security
 
 **Why now:** Close the gaps attackers look for first.
 
@@ -305,19 +303,19 @@ Security has been part of every stage. Now go through the common weaknesses deli
 - [ ] {later} {backend} **Rate limiting** on login, sign-up, password reset and expensive endpoints
 - [ ] {backend} No string-built SQL, shell commands or file paths
 - [ ] {frontend} No unsafe raw HTML (such as `innerHTML`) built from user or API content
-- [ ] **Dependency audit** clean, lock files committed, CI actions pinned
+- [ ] No known vulnerable dependencies; lock files committed and CI actions pinned to versions
 - [ ] {backend} Production config: debug off, API docs and admin tools not public
 
 **Read:** [The OWASP Top 10](/notes/security/owasp-top-10) · [HTTPS & Security Headers](/notes/security/https-and-security-headers) · {backend} [Injection Attacks](/notes/security/injection-attacks) · [XSS & CSRF](/notes/security/xss-and-csrf) · {backend} [CORS & the Same-Origin Policy](/notes/web-fundamentals/cors-and-the-same-origin-policy) · [Dependencies & Supply Chain](/notes/security/dependencies-and-supply-chain) · [Web Security](/notes/web-fundamentals/web-security)
 
-## 14. Performance and scale
+## 13. Performance and scale
 
 **Why now:** Measure first, then optimise.
 
 **Measure** before optimising: find the slow pages and queries, then fix those.
 
 - [ ] {database} Database queries checked for **N+1** problems and missing **indexes**
-- [ ] {database} Queries fetch only the rows and columns they need; lists are paginated
+- [ ] {database} Queries fetch only the rows and columns they need
 - [ ] {frontend} Run **Lighthouse** on the main pages and fix the biggest problems (large images, unused code, layout shift)
 - [ ] {later} **Caching** for data that's read often and can be slightly stale, with clear invalidation
 - [ ] {later} {frontend} Code-split routes, optimised images, cached static assets, good **Core Web Vitals**
@@ -326,54 +324,52 @@ Security has been part of every stage. Now go through the common weaknesses deli
 
 **Read:** {frontend} [Web Performance](/notes/web-fundamentals/web-performance) · {frontend} [Tooling & Performance (Vue)](/notes/vue/tooling-and-performance) · {backend} [Caching (.NET)](/notes/dotnet/caching) · {api} [Caching Data (Vue)](/notes/vue/caching-data) · {database} [Entity Framework Core](/notes/dotnet/entity-framework-core) · {database} [Query Performance (PostgreSQL)](/notes/postgres/query-performance) · {backend} [Scalability](/notes/architecture/scalability) · [Big O](/notes/algorithms/big-o)
 
-## 15. Background work, files and email
+## 14. Background work, files and email
 
 **Why now:** Most real apps need them.
 
 Most real apps send email, accept uploads and do work that shouldn't make the user wait.
 
 - [ ] {later} {backend} Slow or scheduled work runs in **background services**, with retries; important work survives restarts
-- [ ] {later} {backend} **Email** sent through an interface from a queue, with templates, SPF/DKIM/DMARC and a fake SMTP server in development
-- [ ] {later} {backend} **File uploads** checked (size, type, content), renamed, and stored in **object storage** with access checks
+- [ ] {files} **Email** sent through one interface, with templates, and a fake mail server in development
+- [ ] {later} {files} Email sent from a **queue** with retries, and SPF, DKIM and DMARC set up for your domain
+- [ ] {files} **File uploads** checked (size, type, content), renamed, and stored in **object storage** with access checks
 - [ ] {later} {backend} {database} Calls to **other APIs** go through one client class each, with timeouts and retries
 - [ ] {later} {backend} **Real-time** updates (WebSockets or Server-Sent Events) if the app needs them
 
 **Read:** [Background Services](/notes/dotnet/background-services) · [Files & Email](/notes/dotnet/files-and-email) · [APIs & Real-time (.NET)](/notes/dotnet/apis-and-real-time)
 
-## 16. Privacy and data protection
+## 15. Privacy and data protection
 
 **Why now:** A legal requirement for personal data.
 
 If the app stores anything about people, or tracks them with analytics or cookies, the law has a say in how.
 
-- [ ] Only the **personal data you need**, with a reason for each
-- [ ] A **privacy notice**, and **consent** where it's needed (including non-essential cookies and analytics)
-- [ ] {later} {database} Features or processes for **access, correction, export and deletion** requests
-- [ ] {later} {database} **Retention rules**, enforced by a scheduled clean-up job
-- [ ] {later} {database} An **audit trail** for sensitive data and admin actions
-- [ ] {later} {backend} Personal data **masked** in logs and support screens; **fake data** outside production
-- [ ] {later} Agreements with every third party that processes personal data (including analytics)
+- [ ] {personal} Only the **personal data you need**, with a reason for each
+- [ ] {personal} A **privacy notice**, and **consent** where it's needed (including non-essential cookies and analytics)
+- [ ] {later} {database} {personal} Features or processes for **access, correction, export and deletion** requests
+- [ ] {later} {database} {personal} **Retention rules**, enforced by a scheduled clean-up job
+- [ ] {later} {database} {personal} An **audit trail** for sensitive data and admin actions
+- [ ] {later} {backend} {personal} Personal data **masked** in logs and support screens; **fake data** outside production
+- [ ] {later} {personal} Agreements with every third party that processes personal data (including analytics)
 
 **Read:** [Privacy & Data Protection](/notes/security/privacy-and-data-protection) · {frontend} [Cookies, Sessions & Storage](/notes/web-fundamentals/cookies-sessions-and-storage)
 
-## 17. Package and deploy
+## 16. Production deployment
 
-**Why now:** Repeatable environments.
+**Why now:** Repeatable, safe releases to real users.
 
-Deployments should be boring: automated, repeatable and the same in every environment.
+The skeleton has been deploying since day one. Now make deployments boring: automated, repeatable and the same in every environment.
 
 - [ ] {later} {backend} A **Dockerfile** (multi-stage) for the API
-- [ ] {!backend} The app built to **static files** and served from a static host or CDN (Netlify, Azure Static Web Apps, Cloudflare Pages)
 - [ ] {later} **Infrastructure as code** for the hosting resources
-- [ ] The app is **deployed** to a host with a public HTTPS address, from `main`
 - [ ] {later} **Continuous deployment** to staging on every merge, and to production with an approval step
 - [ ] {database} **Database migrations** applied as a deliberate step in the pipeline
 - [ ] {later} Same build promoted through environments; configuration supplied per environment
-- [ ] {frontend} SPA fallback and caching headers set on the host
 
-**Read:** {backend} [Docker & Containers](/notes/devops/docker-and-containers) · [Hosting Options](/notes/devops/hosting-options) · [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) · {backend} [Deployment & DevOps (.NET)](/notes/dotnet/deployment-and-devops) · {frontend} [Deployment & DevOps (Vue)](/notes/vue/deployment-and-devops)
+**Read:** {backend} [Docker & Containers](/notes/devops/docker-and-containers) · [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) · [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) · {backend} [Deployment & DevOps (.NET)](/notes/dotnet/deployment-and-devops) · {frontend} [Deployment & DevOps (Vue)](/notes/vue/deployment-and-devops)
 
-## 18. Backups and disaster recovery
+## 17. Backups and disaster recovery
 
 **Why now:** Before real data is at stake.
 
@@ -381,14 +377,14 @@ Do this **before** real data goes in, not after the first accident.
 
 - [ ] {later} {backend} Agreed **RPO** and **RTO**
 - [ ] {database} Automated database backups with **point-in-time restore**, and a suitable retention period
-- [ ] {later} {backend} Uploaded files protected with versioning, soft delete or replication
+- [ ] {later} {files} Uploaded files protected with versioning, soft delete or replication
 - [ ] {later} {database} At least one **off-site, immutable, encrypted** copy, with separate access
 - [ ] {database} A **restore test** done and timed, and a written **runbook**
 - [ ] {later} {database} Alerts if a backup fails
 
 **Read:** [Backups & Disaster Recovery](/notes/devops/backups-and-disaster-recovery)
 
-## 19. Release safely and operate
+## 18. Release safely and operate
 
 **Why now:** Life after launch.
 
@@ -402,14 +398,13 @@ Launch is the start, not the end.
 
 **Read:** [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) · [Deployment & DevOps: Getting Started](/notes/devops/getting-started) · [Logging, Monitoring & Incident Response](/notes/security/logging-monitoring-and-incident-response)
 
-## 20. Document and maintain
+## 19. Document and maintain
 
 **Why now:** So the next person can carry on.
 
 The app will outlive its first version. Keep it easy to understand and safe to change.
 
-- [ ] README kept current: setup, tests, deployment, environment variables
-- [ ] {later} **ADRs** for significant decisions
+- [ ] README and ADRs kept current: setup, tests, deployment, environment variables, decisions
 - [ ] {later} {backend} **API documentation** published for the people who call it
 - [ ] **Dependencies updated** in small, regular steps (Dependabot or Renovate)
 - [ ] {later} Code reviews keep the code **maintainable**; technical debt tracked and paid down

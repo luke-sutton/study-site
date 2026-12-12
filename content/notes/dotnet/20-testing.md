@@ -121,7 +121,7 @@ public class TodoApiTests(WebApplicationFactory<Program> factory)
 }
 ```
 
-With top-level statements, add `public partial class Program { }` at the end of `Program.cs` so the test project can reference `Program`.
+In .NET 10 the `Program` class generated from top-level statements is already `public`, so the test project can reference `Program` directly. (Older versions needed `public partial class Program { }` at the end of `Program.cs`, which you'll still see in many projects.)
 
 ### Swapping services for tests
 

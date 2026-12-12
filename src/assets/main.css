@@ -1137,6 +1137,10 @@ pre.code code {
   padding: 0.35rem 0.8rem;
   font-size: 0.88rem;
 }
+.build-defaults {
+  justify-self: start;
+  font-size: 0.88rem;
+}
 .build-actions .link-btn {
   font-size: 0.88rem;
 }

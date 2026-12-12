@@ -55,6 +55,52 @@ Hello, Sam!
 
 For anything longer than a screen, consider writing the script in Python or JavaScript instead: they're easier to read and test.
 
+## Quotes and command substitution
+
+The kind of quotes decides whether the shell changes the text before using it:
+
+```bash
+$ name="Sam"                 # no spaces around = when setting a variable
+$ echo "Hello, $name"        # double quotes: variables are replaced
+Hello, Sam
+$ echo 'Hello, $name'        # single quotes: everything stays exactly as typed
+Hello, $name
+$ count=$(grep -c TODO notes.txt)   # $( ) runs a command and uses its output
+$ echo "Found $count TODOs"
+Found 2 TODOs
+```
+
+| Syntax | Means |
+|---|---|
+| `"…"` | text, but `$name` and `$( )` inside are replaced; spaces stay part of one argument |
+| `'…'` | text exactly as typed: nothing is replaced (handy for JSON and patterns) |
+| `$name` or `${name}` | the variable's value |
+| `$(command)` | the command's output, inserted in place |
+
+## Conditions and loops in scripts
+
+`[ … ]` tests something, and `for` repeats commands for each item in a list:
+
+```bash
+if [ -f notes.txt ]; then
+  echo "notes.txt exists"
+fi
+
+for file in *.log; do          # once for each .log file in this folder
+  echo "Archiving $file"
+done
+```
+
+| Test | True when |
+|---|---|
+| `[ -f path ]` | a file exists at `path` |
+| `[ -d path ]` | a folder exists at `path` |
+| `[ -z "$var" ]` | the variable is empty |
+| `[ "$a" = "$b" ]` | the two strings are equal (`!=` for not equal) |
+| `[ "$n" -gt 5 ]` | a number comparison (`-eq`, `-ne`, `-lt`, `-gt`) |
+
+> **Gotcha:** The spaces inside `[ ` and ` ]` and around `=` are required. `[ "$a"="$b" ]` is one non-empty string, which is always true.
+
 ## File permissions
 
 ```bash
@@ -124,6 +170,8 @@ The **public** key (`.pub`) goes on servers and services such as GitHub; the **p
 ## Quick recap
 
 - Scripts start with a shebang, use `set -euo pipefail`, and need `chmod +x`.
+- Double quotes replace `$variables`; single quotes keep text exactly; `$(command)` inserts a command's output.
+- `if [ -f file ]` tests things (spaces required); `for f in *.log; do …; done` loops.
 - Permissions are read/write/execute for owner, group and others (`755`, `644`, `600`).
 - Use `sudo` only for real system changes, never to force project commands.
 - Aliases in `~/.zshrc` save typing; SSH keys let you log in to servers securely.

@@ -50,6 +50,81 @@ Developers naturally think about the **happy path**: the user types their name, 
 | **Keep it simple** | Complex code hides bugs | One well-tested login system, not three |
 | **Don't roll your own crypto** | Use proven libraries | `bcrypt`/Argon2 for passwords, not your own hashing scheme |
 
+## Validating input
+
+"Never trust input" starts with **validation**: checking that each value is what you expect before you use it. Validate on the **server**; checks in the browser are only a convenience for the user, because an attacker can call your API directly.
+
+| Check | Example |
+|---|---|
+| **Type** | `age` must be a whole number, not `"20.5"` or `"abc"` |
+| **Length** | a username is 3–20 characters; a comment is at most 5,000 |
+| **Range** | a quantity is 1–99; a date isn't in the past |
+| **Format or allowed values** | an email looks like an email; `sort` is one of `name`, `price`, `newest` |
+
+Prefer an **allow-list** (say what **is** allowed: "letters, digits and `_`") over a **deny-list** (try to list what's bad: "no `<script>`"). Attackers find the cases a deny-list forgot, such as `<img onerror=…>`. **Reject** bad input with a 400 response rather than trying to repair it.
+
+```js
+function validateSignup(input) {
+  const errors = []
+  const username = String(input.username ?? '').trim()
+  if (!/^[a-z0-9_]{3,20}$/i.test(username)) {          // 1. allow-list: letters, digits, _ and a length
+    errors.push('username')
+  }
+  const age = Number(input.age)
+  if (!Number.isInteger(age) || age < 13 || age > 120) { // 2. type and range
+    errors.push('age')
+  }
+  return errors                                         // 3. reject the request if anything failed
+}
+
+console.log(validateSignup({ username: 'ann_b', age: '34' }))           // []
+console.log(validateSignup({ username: '<script>', age: '-1' }))       // [ 'username', 'age' ]
+console.log(validateSignup({ username: 'ben', age: '20.5' }))           // [ 'age' ]
+```
+
+```python
+import re
+
+
+def validate_signup(data):
+    errors = []
+    username = str(data.get("username", "")).strip()
+    if not re.fullmatch(r"[A-Za-z0-9_]{3,20}", username):   # 1. allow-list: letters, digits, _ and a length
+        errors.append("username")
+    try:
+        age = int(data.get("age", ""))                       # 2. type and range
+    except ValueError:
+        age = None
+    if age is None or not 13 <= age <= 120:
+        errors.append("age")
+    return errors                                            # 3. reject the request if anything failed
+
+
+print(validate_signup({"username": "ann_b", "age": "34"}))       # []
+print(validate_signup({"username": "<script>", "age": "-1"}))   # ['username', 'age']
+print(validate_signup({"username": "ben", "age": "20.5"}))       # ['age']
+```
+
+```csharp
+using System.Text.RegularExpressions;
+
+static List<string> ValidateSignup(string? username, string? age)
+{
+    var errors = new List<string>();
+    if (!Regex.IsMatch((username ?? "").Trim(), @"^[A-Za-z0-9_]{3,20}$"))   // 1. allow-list: letters, digits, _ and a length
+        errors.Add("username");
+    if (!int.TryParse(age, out int years) || years < 13 || years > 120)    // 2. type and range
+        errors.Add("age");
+    return errors;                                                         // 3. reject the request if anything failed
+}
+
+Console.WriteLine(string.Join(", ", ValidateSignup("ann_b", "34")));       // (nothing)
+Console.WriteLine(string.Join(", ", ValidateSignup("<script>", "-1")));   // username, age
+Console.WriteLine(string.Join(", ", ValidateSignup("ben", "20.5")));       // age
+```
+
+> **Note:** Validation **reduces** risk, but it doesn't replace the specific defences: a valid name can still contain `'`, so you still need [parameterised queries](/notes/security/injection-attacks) and [output encoding](/notes/security/xss-and-csrf).
+
 ## The attack surface
 
 Your **attack surface** is every way in: every URL, form, API endpoint, file upload, open port, admin panel and third-party package. A smaller surface means fewer places to get wrong:
@@ -92,4 +167,5 @@ Your **attack surface** is every way in: every URL, form, API endpoint, file upl
 - Think about misuse, not just the happy path; the front end never stops an attacker.
 - Threat model with four questions: what are we building, what can go wrong, what will we do, did we do a good job?
 - Principles: never trust input, least privilege, defence in depth, secure by default, fail securely.
+- Validate input on the server: type, length, range and format, using an allow-list; reject what doesn't fit.
 - Shrink the attack surface, and build security into every stage, not just the end.

@@ -101,6 +101,44 @@ int Factorial(int n)
 }
 ```
 
+## Scope and captured variables
+
+A local variable only exists inside the `{ }` block where it's declared (**block scope**). Parameters live for the whole method.
+
+```csharp
+int total = 0;                     // visible for the rest of this method
+for (int i = 0; i < 3; i++)        // i only exists inside the loop
+{
+    int doubled = i * 2;           // only exists inside this block
+    total += doubled;
+}
+// Console.WriteLine(i);           // compile error: i doesn't exist here
+Console.WriteLine(total);          // 6
+```
+
+Unlike JavaScript and Python, C# won't let an inner block declare a local with the same name as one that's still in scope (compile error CS0136).
+
+Lambdas and local functions can use variables from the method around them. They **capture the variable itself**, not a copy of its value, and keep it alive for as long as they exist:
+
+```csharp
+int factor = 2;
+Func<int, int> scale = x => x * factor;
+factor = 10;
+Console.WriteLine(scale(3));       // 30: reads factor when it runs
+
+Func<int> MakeCounter()
+{
+    int count = 0;
+    return () => ++count;          // count lives on after MakeCounter returns
+}
+
+var next = MakeCounter();
+Console.WriteLine(next());         // 1
+Console.WriteLine(next());         // 2
+```
+
+> **Gotcha:** A `for` loop has **one** loop variable shared by every pass, so lambdas created inside it all see its final value. `foreach` creates a new variable for each pass. In a `for` loop, copy `i` into a local (`int copy = i;`) and capture that instead.
+
 ## Extension methods
 
 Add methods to existing types without modifying them:
@@ -128,4 +166,5 @@ int Fib(int n) => n < 2 ? n : Fib(n - 1) + Fib(n - 2);
 - Optional and named parameters; `params` for variable arguments.
 - `out` for extra results (TryParse), `ref` to modify the caller's variable.
 - Tuples return several values; overloads share a name.
+- Locals live inside their `{ }` block; lambdas capture variables, not values.
 - `Func`/`Action` + lambdas; extension methods add to existing types.

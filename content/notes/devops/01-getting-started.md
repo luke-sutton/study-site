@@ -51,9 +51,9 @@ DevOps started as the idea that the people who **develop** software and the peop
 | Page | What you'll learn |
 |---|---|
 | [Builds & Configuration](/notes/devops/builds-and-configuration) | Build artefacts, environment variables and secrets |
-| [Hosting Options](/notes/devops/hosting-options) | Static hosting, platforms, containers, serverless, servers; domains and HTTPS |
-| [Docker & Containers](/notes/devops/docker-and-containers) | Images, containers, Dockerfiles and Compose |
-| [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) | Automating tests and deployments with GitHub Actions |
+| [Hosting Options](/notes/devops/hosting-options) | Static hosting, platforms, containers, serverless, servers; domains and HTTPS; scaling and infrastructure as code |
+| [Docker & Containers](/notes/devops/docker-and-containers) | Images, containers, Dockerfiles, registries, health checks and Compose |
+| [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) | Automating tests and deployments with GitHub Actions: triggers, jobs, artifacts and matrices |
 | [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) | Logs, metrics, alerts, health checks and safe releases |
 | [Backups & Disaster Recovery](/notes/devops/backups-and-disaster-recovery) | RPO and RTO, backup types, testing restores and recovery plans |
 

@@ -73,6 +73,8 @@ ENTRYPOINT ["dotnet", "Shop.Api.dll"]
 | `RUN` | run a command **while building** (install packages, compile) |
 | `ENV` | set an environment variable |
 | `EXPOSE` | document which port the app listens on |
+| `USER` | run as this (non-root) user from here on, so a break-in gets fewer rights |
+| `HEALTHCHECK` | a command Docker runs regularly to check the app is working |
 | `CMD` / `ENTRYPOINT` | the command to run when a **container starts** |
 
 Add a `.dockerignore` file (like `.gitignore`) so `COPY . .` skips `node_modules`, `.venv`, `bin`, `obj`, `.git` and `.env`.
@@ -88,10 +90,36 @@ docker run -d -p 3000:3000 --env-file .env shop-api   # in the background, with 
 docker ps                                   # list running containers
 docker logs <container-id>                  # see its output
 docker stop <container-id>                  # stop it
+docker exec -it <container-id> sh           # open a shell inside a running container
 docker images                               # list images on this machine
 ```
 
 `-p HOST:CONTAINER` maps a port on your machine to a port inside the container. Without it, you can't reach the app.
+
+A container's own files are thrown away when the container is removed. Anything that must survive (database files, uploads) goes in a **volume** (storage Docker manages) or a **bind mount** (a folder on your machine, handy in development).
+
+## Pushing images to a registry
+
+To deploy an image, push it to a registry that your host can pull from. The **tag** after the colon names the version:
+
+```bash
+docker build -t ghcr.io/acme/shop-api:1.4.2 .   # name = registry/owner/image, tag = 1.4.2
+docker push ghcr.io/acme/shop-api:1.4.2          # upload it (after docker login)
+docker pull ghcr.io/acme/shop-api:1.4.2          # download it on another machine
+```
+
+Tag every image with a version or the **commit hash**, and deploy that exact tag. `latest` is just the default tag name: it moves every time someone pushes, so it doesn't tell you what's running and can't be rolled back to.
+
+## Health checks in containers
+
+A `HEALTHCHECK` tells Docker how to test the app. After a few failures in a row, the container is marked **unhealthy**, and platforms can restart it or stop sending it traffic:
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+  CMD curl -f http://localhost:3000/health || exit 1
+```
+
+The command must exit with `0` for healthy and `1` for unhealthy (`curl -f` fails on an error status, and the image needs `curl` installed). See [Health checks](/notes/devops/monitoring-and-rollbacks) for what the endpoint should check.
 
 ## Docker Compose: several containers together
 
@@ -125,9 +153,26 @@ volumes:
 docker compose up --build     # build and start everything (Ctrl + C to stop)
 docker compose up -d          # start in the background
 docker compose down           # stop and remove the containers (the volume's data is kept)
+docker compose logs -f api    # follow one service's output
 ```
 
 Inside Compose, services reach each other **by service name**: the API connects to the host `db`, not `localhost`. The **volume** keeps the database's files when the container is removed.
+
+> **Gotcha:** `depends_on` only waits for the `db` container to **start**, not for the database to be ready to accept connections. Give `db` a `healthcheck` and use the long form, so the API starts only once the database is healthy:
+
+```yaml
+  api:
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop"]
+      interval: 5s
+      retries: 5
+```
 
 > **Note:** The password in this file is fine for local development only. In production, secrets come from the platform's secret store.
 
@@ -137,3 +182,5 @@ Inside Compose, services reach each other **by service name**: the API connects 
 - Dockerfile: `FROM`, `WORKDIR`, `COPY` dependencies, `RUN` install, `COPY` code, `CMD`.
 - Copy dependency files first for faster rebuilds; use `.dockerignore`; listen on `0.0.0.0`.
 - `docker build -t`, `docker run -p`, `docker compose up`.
+- Tag images with a version or commit hash and push them to a registry; don't deploy `latest`.
+- Volumes keep data when containers are removed; health checks (with `condition: service_healthy`) tell Docker and Compose when the app is really ready.

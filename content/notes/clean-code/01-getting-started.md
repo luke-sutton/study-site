@@ -61,7 +61,7 @@ The second one needs no explanation. The names, the constant and the filter-then
 | Page | What you'll learn |
 |---|---|
 | [Naming](/notes/clean-code/naming) | Names that explain themselves |
-| [Functions](/notes/clean-code/functions) | Small functions, few parameters, guard clauses, side effects |
+| [Functions](/notes/clean-code/functions) | Small functions, few parameters, guard clauses, side effects, errors |
 | [Comments & Formatting](/notes/clean-code/comments-and-formatting) | When to comment, and letting tools handle style |
 | [Code Smells](/notes/clean-code/code-smells) | Warning signs that code needs attention |
 | [Refactoring Step by Step](/notes/clean-code/refactoring-step-by-step) | Changing structure safely, with a worked example |

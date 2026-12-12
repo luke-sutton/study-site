@@ -51,6 +51,18 @@ HTML isn't a programming language: it has no logic or loops. It **marks up** con
 - **Attributes** add information: `id` (unique on the page), `class` (reusable), `data-*` (custom data), `hidden`, `title`, `lang`.
 - HTML is **forgiving** — browsers fix mistakes silently, so validate with the W3C validator or your editor.
 
+### Boolean attributes
+
+Some attributes are on/off switches: `required`, `disabled`, `checked`, `selected`, `hidden`, `multiple`, `defer`. Their **presence** turns them on, whatever value you give:
+
+```html
+<input required />                 <!-- required -->
+<input disabled="false" />         <!-- still disabled! -->
+<input />                          <!-- not disabled: leave the attribute out -->
+```
+
+To switch one off in JavaScript, remove the attribute (`el.removeAttribute('disabled')`) or set the property (`el.disabled = false`).
+
 ### Nesting
 
 Elements go inside other elements, and must close in the reverse order they opened:
@@ -92,6 +104,7 @@ The skeleton from the example above, part by part:
 
 - HTML = structure and meaning; CSS = looks; JavaScript = behaviour.
 - Elements = opening tag + attributes + content + closing tag; void elements have no closing tag.
+- Boolean attributes (`required`, `disabled`, `checked`) are on whenever they're present.
 - Nest elements properly; parent/child relationships form a tree.
 - Every page: doctype, `<html lang>`, `<head>` (charset, viewport, title) and `<body>`.
 - Inspect with DevTools; validate with the W3C validator; look things up on MDN.

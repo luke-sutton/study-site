@@ -104,11 +104,11 @@ if (existsSync(flashDir)) {
 }
 
 // Build an App guide: content/build-a-web-app.md, one page with a # title and ## stages
-// Tags tailor the page to the visitor's app (see src/lib/content.ts): {frontend} {backend} {auth} {database} {api},
+// Tags tailor the page to the visitor's app (see src/lib/content.ts): {frontend} {backend} {auth} {database} {api} {personal} {files},
 // each optionally negated ("{!backend}"), plus {later} on checklist items. They go on checklist items, other list
 // items and table rows, links on the **Read:** line, and "::: {tags}" … ":::" blocks of prose.
 const guideFile = join(root, 'build-a-web-app.md')
-const GUIDE_TAGS = ['frontend', 'backend', 'auth', 'database', 'api']
+const GUIDE_TAGS = ['frontend', 'backend', 'auth', 'database', 'api', 'personal', 'files']
 /** Problems with a run of tags such as "{backend} {!auth} " */
 function tagProblems(tags, allowLater) {
   const found = [...tags.matchAll(/\{(!?)([a-z]+)\}/g)].map((m) => ({ not: m[1], name: m[2] }))

@@ -201,6 +201,194 @@ public class AgeTests
 
 > **Note:** In JavaScript and C#, pass a **function** to `toThrow` / `Assert.Throws` (`() => parseAge('twenty')`), not the result of calling it. Otherwise the error is thrown before the test framework can catch it.
 
+## Comparing decimal numbers
+
+Decimal maths isn't exact on computers: `0.1 + 0.2` is `0.30000000000000004`. So an exact check such as `expect(0.1 + 0.2).toBe(0.3)` **fails**. Compare decimals with a small tolerance instead:
+
+```js
+expect(0.1 + 0.2).toBeCloseTo(0.3)
+```
+
+```python
+assert 0.1 + 0.2 == pytest.approx(0.3)
+```
+
+```csharp
+Assert.Equal(0.3, 0.1 + 0.2, 10);   // equal to 10 decimal places
+```
+
+## Setup and teardown
+
+When several tests need the same starting point, create it in a **setup** step that runs before **each** test, so every test gets a fresh copy and none can affect another:
+
+```js
+import { describe, it, expect, beforeEach } from 'vitest'
+
+class Basket {
+  items = []
+  add(item) { this.items.push(item) }
+  count() { return this.items.length }
+}
+
+describe('Basket', () => {
+  let basket
+  beforeEach(() => {
+    basket = new Basket()          // a fresh basket before every test
+  })
+
+  it('starts empty', () => {
+    expect(basket.count()).toBe(0)
+  })
+
+  it('counts added items', () => {
+    basket.add('tea')
+    expect(basket.count()).toBe(1)
+  })
+})
+```
+
+```python
+import pytest
+
+
+class Basket:
+    def __init__(self):
+        self.items = []
+
+    def add(self, item):
+        self.items.append(item)
+
+    def count(self):
+        return len(self.items)
+
+
+@pytest.fixture
+def basket():
+    return Basket()                # a fresh basket for every test that asks for one
+
+
+def test_starts_empty(basket):
+    assert basket.count() == 0
+
+
+def test_counts_added_items(basket):
+    basket.add("tea")
+    assert basket.count() == 1
+```
+
+```csharp
+using Xunit;
+
+public class Basket
+{
+    private readonly List<string> _items = new();
+    public void Add(string item) => _items.Add(item);
+    public int Count => _items.Count;
+}
+
+public class BasketTests
+{
+    // xUnit creates a new BasketTests object for every test,
+    // so each test gets its own fresh basket
+    private readonly Basket _basket = new();
+
+    [Fact]
+    public void StartsEmpty() => Assert.Equal(0, _basket.Count);
+
+    [Fact]
+    public void CountsAddedItems()
+    {
+        _basket.Add("tea");
+        Assert.Equal(1, _basket.Count);
+    }
+}
+```
+
+| | Before each test | After each test (clean up) | Once for the whole file |
+|---|---|---|---|
+| Vitest | `beforeEach` | `afterEach` | `beforeAll` / `afterAll` |
+| pytest | a `@pytest.fixture` the test names as a parameter | code after `yield` in the fixture | a fixture with `scope="module"` |
+| xUnit | the test class's constructor | `Dispose()` (implement `IDisposable`) | a class fixture (`IClassFixture<T>`) |
+
+> **Warning:** Don't share **changing** objects between tests with `beforeAll` or a variable created once. If one test adds an item, the next test starts with it, and the results depend on the order the tests run in.
+
+## Testing async code
+
+When the code under test is asynchronous, make the **test** async too and `await` the result, so the test waits for it before checking:
+
+```js
+import { it, expect } from 'vitest'
+
+async function fetchUser(id) {
+  if (id !== 1) throw new Error('Not found')
+  return { id, name: 'Ann' }
+}
+
+it('loads a user', async () => {
+  const user = await fetchUser(1)
+  expect(user.name).toBe('Ann')
+})
+
+it('rejects a missing user', async () => {
+  await expect(fetchUser(999)).rejects.toThrow('Not found')
+})
+```
+
+```python
+# needs the pytest-asyncio plugin: pip install pytest-asyncio
+import pytest
+
+
+async def fetch_user(user_id):
+    if user_id != 1:
+        raise LookupError("Not found")
+    return {"id": user_id, "name": "Ann"}
+
+
+@pytest.mark.asyncio
+async def test_loads_a_user():
+    user = await fetch_user(1)
+    assert user["name"] == "Ann"
+
+
+@pytest.mark.asyncio
+async def test_rejects_a_missing_user():
+    with pytest.raises(LookupError, match="Not found"):
+        await fetch_user(999)
+```
+
+```csharp
+using Xunit;
+
+public record User(int Id, string Name);
+
+public static class Users
+{
+    public static async Task<User> FetchUserAsync(int id)
+    {
+        await Task.Delay(1);
+        if (id != 1) throw new KeyNotFoundException("Not found");
+        return new User(id, "Ann");
+    }
+}
+
+public class UserTests
+{
+    [Fact]
+    public async Task LoadsAUser()
+    {
+        var user = await Users.FetchUserAsync(1);
+        Assert.Equal("Ann", user.Name);
+    }
+
+    [Fact]
+    public async Task RejectsAMissingUser() =>
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => Users.FetchUserAsync(999));
+}
+```
+
+> **Gotcha:** If you forget the `await`, the test can finish **before** the async work does, so its checks never run and it passes even when the code is broken. In C#, an `async void` test has the same problem: always return `Task`.
+
 ## Which cases to test
 
 For each function, think of three kinds of input:
@@ -219,3 +407,6 @@ Edges are where bugs live. More on choosing cases in [Writing Good Tests](/notes
 - Arrange, Act, Assert.
 - See every new test fail at least once.
 - Test normal, edge and error cases; pass a function when checking for errors.
+- Compare decimals with a tolerance (`toBeCloseTo`, `pytest.approx`).
+- Use setup (`beforeEach`, fixtures, the constructor) to give every test fresh data.
+- Make async tests `async` and `await` the code under test.

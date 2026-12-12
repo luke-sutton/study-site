@@ -45,7 +45,7 @@ Cache-Control: private, max-age=60                    # browser only, not shared
 
 > **Gotcha:** `no-cache` does **not** mean "don't cache". It means "check with the server before using". `no-store` means don't cache.
 
-**Revalidation:** the server sends an `ETag: "abc"`. Next time the browser sends `If-None-Match: "abc"`. If unchanged, the server replies `304 Not Modified` with no body.
+**Revalidation:** the server sends an `ETag: "abc"`. Next time the browser sends `If-None-Match: "abc"`. If unchanged, the server replies `304 Not Modified` with no body. `Last-Modified` and `If-Modified-Since` work the same way, using a date instead of a version tag.
 
 ### Where things are cached
 

@@ -69,8 +69,8 @@ Short options can usually be combined: `ls -la` is the same as `ls -l -a`. Some 
 | [Viewing & Searching](/notes/command-line/viewing-and-searching) | Reading files and finding text or files |
 | [Pipes & Redirection](/notes/command-line/pipes-and-redirection) | Combining commands and saving output |
 | [Environment Variables & PATH](/notes/command-line/environment-variables-and-path) | Settings for programs, and "command not found" |
-| [Running Programs & Package Managers](/notes/command-line/running-programs-and-package-managers) | npm, pip, dotnet, stopping and finding processes |
-| [Scripts, Permissions & Shortcuts](/notes/command-line/scripts-permissions-and-shortcuts) | Shell scripts, `chmod`, `sudo`, aliases and SSH |
+| [Running Programs & Package Managers](/notes/command-line/running-programs-and-package-managers) | npm, pip, dotnet, `curl`, stopping and finding processes |
+| [Scripts, Permissions & Shortcuts](/notes/command-line/scripts-permissions-and-shortcuts) | Shell scripts, quotes, loops, `chmod`, `sudo`, aliases and SSH |
 
 ## Quick recap
 

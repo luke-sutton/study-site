@@ -20,6 +20,16 @@ Set-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax; Max-Age=3600; Path=/
 | `SameSite=Strict/Lax/None` | Controls sending on cross-site requests (CSRF protection) |
 | `Max-Age` / `Expires` | Lifetime; without them it's a session cookie |
 
+The browser sends back only `name=value` pairs, all in one header: `Cookie: session=abc123; theme=dark`. The attributes stay in the browser.
+
+### `SameSite` values
+
+| Value | Sent when a request starts on another site? |
+|---|---|
+| `Strict` | Never, not even when the user follows a link to your site |
+| `Lax` | Only on top-level navigations with `GET` (following a link); not on cross-site form `POST`s, iframes or `fetch` calls. The usual choice for session cookies |
+| `None` | Always. The cookie **must** also be `Secure`, or the browser rejects it |
+
 ## Sessions vs tokens
 
 | | Server-side session | Token (e.g. JWT) |

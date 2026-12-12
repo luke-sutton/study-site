@@ -43,6 +43,25 @@ DNS changes can take minutes to hours to spread. See [Web Fundamentals](/notes/w
 
 A Vue or React app handles its own routes (`/notes/javascript`) in the browser. If someone loads that URL directly, the server must send back `index.html` instead of a 404. On Netlify that's a `_redirects` file containing `/* /index.html 200` (this site uses exactly that); other hosts have an equivalent "rewrite" setting. See [Vue deployment](/notes/vue/deployment-and-devops).
 
+## Scaling
+
+When one copy of the app can't keep up, you have two options:
+
+| Approach | How | Limits |
+|---|---|---|
+| **Scale up** (vertical) | a bigger server: more CPU and memory | there's always a biggest size, and it's still one machine that can fail |
+| **Scale out** (horizontal) | more copies of the app, with a **load balancer** sharing requests between them | the app must be **stateless** |
+
+**Stateless** means any copy can handle any request: nothing important is kept in one copy's memory or local disk. Keep sessions in a database or cache (or use tokens), and uploads in object storage, not on the server's disk. Most platforms can scale out automatically (**autoscaling**) when CPU or traffic rises.
+
+## Infrastructure as code
+
+Clicking through a cloud portal is fine for learning, but it's hard to repeat exactly. **Infrastructure as code** (IaC) describes servers, databases, networks and DNS in files that a tool creates for you: **Terraform**, **Bicep** (Azure), **AWS CloudFormation** or **Pulumi**.
+
+- The files live in Git, so changes are reviewed in pull requests and have history.
+- Staging and production can be built from the **same** files, so they really match.
+- After a disaster, you can rebuild everything in another region (see [Backups & Disaster Recovery](/notes/devops/backups-and-disaster-recovery)).
+
 ## Choosing
 
 | If you're deploying… | Start with |
@@ -61,3 +80,5 @@ A Vue or React app handles its own routes (`/notes/javascript`) in the browser. 
 - Use a managed database.
 - Domain → DNS (`A` / `CNAME`) → automatic HTTPS.
 - Single-page apps need an `index.html` fallback for their routes.
+- Scale up (bigger server) or out (more copies behind a load balancer, which needs a stateless app).
+- Infrastructure as code: environments described in files, kept in Git, built by a tool.

@@ -52,18 +52,6 @@ Text for screen readers only (not `display:none`, which hides it from everyone):
 }
 ```
 
-## Visually hidden text
-
-Text for screen readers only (not `display:none`, which hides it from everyone):
-
-```css
-.visually-hidden {
-  position: absolute; width: 1px; height: 1px;
-  padding: 0; margin: -1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-```
-
 ## Quick recap
 
 - First rule: native HTML before ARIA; ARIA adds no keyboard or click behaviour.

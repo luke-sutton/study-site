@@ -130,6 +130,51 @@ A blog list template, for example:
 
 > **Warning:** `Descendants()` walks the whole branch. On a big site, calling it from the root on every request is slow. Prefer `Children()` from a known parent, or a search index for "all posts tagged X" (see [Querying Published Content](/notes/umbraco/querying-published-content)).
 
+## Rendering common property values
+
+Each property editor gives the generated model a different C# type, and each type is rendered in its own way:
+
+| Property editor | C# type | Render it with |
+|---|---|---|
+| Textstring, Textarea | `string` | `@Model.Summary` (HTML-encoded) |
+| Rich Text Editor | `IHtmlEncodedString` | `@Model.BodyText` (output as HTML) |
+| Toggle | `bool` | `@if (Model.ShowBanner) { … }` |
+| Numeric / Date Picker | `int` / `DateTime` | `@Model.PublishDate.ToString("d MMMM yyyy")` |
+| Content Picker | `IPublishedContent` | `.Url()` and `.Name` |
+| Multi URL Picker | `Link` (max one link) or `IEnumerable<Link>` | `.Url`, `.Name` and `.Target` |
+| Media Picker | `MediaWithCrops` (one item) or `IEnumerable<MediaWithCrops>` | `.Url()` or `.GetCropUrl(...)` |
+| Tags | `IEnumerable<string>` | a `foreach` loop |
+
+Pickers return `null` (or an empty list) when nothing is picked, so check before using them:
+
+```cshtml
+@if (Model.FeaturedPage is not null)
+{
+    <a href="@Model.FeaturedPage.Url()">@Model.FeaturedPage.Name</a>
+}
+
+@if (Model.CallToAction is not null)
+{
+    <a href="@Model.CallToAction.Url" target="@Model.CallToAction.Target">@Model.CallToAction.Name</a>
+}
+
+@foreach (var image in Model.Gallery ?? [])
+{
+    <img src="@image.GetCropUrl(width: 400, height: 300)" alt="@(image.Value<string>("altText"))" />
+}
+```
+
+Here `altText` is a property added to the Image media type (see [Content, Media & Publishing](/notes/umbraco/content-media-and-publishing)).
+
+To skip markup when an optional property is empty, check it with `HasValue`:
+
+```cshtml
+@if (Model.HasValue("subtitle"))
+{
+    <h2>@(Model.Value<string>("subtitle"))</h2>
+}
+```
+
 ## Reading properties by alias
 
 When you don't have a generated model, read values by alias with `Value<T>()`. Wrap generic calls in `@( )`, because Razor reads `<string>` as an HTML tag otherwise:
@@ -137,6 +182,8 @@ When you don't have a generated model, read values by alias with `Value<T>()`. W
 ```cshtml
 <h1>@(Model.Value<string>("title"))</h1>
 ```
+
+> **Gotcha:** `Value<T>()` returns `default(T)` when there's no value, and it doesn't check the alias. A misspelt `Model.Value<int>("capcity")` quietly gives `0`, and an empty date gives 1 January 0001. Generated models (`Model.Capacity`) turn the typo into a compile error.
 
 ## The `Umbraco` helper
 
@@ -148,4 +195,5 @@ Views that inherit `UmbracoViewPage` also get an `@Umbraco` helper (an `UmbracoH
 - Rich text is `IHtmlEncodedString` and outputs as HTML; other values are escaped.
 - A layout (`master.cshtml`) calls `RenderBody()`; partials live in `Views/Partials/`; `CachedPartialAsync` caches shared pieces.
 - Navigate with `Root()`, `Parent()`, `Children()`, `FirstChild()`, `Ancestor()`; avoid `Descendants()` from the root.
+- Pickers give `IPublishedContent`, `Link` or `MediaWithCrops` (or lists of them); check for `null` and use `HasValue` for optional properties.
 - Don't name a variable `page`, and wrap generic calls like `@(Model.Value<string>("title"))`.

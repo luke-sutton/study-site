@@ -15,7 +15,7 @@ git config --global user.name "Ann Lee"
 git config --global user.email "ann@example.com"
 git config --global init.defaultBranch main
 git config --global core.editor "code --wait"     # use VS Code for commit messages
-git config --global pull.rebase false              # pull = fetch + merge (the default)
+git config --global pull.rebase false              # git pull merges (true = rebases instead)
 git config --list                                  # see all settings
 ```
 

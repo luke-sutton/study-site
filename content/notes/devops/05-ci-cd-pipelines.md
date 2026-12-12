@@ -55,16 +55,58 @@ jobs:
 | Part | Means |
 |---|---|
 | `on:` | what **triggers** the workflow: pushes, pull requests, a schedule, a button |
-| `jobs:` | one or more jobs; each runs on a fresh virtual machine (`runs-on`) |
+| `jobs:` | one or more jobs; each runs on a fresh virtual machine (`runs-on`), in parallel unless `needs:` orders them |
 | `steps:` | the commands, in order; if one fails (non-zero exit code), the job fails |
 | `uses:` | a reusable **action**, e.g. check out the code or install Node |
 | `run:` | a shell command |
 
 The same idea works for any language: swap `setup-node` for `actions/setup-python` or `actions/setup-dotnet`, and swap the commands for `pytest` or `dotnet test`.
 
+### Other triggers
+
+```yaml
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"       # every day at 03:00 UTC (e.g. a nightly dependency check)
+  workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
+```
+
+### Testing on several versions at once
+
+A **matrix** runs the same job once for each value, in parallel:
+
+```yaml
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci
+      - run: npm test
+```
+
 ## Adding a deploy step
 
-A second job can deploy, but only after the tests pass and only from `main`:
+A second job can deploy, but only after the tests pass and only from `main`. Each job runs on a **fresh machine**, so files don't carry over between jobs by themselves. To [build once](/notes/devops/builds-and-configuration), the test job saves its `dist/` folder as an **artifact** at the end:
+
+```yaml
+      # last steps of the test job
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+```
+
+The deploy job then downloads that same build instead of building again:
 
 ```yaml
   deploy:
@@ -73,8 +115,10 @@ A second job can deploy, but only after the tests pass and only from `main`:
     runs-on: ubuntu-latest
     environment: production          # optional: require approval, use production secrets
     steps:
-      - uses: actions/checkout@v4
-      - run: npm ci && npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
       - run: npx netlify-cli deploy --prod --dir=dist
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -106,4 +150,6 @@ GitLab CI (`.gitlab-ci.yml`), Azure Pipelines, Bitbucket Pipelines, CircleCI and
 - CI: install, lint, test and build on every push and pull request; block merges on failure.
 - Continuous delivery: always releasable; continuous deployment: released automatically.
 - GitHub Actions: YAML in `.github/workflows/`, with triggers, jobs and steps.
+- Jobs run in parallel on fresh machines unless `needs:` orders them; pass the build between jobs as an artifact.
+- `schedule` and `workflow_dispatch` add timed and manual runs; a `matrix` tests several versions at once.
 - Store tokens in CI secrets; deploy only from `main`, after tests pass.

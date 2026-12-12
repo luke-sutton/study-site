@@ -39,6 +39,18 @@ const { size = 'md' } = defineProps<{ size?: 'sm' | 'md' | 'lg' }>()  // Vue 3.5
 <UserCard name="Ann" :age="30" />
 ```
 
+### Static and bound props
+
+Without a colon, a prop is a plain HTML attribute, so its value is always a **string**. With `:` (short for `v-bind`), the value is a JavaScript expression:
+
+```vue
+<UserCard age="30" />          <!-- age is the string "30" -->
+<UserCard :age="30" />         <!-- age is the number 30 -->
+<UserCard :age="user.age" />   <!-- age follows the parent's state -->
+```
+
+> **Gotcha:** TypeScript types on `defineProps` don't convert anything at runtime. If a number, boolean, object or variable is meant, use `:`.
+
 > **Warning:** Props are **read-only**. Never mutate a prop in the child — emit an event, or copy it into a local `ref`.
 
 ## Emits
@@ -78,4 +90,5 @@ Under the hood: a `modelValue` prop plus an `update:modelValue` event. Named mod
 
 - Import a component and use it as a tag.
 - Props down (`defineProps`), events up (`defineEmits`); props are read-only.
+- `age="30"` passes a string; `:age="30"` passes a JavaScript value.
 - `defineModel()` for `v-model` on custom components.

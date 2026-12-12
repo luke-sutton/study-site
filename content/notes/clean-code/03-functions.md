@@ -131,9 +131,67 @@ You can't avoid side effects entirely (a program that never saves or shows anyth
 
 A function should either **do** something (a command: `saveOrder`) or **answer** something (a question: `isValid`, `calculateTotal`), not both. A question that secretly changes data surprises everyone who calls it.
 
+## Handle errors clearly
+
+When something goes wrong, clean code makes it **visible**:
+
+- **Don't swallow errors.** An empty `catch` hides the failure, and the program carries on with missing or bad data.
+- **Fail fast.** Check inputs at the start (a guard clause that throws) rather than letting a bad value cause a confusing error ten calls later.
+- **Throw an error with a clear message** instead of returning a special value like `-1` that every caller must remember to check.
+- **Only catch what you can handle.** If you can't do anything useful with an error, let it reach code that can (often a top-level handler that logs it).
+
+Before: if the text isn't valid JSON, the error vanishes and the caller quietly gets `undefined`.
+
+```js
+function loadSettings(text) {
+  try {
+    return JSON.parse(text)
+  } catch (e) {}
+}
+```
+
+After: the failure is reported with a message that says what went wrong, so the caller (or the logs) can act on it:
+
+```js
+function loadSettings(text) {
+  try {
+    return JSON.parse(text)
+  } catch (e) {
+    throw new Error(`Settings are not valid JSON: ${e.message}`)
+  }
+}
+```
+
+```python
+import json
+
+def load_settings(text):
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Settings are not valid JSON: {e}") from e
+```
+
+```csharp
+using System.Text.Json;
+
+static JsonDocument LoadSettings(string text)
+{
+    try
+    {
+        return JsonDocument.Parse(text);
+    }
+    catch (JsonException e)
+    {
+        throw new InvalidOperationException($"Settings are not valid JSON: {e.Message}", e);
+    }
+}
+```
+
 ## Quick recap
 
 - One function, one job, one level of detail, a clear name.
 - Guard clauses and early returns instead of deep nesting.
 - Few parameters; group related ones; avoid boolean flags.
 - Prefer pure functions and keep side effects at the edges.
+- Don't swallow errors: fail fast with a clear message, and only catch what you can handle.

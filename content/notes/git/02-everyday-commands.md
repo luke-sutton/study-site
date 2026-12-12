@@ -16,6 +16,20 @@ git commit                   # opens your editor for a longer message
 git commit -am "Message"     # stage tracked files + commit (skips untracked files)
 ```
 
+### Short status
+
+`git status -s` (or `--short`) prints one line per file. The first column is the **staging area**, the second the **working directory**:
+
+```text
+$ git status -s
+M  app.js        staged change
+ M styles.css    changed, not staged
+MM index.html    staged, then changed again
+A  utils.js      new file, staged
+?? notes.md      untracked
+UU cart.js       merge conflict
+```
+
 ## Viewing history
 
 ```bash
@@ -67,6 +81,7 @@ obj/
 - Commit `.gitignore` itself.
 - It only affects **untracked** files. If a file is already tracked, untrack it with `git rm --cached file`.
 - `.git/info/exclude` works like `.gitignore` but isn't shared.
+- Git tracks **files**, not folders: an empty folder never shows up in `git status`. To keep one, put a placeholder file in it (often named `.gitkeep`).
 
 ## Writing good commit messages
 

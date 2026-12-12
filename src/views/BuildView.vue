@@ -2,10 +2,10 @@
 // "Build an App": one guide page listing everything a complete web app needs, in the order to add it,
 // with links into the notes. Content lives in content/build-a-web-app.md.
 // - Each stage is a collapsible card, one open at a time; Previous/Next buttons move between stages.
-// - Nothing is saved between visits: ticks and choices start fresh each time.
+// - Ticks and choices are saved in localStorage (keys below), so they survive reloads and following a Read link.
 // - "Personal project" ('first') hides checklist items tagged {later}; "Production app" ('full') shows everything.
 // - "Type of app" (frontend / backend / full stack) and a few follow-up questions for that type
-//   (calls an API? users sign in? has its own database?) tailor the page: checklist items, prose,
+//   (calls an API? has its own database? users sign in? personal data? files or email?) tailor the page: checklist items, prose,
 //   tables and Read links whose tags don't match are hidden (see tailorMarkdown in lib/content.ts),
 //   and so is any stage left with no items.
 import { computed, nextTick, ref, watch } from 'vue'
@@ -26,14 +26,48 @@ import {
 import { renderInline, renderNote } from '@/lib/markdown'
 import MarkdownBody from '@/components/MarkdownBody.vue'
 
+const PROGRESS_KEY = 'build-progress'
+const MODE_KEY = 'build-mode'
+const APP_TYPE_KEY = 'build-app-type'
+const FEATURES_KEY = 'build-features'
 type Mode = 'full' | 'first'
 
+/** Reads saved JSON, or undefined if there's none or it's broken */
+function readSaved(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null') ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
 // ---- Type of app: frontend only, backend only or full stack (the default) ----
-const appType = ref<AppType>('fullstack')
+const savedType = readSaved(APP_TYPE_KEY)
+const appType = ref<AppType>(APP_TYPES.some((t) => t.id === savedType) ? (savedType as AppType) : 'fullstack')
+watch(appType, (t) => localStorage.setItem(APP_TYPE_KEY, JSON.stringify(t)))
 const appTypeInfo = computed(() => APP_TYPES.find((t) => t.id === appType.value)!)
 
 // ---- Follow-up questions, answered separately for each type of app ----
-const features = ref<Record<AppType, Record<AppFeature, boolean>>>(structuredClone(DEFAULT_FEATURES))
+function loadFeatures(): Record<AppType, Record<AppFeature, boolean>> {
+  const answers = structuredClone(DEFAULT_FEATURES)
+  const saved = readSaved(FEATURES_KEY) as Record<string, Record<string, unknown>> | undefined
+  for (const t of APP_TYPES) {
+    for (const f of APP_FEATURES) {
+      const v = saved?.[t.id]?.[f.id]
+      if (typeof v === 'boolean') answers[t.id][f.id] = v
+    }
+  }
+  return answers
+}
+const features = ref(loadFeatures())
+watch(features, (f) => localStorage.setItem(FEATURES_KEY, JSON.stringify(f)), { deep: true })
+/** Are this type's answers already its defaults? (disables the "Default options" button) */
+const atDefaults = computed(() =>
+  APP_FEATURES.every((f) => features.value[appType.value][f.id] === DEFAULT_FEATURES[appType.value][f.id]),
+)
+function resetFeatures() {
+  features.value[appType.value] = { ...DEFAULT_FEATURES[appType.value] }
+}
 const questions = computed(() =>
   APP_FEATURES.filter(
     (f) =>
@@ -59,7 +93,8 @@ const stages = computed(() =>
 type Stage = (typeof stages.value)[number]
 
 // ---- Mode: personal project ('first') or production app ('full') ----
-const mode = ref<Mode>('first')
+const mode = ref<Mode>(readSaved(MODE_KEY) === 'full' ? 'full' : 'first')
+watch(mode, (m) => localStorage.setItem(MODE_KEY, JSON.stringify(m)))
 
 function itemsFor(s: Stage) {
   return s.items.filter((i) => mode.value === 'full' || !i.later)
@@ -69,7 +104,9 @@ const visibleStages = computed(() => stages.value.filter((s) => itemsFor(s).leng
 type VisibleStage = (typeof visibleStages.value)[number]
 
 // ---- Progress ----
-const done = ref(new Set<string>())
+const savedDone = readSaved(PROGRESS_KEY)
+const done = ref(new Set<string>(Array.isArray(savedDone) ? savedDone.filter((x) => typeof x === 'string') : []))
+watch(done, (d) => localStorage.setItem(PROGRESS_KEY, JSON.stringify([...d])))
 
 function toggleItem(item: GuideItem) {
   const next = new Set(done.value)
@@ -196,6 +233,9 @@ watch(() => route.hash, openFromHash, { immediate: true })
               </button>
             </div>
             <p class="build-hint muted small">{{ appTypeInfo.hint }}</p>
+            <button type="button" class="link-btn small build-defaults" :disabled="atDefaults" @click="resetFeatures">
+              Default options
+            </button>
           </div>
 
           <div class="build-control">
