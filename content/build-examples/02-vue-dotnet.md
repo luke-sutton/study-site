@@ -1,6 +1,7 @@
 ---
 id: vue-dotnet
 label: Vue + .NET API
+type: fullstack
 summary: A Vue front end calling an ASP.NET Core API, with PostgreSQL, sign-in and roles.
 ---
 

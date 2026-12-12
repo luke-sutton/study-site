@@ -1,6 +1,7 @@
 ---
 id: api
 label: API only
+type: backend
 summary: An ASP.NET Core API with no UI of its own, used by the company's other apps and secured with access tokens.
 ---
 

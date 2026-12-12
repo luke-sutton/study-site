@@ -5,7 +5,9 @@
 This page doesn't describe one particular app. It's the **order of work** for any serious web app (a booking system, an online shop, an internal business tool), with a checklist for each stage and links to the notes that explain how.
 
 - **Tick items off** as you build: your progress is saved in this browser.
-- **Building a personal project?** Choose **Personal project** to hide the items marked *Later*. They matter once real users and real data arrive, but a learning or portfolio project can skip them for now. Choose **Production app** to see everything.
+- **Checklist:** choose **Personal project** to hide the items marked *Later*. They matter once real users and real data arrive, but a learning or portfolio project can skip them for now. Choose **Production app** to see everything.
+- **Type of app:** choose **Full-stack** (a front end and a back end), **Frontend** or **Backend** (an API and database), and the checklist only shows the stages and items your app needs.
+- **Worked example (optional):** turn it on to see how one example app, RoomBook, handles each stage. Leave it off to keep the guide generic.
 
 > **Note:** The order is a guide, not a waterfall. Some things never stop: **tests**, **code reviews** and **security** start on day one and grow with every feature. You'll also revisit stages as you learn. What matters is that nothing on this list is left until "just before launch".
 
@@ -66,8 +68,8 @@ my-app/
 ```
 
 - [ ] Create the projects from templates; for Vue, choose **TypeScript**, Router, Pinia and Vitest
-- [ ] Structure the back end in **layers or feature modules** (a modular monolith)
-- [ ] Set up **dependency injection** for your services
+- [ ] {backend} Structure the back end in **layers or feature modules** (a modular monolith)
+- [ ] {backend} Set up **dependency injection** for your services
 - [ ] Build a **walking skeleton**: one page that calls one endpoint that reads one row from the database, all the way through
 - [ ] Get the skeleton **running locally with one command** per project, and write that command in the README
 
@@ -93,10 +95,10 @@ A pipeline that runs on every pull request is cheap to add to a tiny app and pai
 Settings that differ between your laptop, staging and production must live outside the code from the start.
 
 - [ ] Settings in `appsettings.json` / `.env`, overridden per environment and by **environment variables**
-- [ ] {later} **Typed options** validated at start-up, so a missing setting fails fast
+- [ ] {later} {backend} **Typed options** validated at start-up, so a missing setting fails fast
 - [ ] Secrets in **User Secrets** locally and a **vault** or the host's secret settings in production; never in Git
 - [ ] {later} Separate **development, staging and production** environments, each with its own database and keys
-- [ ] Front-end variables are treated as **public**
+- [ ] {frontend} Front-end variables are treated as **public**
 
 **Read:** [Configuration & Environment Variables (.NET)](/notes/dotnet/configuration-and-environment-variables) · [Environment Variables & Configuration (Vue)](/notes/vue/environment-variables-and-configuration) · [Secrets & Configuration](/notes/security/secrets-and-configuration) · [Environment Variables & PATH](/notes/command-line/environment-variables-and-path)
 
@@ -106,13 +108,13 @@ Settings that differ between your laptop, staging and production must live outsi
 
 Code is easy to change; data with years of history isn't. Design it carefully.
 
-- [ ] Tables for your entities, with **primary keys**, **foreign keys**, `NOT NULL`, **unique** and **check** constraints
+- [ ] {backend} Tables for your entities, with **primary keys**, **foreign keys**, `NOT NULL`, **unique** and **check** constraints
 - [ ] Normalise sensibly; choose the right **data types** (money as `decimal`, times in **UTC**)
-- [ ] Manage the schema with **migrations** in source control, never manual changes
+- [ ] {backend} Manage the schema with **migrations** in source control, never manual changes
 - [ ] **Seed data** for development and tests (fake, never copies of real customers), plus a **teardown/reset script** so anyone can rebuild the local database in one command
-- [ ] **Indexes** for the queries you know you'll run
-- [ ] {later} The app connects with a **least-privilege** database user
-- [ ] {later} Mark which columns hold **personal data**
+- [ ] {backend} **Indexes** for the queries you know you'll run
+- [ ] {later} {backend} The app connects with a **least-privilege** database user
+- [ ] {later} {backend} Mark which columns hold **personal data**
 
 **Read:** [Getting Started (PostgreSQL)](/notes/postgres/getting-started) · [Create, Seed & Teardown Scripts](/notes/postgres/create-seed-and-teardown-scripts) · [Tables & Data Types (SQL Server)](/notes/mssql/tables-and-data-types) · [Keys, Relationships & Normalisation](/notes/mssql/keys-relationships-normalisation) · [Selecting & Filtering Rows](/notes/mssql/selecting-and-filtering) · [Indexes](/notes/mssql/indexes) · [Entity Framework Core](/notes/dotnet/entity-framework-core) · [Calling Stored Procedures](/notes/dotnet/calling-stored-procedures) · [Transactions & Concurrency](/notes/mssql/transactions-and-concurrency)
 
@@ -122,14 +124,14 @@ Code is easy to change; data with years of history isn't. Design it carefully.
 
 Now build the features, one user story at a time, through every layer.
 
-- [ ] Endpoints follow **REST conventions** and correct **status codes**
-- [ ] Requests and responses use **DTOs**, never database entities
-- [ ] Business rules live in **services**, not in endpoints or the database
-- [ ] List endpoints are **paginated**, filtered and sorted on the server
-- [ ] JSON is consistent (camelCase, enums as strings, ISO 8601 dates)
-- [ ] **OpenAPI** documentation is generated
-- [ ] {later} A **versioning** approach is decided before anyone outside the team depends on the API
-- [ ] {later} Concurrency is handled where two people can edit the same record
+- [ ] {backend} Endpoints follow **REST conventions** and correct **status codes**
+- [ ] {backend} Requests and responses use **DTOs**, never database entities
+- [ ] {backend} Business rules live in **services**, not in endpoints or the database
+- [ ] {backend} List endpoints are **paginated**, filtered and sorted on the server
+- [ ] {backend} JSON is consistent (camelCase, enums as strings, ISO 8601 dates)
+- [ ] {backend} **OpenAPI** documentation is generated
+- [ ] {later} {backend} A **versioning** approach is decided before anyone outside the team depends on the API
+- [ ] {later} {backend} Concurrency is handled where two people can edit the same record
 
 **Read:** [Minimal APIs](/notes/dotnet/minimal-apis) · [Controller APIs](/notes/dotnet/controller-apis) · [APIs & Real-time](/notes/dotnet/apis-and-real-time) · [Serialisation & Deserialisation](/notes/dotnet/serialisation-and-deserialisation) · [API Versioning](/notes/dotnet/api-versioning) · [HTTP Requests & Responses](/notes/web-fundamentals/http-requests-and-responses) · [Design Patterns](/notes/architecture/design-patterns) · [Enterprise Patterns](/notes/architecture/enterprise-patterns)
 
@@ -139,10 +141,10 @@ Now build the features, one user story at a time, through every layer.
 
 Every value from outside (body, route, query, headers, files) is checked on the server before it's used or stored.
 
-- [ ] DTO rules: required fields, lengths, ranges, formats
-- [ ] Cross-field and **business rules** (duplicates, stock, dates) in services, returning 400 / 409 / 422
-- [ ] A consistent **`ValidationProblemDetails`** error format
-- [ ] The front end repeats simple rules for fast feedback and **shows the server's errors** next to the right fields
+- [ ] {backend} DTO rules: required fields, lengths, ranges, formats
+- [ ] {backend} Cross-field and **business rules** (duplicates, stock, dates) in services, returning 400 / 409 / 422
+- [ ] {backend} A consistent **`ValidationProblemDetails`** error format
+- [ ] {frontend} The front end repeats simple rules for fast feedback and **shows the server's errors** next to the right fields
 
 **Read:** [Input Validation (.NET)](/notes/dotnet/input-validation) · [Forms & Validation (MVC)](/notes/dotnet/forms-and-validation) · [Form & Input Validation (Vue)](/notes/vue/form-and-input-validation) · [HTML Forms](/notes/html/forms) · [Form Controls & Validation](/notes/html/form-controls-and-validation)
 
@@ -152,10 +154,10 @@ Every value from outside (body, route, query, headers, files) is checked on the 
 
 Decide once how failures look, so every part of the app behaves the same way.
 
-- [ ] **Global exception handling** on the server, returning **Problem Details** with a trace ID
-- [ ] **No stack traces or internals** in production responses
+- [ ] {backend} **Global exception handling** on the server, returning **Problem Details** with a trace ID
+- [ ] {backend} **No stack traces or internals** in production responses
 - [ ] Expected failures (not found, conflict) handled explicitly, not with exceptions everywhere
-- [ ] Front end: a global error handler, friendly messages, and loading / error / empty states on every screen
+- [ ] {frontend} Front end: a global error handler, friendly messages, and loading / error / empty states on every screen
 - [ ] {later} Calls to other services have **timeouts and retries**
 
 **Read:** [Dependency Injection & Middleware (global error handling)](/notes/dotnet/dependency-injection-and-middleware) · [Logging & Error Handling (Vue)](/notes/vue/logging-and-error-handling) · [Error Handling (C#)](/notes/csharp/error-handling) · [Error Handling (TypeScript)](/notes/typescript/error-handling)
@@ -166,13 +168,13 @@ Decide once how failures look, so every part of the app behaves the same way.
 
 Add this **before** real users or real data arrive, and before the front end grows around an open API.
 
-- [ ] Use a proven system: ASP.NET Core **Identity** or an **OpenID Connect** provider (Entra ID, Auth0, Keycloak)
-- [ ] Passwords hashed properly (let the framework do it, never your own code)
-- [ ] {later} **MFA** for staff and admins
-- [ ] Sessions in `HttpOnly`, `Secure`, `SameSite` cookies (or short-lived tokens kept out of `localStorage`)
-- [ ] **Deny by default**: every endpoint requires login unless marked public
-- [ ] **Roles or permissions** for features, and **ownership checks** for every record
-- [ ] Tests proving one user can't reach another user's data
+- [ ] {backend} Use a proven system: ASP.NET Core **Identity** or an **OpenID Connect** provider (Entra ID, Auth0, Keycloak)
+- [ ] {backend} Passwords hashed properly (let the framework do it, never your own code)
+- [ ] {later} {backend} **MFA** for staff and admins
+- [ ] {backend} Sessions in `HttpOnly`, `Secure`, `SameSite` cookies (or short-lived tokens kept out of `localStorage`)
+- [ ] {backend} **Deny by default**: every endpoint requires login unless marked public
+- [ ] {backend} **Roles or permissions** for features, and **ownership checks** for every record
+- [ ] {backend} Tests proving one user can't reach another user's data
 
 **Read:** [Passwords & Authentication](/notes/security/passwords-and-authentication) · [Authorisation & Access Control](/notes/security/authorisation-and-access-control) · [Security & Authentication (.NET)](/notes/dotnet/security-and-authentication) · [Security & Authentication (Vue)](/notes/vue/security-and-authentication)
 
@@ -182,13 +184,13 @@ Add this **before** real users or real data arrive, and before the front end gro
 
 With a secure, validated API in place, build the screens.
 
-- [ ] **Components** organised by feature, with props down and events up
-- [ ] **Routing** with lazy-loaded pages and route guards (for user experience; the API still enforces access)
-- [ ] One **API client** module; server data via composables or a query library; **Pinia** for app state
-- [ ] Every data-driven view handles **loading, error, empty and success**
-- [ ] **Semantic HTML**, labelled forms, keyboard access and good colour contrast (**accessibility**)
-- [ ] **Responsive** layouts that work on phones first
-- [ ] Dates and numbers converted and formatted correctly
+- [ ] {frontend} **Components** organised by feature, with props down and events up
+- [ ] {frontend} **Routing** with lazy-loaded pages and route guards (for user experience; the API still enforces access)
+- [ ] {frontend} One **API client** module; server data via composables or a query library; **Pinia** for app state
+- [ ] {frontend} Every data-driven view handles **loading, error, empty and success**
+- [ ] {frontend} **Semantic HTML**, labelled forms, keyboard access and good colour contrast (**accessibility**)
+- [ ] {frontend} **Responsive** layouts that work on phones first
+- [ ] {frontend} Dates and numbers converted and formatted correctly
 
 **Read:** [Components](/notes/vue/components) · [Reactivity](/notes/vue/reactivity) · [Vue Router](/notes/vue/vue-router) · [Pinia](/notes/vue/pinia) · [APIs & Real-time (Vue)](/notes/vue/apis-and-real-time) · [Serialisation & Deserialisation (Vue)](/notes/vue/serialisation-and-deserialisation) · [Page Layout & Semantic Elements](/notes/html/page-layout-and-semantic-elements) · [ARIA](/notes/html/aria) · [Flexbox](/notes/css/flexbox) · [Grid](/notes/css/grid) · [Responsive Design](/notes/css/responsive-design) · [Units & Sizing](/notes/css/units-and-sizing)
 
@@ -198,12 +200,12 @@ With a secure, validated API in place, build the screens.
 
 Make the app **observable** before it goes live, so you can answer "what happened?" in minutes.
 
-- [ ] **Structured logging** with sensible levels, configured per environment
-- [ ] {later} A **trace / correlation ID** on every request, shown in error responses
-- [ ] {later} **Security events** logged (logins, failures, access denied, admin actions); no secrets or unneeded personal data
-- [ ] **Health check** endpoints for the app and its dependencies
-- [ ] {later} Front-end **error tracking** (such as Sentry) with source maps
-- [ ] {later} **Metrics, traces** and **alerts** on error rate, latency and failing health checks
+- [ ] {backend} **Structured logging** with sensible levels, configured per environment
+- [ ] {later} {backend} A **trace / correlation ID** on every request, shown in error responses
+- [ ] {later} {backend} **Security events** logged (logins, failures, access denied, admin actions); no secrets or unneeded personal data
+- [ ] {backend} **Health check** endpoints for the app and its dependencies
+- [ ] {later} {frontend} Front-end **error tracking** (such as Sentry) with source maps
+- [ ] {later} {backend} **Metrics, traces** and **alerts** on error rate, latency and failing health checks
 
 **Read:** [Logging (.NET)](/notes/dotnet/logging) · [Logging & Error Handling (Vue)](/notes/vue/logging-and-error-handling) · [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) · [Deployment & DevOps (.NET)](/notes/dotnet/deployment-and-devops) · [Logging, Monitoring & Incident Response](/notes/security/logging-monitoring-and-incident-response)
 
@@ -214,8 +216,8 @@ Make the app **observable** before it goes live, so you can answer "what happene
 Tests have been growing since stage 4. Now make sure every level of the pyramid is covered.
 
 - [ ] **Unit tests** for business rules and edge cases
-- [ ] **Integration tests** for the API against a real database (for example with Testcontainers)
-- [ ] **Component tests** for important front-end behaviour
+- [ ] {backend} **Integration tests** for the API against a real database (for example with Testcontainers)
+- [ ] {frontend} **Component tests** for important front-end behaviour
 - [ ] {later} A few **end-to-end tests** for the critical journeys (sign up, the main purchase or booking)
 - [ ] Tests for the **unhappy paths**: validation, permissions, failures
 - [ ] Every bug fix comes with a test that would have caught it
@@ -230,8 +232,8 @@ Security has been part of every stage. Now go through the common weaknesses deli
 
 - [ ] Review the app against the **OWASP Top 10**
 - [ ] **HTTPS** everywhere, **HSTS**, and **security headers** including a Content Security Policy
-- [ ] **CORS** limited to your own front ends
-- [ ] {later} **Rate limiting** on login, sign-up, password reset and expensive endpoints
+- [ ] {backend} **CORS** limited to your own front ends
+- [ ] {later} {backend} **Rate limiting** on login, sign-up, password reset and expensive endpoints
 - [ ] No string-built SQL, shell commands or file paths; no unsafe raw HTML
 - [ ] **Dependency audit** clean, lock files committed, CI actions pinned
 - [ ] Production config: debug off, API docs and admin tools not public
@@ -244,11 +246,11 @@ Security has been part of every stage. Now go through the common weaknesses deli
 
 **Measure** before optimising: find the slow pages and queries, then fix those.
 
-- [ ] Database queries checked for **N+1** problems and missing **indexes**
-- [ ] Read-only queries use `AsNoTracking`; lists are paginated
+- [ ] {backend} Database queries checked for **N+1** problems and missing **indexes**
+- [ ] {backend} Read-only queries use `AsNoTracking`; lists are paginated
 - [ ] {later} **Caching** for data that's read often and can be slightly stale, with clear invalidation
-- [ ] {later} Front end: code-split routes, optimised images, cached static assets, good **Core Web Vitals**
-- [ ] {later} The app is **stateless**, so you can run more than one copy behind a load balancer
+- [ ] {later} {frontend} Front end: code-split routes, optimised images, cached static assets, good **Core Web Vitals**
+- [ ] {later} {backend} The app is **stateless**, so you can run more than one copy behind a load balancer
 - [ ] {later} A load test for the busiest journeys if the requirements call for it
 
 **Read:** [Caching (.NET)](/notes/dotnet/caching) · [Caching Data (Vue)](/notes/vue/caching-data) · [Entity Framework Core](/notes/dotnet/entity-framework-core) · [Query Performance (PostgreSQL)](/notes/postgres/query-performance) · [Scalability](/notes/architecture/scalability) · [Big O](/notes/algorithms/big-o)
@@ -259,11 +261,11 @@ Security has been part of every stage. Now go through the common weaknesses deli
 
 Most real apps send email, accept uploads and do work that shouldn't make the user wait.
 
-- [ ] {later} Slow or scheduled work runs in **background services**, with retries; important work survives restarts
-- [ ] {later} **Email** sent through an interface from a queue, with templates, SPF/DKIM/DMARC and a fake SMTP server in development
-- [ ] {later} **File uploads** checked (size, type, content), renamed, and stored in **object storage** with access checks
-- [ ] {later} Calls to **other APIs** use typed `HttpClient`s with timeouts and retries
-- [ ] {later} **Real-time** updates (SignalR, Server-Sent Events) if the app needs them
+- [ ] {later} {backend} Slow or scheduled work runs in **background services**, with retries; important work survives restarts
+- [ ] {later} {backend} **Email** sent through an interface from a queue, with templates, SPF/DKIM/DMARC and a fake SMTP server in development
+- [ ] {later} {backend} **File uploads** checked (size, type, content), renamed, and stored in **object storage** with access checks
+- [ ] {later} {backend} Calls to **other APIs** use typed `HttpClient`s with timeouts and retries
+- [ ] {later} {backend} **Real-time** updates (SignalR, Server-Sent Events) if the app needs them
 
 **Read:** [Background Services](/notes/dotnet/background-services) · [Files & Email](/notes/dotnet/files-and-email) · [APIs & Real-time (.NET)](/notes/dotnet/apis-and-real-time)
 
@@ -277,7 +279,7 @@ If the app stores anything about people, the law has a say in how.
 - [ ] A **privacy notice**, and **consent** where it's needed (including non-essential cookies)
 - [ ] {later} Features or processes for **access, correction, export and deletion** requests
 - [ ] {later} **Retention rules**, enforced by a scheduled clean-up job
-- [ ] {later} An **audit trail** for sensitive data and admin actions
+- [ ] {later} {backend} An **audit trail** for sensitive data and admin actions
 - [ ] {later} Personal data **masked** in logs and support screens; **fake data** outside production
 - [ ] {later} Agreements with every third party that processes personal data
 
@@ -289,13 +291,13 @@ If the app stores anything about people, the law has a say in how.
 
 Deployments should be boring: automated, repeatable and the same in every environment.
 
-- [ ] {later} A **Dockerfile** (multi-stage) for the API; the front end built to static files
+- [ ] {later} {backend} A **Dockerfile** (multi-stage) for the API; the front end built to static files
 - [ ] {later} **Infrastructure as code** for the hosting resources
 - [ ] The app is **deployed** to a host with a public HTTPS address, from `main`
 - [ ] {later} **Continuous deployment** to staging on every merge, and to production with an approval step
-- [ ] **Database migrations** applied as a deliberate step in the pipeline
+- [ ] {backend} **Database migrations** applied as a deliberate step in the pipeline
 - [ ] {later} Same build promoted through environments; configuration supplied per environment
-- [ ] SPA fallback and caching headers set on the host
+- [ ] {frontend} SPA fallback and caching headers set on the host
 
 **Read:** [Docker & Containers](/notes/devops/docker-and-containers) · [Hosting Options](/notes/devops/hosting-options) · [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) · [Deployment & DevOps (.NET)](/notes/dotnet/deployment-and-devops) · [Deployment & DevOps (Vue)](/notes/vue/deployment-and-devops)
 
@@ -306,8 +308,8 @@ Deployments should be boring: automated, repeatable and the same in every enviro
 Do this **before** real data goes in, not after the first accident.
 
 - [ ] {later} Agreed **RPO** and **RTO**
-- [ ] Automated database backups with **point-in-time restore**, and a suitable retention period
-- [ ] {later} Uploaded files protected with versioning, soft delete or replication
+- [ ] {backend} Automated database backups with **point-in-time restore**, and a suitable retention period
+- [ ] {later} {backend} Uploaded files protected with versioning, soft delete or replication
 - [ ] {later} At least one **off-site, immutable, encrypted** copy, with separate access
 - [ ] A **restore test** done and timed, and a written **runbook**
 - [ ] {later} Alerts if a backup fails

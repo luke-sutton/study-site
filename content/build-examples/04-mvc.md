@@ -1,6 +1,7 @@
 ---
 id: mvc
 label: MVC app
+type: fullstack
 summary: A server-rendered ASP.NET Core MVC app with Razor views, Identity sign-in and PostgreSQL, in one project.
 ---
 

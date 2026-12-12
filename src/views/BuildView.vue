@@ -5,17 +5,22 @@
 // - Checklist ticks are saved in localStorage.
 // - "Personal project" hides checklist items tagged {later} (and stages left with no items);
 //   "Production app" shows everything. Saved as mode 'first' / 'full'.
-// - A worked example (RoomBook) is shown in every stage for the chosen kind of app; stages that kind
-//   of app doesn't need are marked "Not needed" and left out of the progress counts.
+// - "Type of app" (frontend / backend / full stack) hides items tagged {backend} or {frontend} that the
+//   app doesn't need, and stages left with no items.
+// - An optional worked example (RoomBook, off by default) adds a box to every stage. Only examples of the
+//   chosen type of app are offered; stages that example doesn't need are marked "Not needed" and left out
+//   of the progress counts.
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { buildExamples, buildGuide, type GuideItem, type GuideStage } from '@/lib/content'
+import { APP_TYPES, buildExamples, buildGuide, type AppType, type GuideItem, type GuideStage } from '@/lib/content'
 import { renderInline, renderNote } from '@/lib/markdown'
 import MarkdownBody from '@/components/MarkdownBody.vue'
 
 const PROGRESS_KEY = 'build-progress'
 const MODE_KEY = 'build-mode'
 const EXAMPLE_KEY = 'build-example'
+const APP_TYPE_KEY = 'build-app-type'
+const SHOW_EXAMPLE_KEY = 'build-show-example'
 type Mode = 'full' | 'first'
 
 const intro = renderNote(buildGuide.intro).html
@@ -28,16 +33,38 @@ const stages = buildGuide.stages.map((s) => ({
 }))
 type Stage = (typeof stages)[number]
 
-// ---- Worked example: which kind of app ----
+// ---- Type of app: frontend only, backend only or full stack (the default) ----
+const savedType = localStorage.getItem(APP_TYPE_KEY)
+const appType = ref<AppType>(APP_TYPES.some((t) => t.id === savedType) ? (savedType as AppType) : 'fullstack')
+watch(appType, (t) => localStorage.setItem(APP_TYPE_KEY, t))
+const appTypeInfo = computed(() => APP_TYPES.find((t) => t.id === appType.value)!)
+
+/** Does this type of app need the item? (ignores the Personal / Production choice) */
+function fitsType(i: GuideItem) {
+  return !(i.backend && appType.value === 'frontend') && !(i.frontend && appType.value === 'backend')
+}
+
+// ---- Worked example: optional (off by default), offered only for the chosen type of app ----
 const examples = buildExamples.map((e) => ({
   ...e,
   introHtml: renderNote(e.intro).html,
   stageHtml: Object.fromEntries(Object.entries(e.stages).map(([n, s]) => [n, renderNote(s.body).html])) as Record<number, string>,
 }))
-const savedExample = localStorage.getItem(EXAMPLE_KEY)
-const exampleId = ref(examples.some((e) => e.id === savedExample) ? savedExample! : (examples[1] ?? examples[0])?.id ?? '')
+const showExample = ref(localStorage.getItem(SHOW_EXAMPLE_KEY) === 'true')
+watch(showExample, (on) => localStorage.setItem(SHOW_EXAMPLE_KEY, String(on)))
+const examplesForType = computed(() => examples.filter((e) => e.type === appType.value))
+const exampleId = ref(localStorage.getItem(EXAMPLE_KEY) ?? '')
+// Keep the choice valid for the current type of app
+watch(
+  examplesForType,
+  (list) => {
+    if (!list.some((e) => e.id === exampleId.value)) exampleId.value = list[0]?.id ?? ''
+  },
+  { immediate: true },
+)
 watch(exampleId, (id) => localStorage.setItem(EXAMPLE_KEY, id))
-const example = computed(() => examples.find((e) => e.id === exampleId.value))
+/** The example shown in the stages, or undefined when worked examples are off */
+const example = computed(() => (showExample.value ? examplesForType.value.find((e) => e.id === exampleId.value) : undefined))
 
 function skipReason(s: Stage): string {
   return example.value?.stages[s.num]?.skip ?? ''
@@ -49,10 +76,13 @@ const mode = ref<Mode>(localStorage.getItem(MODE_KEY) === 'full' ? 'full' : 'fir
 watch(mode, (m) => localStorage.setItem(MODE_KEY, m))
 
 function itemsFor(s: Stage) {
-  return mode.value === 'first' ? s.items.filter((i) => !i.later) : s.items
+  return s.items.filter((i) => fitsType(i) && (mode.value === 'full' || !i.later))
 }
 const visibleStages = computed(() => stages.filter((s) => itemsFor(s).length > 0))
-const hiddenStages = computed(() => stages.filter((s) => itemsFor(s).length === 0))
+/** Stages the chosen type of app doesn't need at all */
+const typeHiddenCount = computed(() => stages.filter((s) => !s.items.some(fitsType)).length)
+/** Further stages hidden only because of "Personal project" */
+const laterHiddenCount = computed(() => stages.filter((s) => s.items.some(fitsType) && itemsFor(s).length === 0).length)
 const skippedCount = computed(() => visibleStages.value.filter((s) => skipReason(s)).length)
 
 // ---- Progress (stages the chosen kind of app skips don't count) ----
@@ -146,27 +176,6 @@ watch(() => route.hash, openFromHash, { immediate: true })
 
         <div class="build-controls">
           <div class="build-control">
-            <div id="example-label" class="build-control-label">Worked example: what kind of app?</div>
-            <div class="build-choices" role="radiogroup" aria-labelledby="example-label">
-              <button
-                v-for="e in examples"
-                :key="e.id"
-                type="button"
-                role="radio"
-                :aria-checked="exampleId === e.id"
-                :class="{ active: exampleId === e.id }"
-                @click="exampleId = e.id"
-              >
-                {{ e.label }}
-              </button>
-            </div>
-            <p v-if="example" class="build-hint muted small">
-              {{ example.summary }}
-              <template v-if="skippedCount">{{ skippedCount }} {{ skippedCount === 1 ? 'stage isn’t' : 'stages aren’t' }} needed for this kind of app.</template>
-            </p>
-          </div>
-
-          <div class="build-control">
             <div id="mode-label" class="build-control-label">Checklist</div>
             <div class="build-choices" role="radiogroup" aria-labelledby="mode-label">
               <button
@@ -190,8 +199,63 @@ watch(() => route.hash, openFromHash, { immediate: true })
             </div>
             <p class="build-hint muted small">
               <template v-if="mode === 'full'">Everything an app with real users and real data needs. Items marked <span class="later-tag">Later</span> can wait for a personal project.</template>
-              <template v-else>Only what a learning or portfolio project needs. {{ hiddenStages.length }} stages and the items marked <em>Later</em> are hidden.</template>
+              <template v-else>
+                Only what a learning or portfolio project needs: items marked <em>Later</em> are hidden.
+                <template v-if="laterHiddenCount">{{ laterHiddenCount }} more {{ laterHiddenCount === 1 ? 'stage is' : 'stages are' }} hidden.</template>
+              </template>
             </p>
+          </div>
+
+          <div class="build-control">
+            <div id="type-label" class="build-control-label">Type of app</div>
+            <div class="build-choices" role="radiogroup" aria-labelledby="type-label">
+              <button
+                v-for="t in APP_TYPES"
+                :key="t.id"
+                type="button"
+                role="radio"
+                :aria-checked="appType === t.id"
+                :class="{ active: appType === t.id }"
+                @click="appType = t.id"
+              >
+                {{ t.label }}
+              </button>
+            </div>
+            <p class="build-hint muted small">
+              {{ appTypeInfo.hint }}
+              <template v-if="typeHiddenCount">{{ typeHiddenCount }} {{ typeHiddenCount === 1 ? 'stage doesn’t' : 'stages don’t' }} apply and {{ typeHiddenCount === 1 ? 'is' : 'are' }} hidden.</template>
+            </p>
+          </div>
+
+          <div class="build-control">
+            <div class="build-control-head">
+              <div id="example-label" class="build-control-label">Worked example: what kind of app?</div>
+              <label class="build-switch">
+                <input v-model="showExample" type="checkbox" role="switch" />
+                <span class="build-switch-track" aria-hidden="true"></span>
+                <span>Show a worked example</span>
+              </label>
+            </div>
+            <template v-if="showExample">
+              <div class="build-choices" role="radiogroup" aria-labelledby="example-label">
+                <button
+                  v-for="e in examplesForType"
+                  :key="e.id"
+                  type="button"
+                  role="radio"
+                  :aria-checked="exampleId === e.id"
+                  :class="{ active: exampleId === e.id }"
+                  @click="exampleId = e.id"
+                >
+                  {{ e.label }}
+                </button>
+              </div>
+              <p v-if="example" class="build-hint muted small">
+                {{ example.summary }}
+                <template v-if="skippedCount">{{ skippedCount }} {{ skippedCount === 1 ? 'stage isn’t' : 'stages aren’t' }} needed for this example.</template>
+              </p>
+            </template>
+            <p v-else class="build-hint muted small">Off: the guide stays generic. Turn it on to see how one example app, RoomBook, handles each stage.</p>
           </div>
 
           <div class="build-progress">

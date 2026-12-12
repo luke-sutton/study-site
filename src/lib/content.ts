@@ -142,14 +142,19 @@ export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 // content/build-a-web-app.md: one page shown at /build. After the # title comes an intro, then the stages
 // ("## N. Title"), each with a "**Why now:** …" line, prose, one "- [ ]" checklist and a **Read:** line,
 // then closing ## sections (production-ready checklist, Quick recap).
-// Checklist items starting "{later}" can be hidden with the page's "Personal project" option.
+// Checklist items can start with tags (in any order):
+//   {later}     a personal project can skip it ("Personal project" hides it)
+//   {frontend}  only apps with a front end need it (hidden for "Backend only")
+//   {backend}   only apps with a server, API or database need it (hidden for "Frontend only")
 
 export interface GuideItem {
   /** Stable key for saved progress (slug of the item's text) */
   id: string
-  /** Markdown, without the "{later}" tag */
+  /** Markdown, without the tags */
   text: string
   later: boolean
+  frontend: boolean
+  backend: boolean
 }
 
 export interface GuideStage {
@@ -171,7 +176,7 @@ export interface Guide {
   outro: string
 }
 
-const CHECK_ITEM = /^- \[ \] (\{later\} )?(.+)$/
+const CHECK_ITEM = /^- \[ \] ((?:\{(?:later|frontend|backend)\} )*)(.+)$/
 
 function parseStage(num: number, title: string, body: string): GuideStage {
   const why = body.match(/^\*\*Why now:\*\*\s*(.+)$/m)
@@ -181,7 +186,14 @@ function parseStage(num: number, title: string, body: string): GuideStage {
   while (last + 1 < lines.length && CHECK_ITEM.test(lines[last + 1]!)) last++
   const items = first < 0 ? [] : lines.slice(first, last + 1).map((l) => {
     const m = l.match(CHECK_ITEM)!
-    return { id: slugify(m[2]!), text: m[2]!, later: !!m[1] }
+    const tags = m[1] ?? ''
+    return {
+      id: slugify(m[2]!),
+      text: m[2]!,
+      later: tags.includes('{later}'),
+      frontend: tags.includes('{frontend}'),
+      backend: tags.includes('{backend}'),
+    }
   })
   return {
     num,
@@ -213,7 +225,7 @@ export const buildGuide: Guide = parseGuide(buildGuideRaw)
 
 // ---------- Build an App worked examples ----------
 // content/build-examples/NN-<id>.md: the same example app (RoomBook) built as a different kind of app.
-// Front matter (id, label, summary), # Title, an intro, then one "## N. Stage title" section per guide stage.
+// Front matter (id, label, type: frontend|backend|fullstack, summary), # Title, an intro, then one "## N. Stage title" section per guide stage.
 // A section starting "**Skip this stage:** …" marks a stage this kind of app doesn't need.
 
 export interface ExampleStage {
@@ -223,9 +235,19 @@ export interface ExampleStage {
   skip: string
 }
 
+/** The "Type of app" choice on the Build an App page */
+export type AppType = 'frontend' | 'backend' | 'fullstack'
+export const APP_TYPES: { id: AppType; label: string; hint: string }[] = [
+  { id: 'fullstack', label: 'Full-stack', hint: 'A front end and a back end: SPA + API, server-rendered or a CMS.' },
+  { id: 'frontend', label: 'Frontend', hint: 'Runs in the browser with no server of its own, e.g. a Vue app.' },
+  { id: 'backend', label: 'Backend', hint: 'An API and a database, with no user interface of its own.' },
+]
+
 export interface BuildExample {
   id: string
   label: string
+  /** Which "Type of app" this example belongs to */
+  type: AppType
   summary: string
   title: string
   intro: string
@@ -255,6 +277,7 @@ function parseExample(raw: string): BuildExample {
   return {
     id: meta.id ?? '',
     label: meta.label ?? '',
+    type: (['frontend', 'backend', 'fullstack'].includes(meta.type ?? '') ? meta.type : 'fullstack') as AppType,
     summary: meta.summary ?? '',
     title: h1?.[1]?.trim() ?? meta.label ?? '',
     intro: intro.trim(),
@@ -430,6 +453,7 @@ export const codeLangByTopic: Record<string, string> = {
   typescript: 'typescript',
   csharp: 'csharp',
   dotnet: 'csharp',
+  umbraco: 'csharp',
   vue: 'xml',
   'web-fundamentals': 'http',
   python: 'python',

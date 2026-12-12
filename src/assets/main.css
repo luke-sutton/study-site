@@ -799,6 +799,7 @@ nav > .side-heading:first-child {
   padding: 0.12em 0.4em;
   border-radius: 5px;
   font-size: 0.88em;
+  overflow-wrap: anywhere; /* long identifiers mustn't push the page wider than a phone */
 }
 .prose hr {
   border: none;
@@ -1041,6 +1042,62 @@ pre.code code {
 .build-hint {
   margin: 0;
 }
+/* Label and on/off switch on one row (wraps on narrow screens) */
+.build-control-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+.build-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.build-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.build-switch-track {
+  position: relative;
+  flex: none;
+  width: 2.4rem;
+  height: 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elev-2);
+  transition: background 0.15s, border-color 0.15s;
+}
+.build-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.15rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transform: translateY(-50%);
+  transition: transform 0.15s, background 0.15s;
+}
+.build-switch input:checked + .build-switch-track {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.build-switch input:checked + .build-switch-track::after {
+  background: var(--brand-contrast);
+  transform: translate(1.05rem, -50%);
+}
+.build-switch input:focus-visible + .build-switch-track {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+}
 /* Worked example: "The example app" panel and the box in each stage */
 .example-label {
   display: block;
@@ -1090,7 +1147,6 @@ pre.code code {
 .example-box > .prose > :first-child {
   margin-top: 0.5rem;
 }
-.example-box :not(pre) > code,
 .stage-checklist code {
   overflow-wrap: anywhere;
 }
@@ -1647,10 +1703,11 @@ pre.code code {
   padding: 0.08em 0.35em;
   border-radius: 5px;
   font-size: 0.9em;
+  overflow-wrap: anywhere; /* long identifiers wrap instead of overflowing the card */
 }
 .choices {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* minmax(0, …) lets columns shrink below their content */
   gap: 0.65rem;
   margin-top: 1rem;
 }
@@ -1658,6 +1715,8 @@ pre.code code {
   display: flex;
   align-items: flex-start;
   gap: 0.7rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-align: left;
   padding: 0.8rem 0.9rem;
   border-radius: 11px;
@@ -1998,7 +2057,7 @@ pre.code code {
   }
   .two-col,
   .choices {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .bar-row {
     grid-template-columns: 110px 1fr 45px;

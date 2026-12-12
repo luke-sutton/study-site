@@ -1,7 +1,7 @@
 [
   {"id": "languages", "name": "Languages", "description": "The programming languages themselves: syntax, types, collections, classes and async code."},
   {"id": "web", "name": "The Web", "description": "How the web works, building pages with HTML and CSS, and keeping web apps secure."},
-  {"id": "frameworks", "name": "Frameworks", "description": "Building real apps: Vue in the browser and ASP.NET Core on the server."},
+  {"id": "frameworks", "name": "Frameworks", "description": "Building real apps: Vue in the browser, ASP.NET Core on the server, and Umbraco for content-managed sites."},
   {"id": "databases", "name": "Databases", "description": "Querying, designing and tuning relational databases."},
   {"id": "good-code", "name": "Writing Good Code", "description": "The everyday skills: reading, debugging, testing, tidying and reviewing code."},
   {"id": "design", "name": "Architecture & Algorithms", "description": "Designing systems and solving problems efficiently."},

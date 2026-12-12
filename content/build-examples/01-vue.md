@@ -1,6 +1,7 @@
 ---
 id: vue
 label: Vue app only
+type: frontend
 summary: A single-page Vue app with no back end. Bookings are saved in the browser on one shared device.
 ---
 

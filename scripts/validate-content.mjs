@@ -113,7 +113,8 @@ else {
   if (!/^> \*\*Remember:\*\*/m.test(guide)) errors.push('build-a-web-app.md: missing a "> **Remember:**" line')
   if (!/^## Quick recap/m.test(guide)) errors.push('build-a-web-app.md: missing a "## Quick recap" section')
   // Stages: "## N. Title", numbered 1, 2, 3…; each has a "**Why now:**" line, one "- [ ]" checklist
-  // (items may start "{later}"; a stage whose items are all {later} is hidden for a personal project) and a **Read:** line.
+  // (items may start with {later}, {frontend} and/or {backend}; a stage left with no items for the chosen
+  // checklist and type of app is hidden) and a **Read:** line.
   const sections = guide.split(/^(?=## )/m).slice(1)
   const itemIds = new Set()
   let expected = 1
@@ -132,9 +133,14 @@ else {
     if (!itemLines.length) errors.push(`${where}: no "- [ ]" checklist`)
     else if (itemLines.at(-1) - itemLines[0] !== itemLines.length - 1) errors.push(`${where}: checklist items must be one unbroken list`)
     for (const i of itemLines) {
-      const item = lines[i].match(/^- \[ \] (\{later\} )?(.+)$/)
+      // Optional tags straight after "- [ ] ": {later}, {frontend}, {backend} (any order, each once)
+      const item = lines[i].match(/^- \[ \] ((?:\{[a-z]+\} )*)(.+)$/)
       if (!item) { errors.push(`${where}: checklist items must start "- [ ] " (unticked): ${lines[i]}`); continue }
-      if (/\{later\}/.test(item[2])) errors.push(`${where}: "{later}" must come straight after "- [ ] "`)
+      const tags = [...item[1].matchAll(/\{([a-z]+)\}/g)].map((m) => m[1])
+      for (const t of tags) if (!['later', 'frontend', 'backend'].includes(t)) errors.push(`${where}: unknown tag "{${t}}" (use {later}, {frontend} or {backend})`)
+      if (new Set(tags).size !== tags.length) errors.push(`${where}: a tag is repeated: ${item[2]}`)
+      if (tags.includes('frontend') && tags.includes('backend')) errors.push(`${where}: an item can't be both {frontend} and {backend} (leave it untagged for every app): ${item[2]}`)
+      if (/\{(later|frontend|backend)\}/.test(item[2])) errors.push(`${where}: tags must come straight after "- [ ] ": ${item[2]}`)
       const id = item[2].toLowerCase().replace(/[^a-z0-9#\s-]/g, '').trim().replace(/\s+/g, '-')
       if (itemIds.has(id)) errors.push(`${where}: duplicate checklist item (progress is saved by item text): ${item[2]}`)
       itemIds.add(id)
@@ -144,7 +150,7 @@ else {
 }
 
 // Build an App worked examples: content/build-examples/NN-<id>.md, the example app built as one kind of app.
-// Front matter (id, label, summary), a # title, an intro, then exactly one "## N. Title" section per guide
+// Front matter (id, label, type: frontend|backend|fullstack, summary), a # title, an intro, then exactly one "## N. Title" section per guide
 // stage, in order and with the same titles. A section may start "**Skip this stage:** reason".
 const exampleDir = join(root, 'build-examples')
 const exampleFiles = existsSync(exampleDir) ? readdirSync(exampleDir).filter((f) => f.endsWith('.md')).sort() : []
@@ -154,7 +160,8 @@ for (const f of exampleFiles) {
   const raw = readFileSync(join(exampleDir, f), 'utf8')
   const front = raw.match(/^---\n([\s\S]*?)\n---\n/)
   const meta = Object.fromEntries((front?.[1] ?? '').split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]))
-  for (const key of ['id', 'label', 'summary']) if (!meta[key]) errors.push(`${where}: missing "${key}:" in the --- block`)
+  for (const key of ['id', 'label', 'type', 'summary']) if (!meta[key]) errors.push(`${where}: missing "${key}:" in the --- block`)
+  if (meta.type && !['frontend', 'backend', 'fullstack'].includes(meta.type)) errors.push(`${where}: "type:" must be frontend, backend or fullstack (got "${meta.type}")`)
   if (meta.id && exampleIds.has(meta.id)) errors.push(`${where}: duplicate id "${meta.id}"`)
   exampleIds.add(meta.id)
   const body = front ? raw.slice(front[0].length) : raw

@@ -2,7 +2,7 @@
 
 A study site with **notes** (written in Markdown), a **quiz** (random multiple-choice and typed-answer questions), **flashcards** (flip cards for every topic), **coding challenges** (interview-style problems grouped by pattern) and a **Build an App** guide (everything a complete, production-ready web app needs, in the order to add it, linked to the notes). The notes and quiz cover:
 
-JavaScript · TypeScript · Python · C# · Reading Code · Debugging · Testing · Clean Code & Refactoring · Code Reviews · The Command Line · Vue · .NET (Minimal APIs, controller APIs, MVC) · HTML · CSS · Web Fundamentals · Security · Architecture · Algorithms · MS SQL Server · PostgreSQL · Git · Deployment & DevOps
+JavaScript · TypeScript · Python · C# · Reading Code · Debugging · Testing · Clean Code & Refactoring · Code Reviews · The Command Line · Vue · .NET (Minimal APIs, controller APIs, MVC) · Umbraco · HTML · CSS · Web Fundamentals · Security · Architecture · Algorithms · MS SQL Server · PostgreSQL · Git · Deployment & DevOps
 
 Built with Vue 3 + Vite + TypeScript. It's a static site, so it runs on Netlify's free plan with no server or database.
 
