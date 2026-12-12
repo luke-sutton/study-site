@@ -104,85 +104,80 @@ if (existsSync(flashDir)) {
 }
 
 // Build an App guide: content/build-a-web-app.md, one page with a # title and ## stages
+// Tags tailor the page to the visitor's app (see src/lib/content.ts): {frontend} {backend} {auth} {database} {api},
+// each optionally negated ("{!backend}"), plus {later} on checklist items. They go on checklist items, other list
+// items and table rows, links on the **Read:** line, and "::: {tags}" … ":::" blocks of prose.
 const guideFile = join(root, 'build-a-web-app.md')
-const guideStages = [] // "N. Title" for each stage, used to check the worked examples
+const GUIDE_TAGS = ['frontend', 'backend', 'auth', 'database', 'api']
+/** Problems with a run of tags such as "{backend} {!auth} " */
+function tagProblems(tags, allowLater) {
+  const found = [...tags.matchAll(/\{(!?)([a-z]+)\}/g)].map((m) => ({ not: m[1], name: m[2] }))
+  const problems = []
+  for (const t of found) {
+    if (t.name === 'later' ? !allowLater || t.not : !GUIDE_TAGS.includes(t.name))
+      problems.push(`unknown tag "{${t.not}${t.name}}" (use ${allowLater ? '{later}, ' : ''}${GUIDE_TAGS.map((x) => `{${x}}`).join(', ')}, or {!name} for "not")`)
+  }
+  if (new Set(found.map((t) => t.name)).size !== found.length) problems.push('a tag is repeated')
+  return problems
+}
 if (!existsSync(guideFile)) errors.push('build-a-web-app.md is missing (the Build an App page)')
 else {
   const guide = readFileSync(guideFile, 'utf8')
   if (!/^#\s+\S/m.test(guide)) errors.push('build-a-web-app.md: missing a "# Title" line')
   if (!/^> \*\*Remember:\*\*/m.test(guide)) errors.push('build-a-web-app.md: missing a "> **Remember:**" line')
-  if (!/^## Quick recap/m.test(guide)) errors.push('build-a-web-app.md: missing a "## Quick recap" section')
-  // Stages: "## N. Title", numbered 1, 2, 3…; each has a "**Why now:**" line, one "- [ ]" checklist
-  // (items may start with {later}, {frontend} and/or {backend}; a stage left with no items for the chosen
-  // checklist and type of app is hidden) and a **Read:** line.
+  // Tags in prose: "::: {tags}" blocks (balanced), tagged list items / table rows, tagged Read links
+  let depth = 0
+  guide.split('\n').forEach((line, n) => {
+    const at = `build-a-web-app.md line ${n + 1}`
+    const open = line.match(/^:::(.*)$/)
+    if (open && open[1].trim()) {
+      if (!/^ (\{!?[a-z]+\} ?)+$/.test(open[1])) errors.push(`${at}: a block must open with "::: {tag}" (tags only): ${line}`)
+      for (const p of tagProblems(open[1], false)) errors.push(`${at}: ${p}`)
+      depth++
+    } else if (open) {
+      if (depth === 0) errors.push(`${at}: ":::" closes a block that was never opened`)
+      else depth--
+    }
+    const row = line.match(/^\s*(?:[-*] |\| )((?:\{!?[a-z]+\} )+)/)
+    if (row) for (const p of tagProblems(row[1], false)) errors.push(`${at}: ${p}`)
+    if (line.startsWith('**Read:** '))
+      for (const part of line.slice(10).split(' · ')) {
+        const m = part.match(/^((?:\{!?[a-z]+\} )*)\[[^\]]+\]\([^)]+\)$/)
+        if (!m) errors.push(`${at}: each Read link must be "[Title](/path)", optionally after tags, separated by " · ": ${part}`)
+        else for (const p of tagProblems(m[1], false)) errors.push(`${at}: ${p}`)
+      }
+  })
+  if (depth) errors.push('build-a-web-app.md: a "::: {tag}" block is never closed with ":::"')
+  // Stages: "## N. Title", numbered 1, 2, 3…; each has a "**Why now:**" line, one "- [ ]" checklist and a
+  // **Read:** line. A stage left with no items for the chosen checklist and app is hidden.
   const sections = guide.split(/^(?=## )/m).slice(1)
   const itemIds = new Set()
   let expected = 1
-  guideStages.length = 0
   for (const section of sections) {
     const m = section.match(/^## (\d+)\.\s+(.+)/)
     if (!m) continue
     const where = `build-a-web-app.md: stage "${m[1]}. ${m[2]}"`
-    guideStages.push(`${m[1]}. ${m[2].trim()}`)
     if (Number(m[1]) !== expected) errors.push(`${where}: expected stage number ${expected}`)
     expected = Number(m[1]) + 1
     if (!/^\*\*Why now:\*\* \S/m.test(section)) errors.push(`${where}: missing a "**Why now:** …" line`)
     if (!/^\*\*Read:\*\* /m.test(section)) errors.push(`${where}: missing a "**Read:**" line`)
+    if (/\bstage \d/i.test(section)) errors.push(`${where}: don't refer to other stages by number (the page renumbers the stages it shows)`)
     const lines = section.split('\n')
     const itemLines = lines.map((l, i) => (/^- \[[ x]\] /.test(l) ? i : -1)).filter((i) => i >= 0)
     if (!itemLines.length) errors.push(`${where}: no "- [ ]" checklist`)
     else if (itemLines.at(-1) - itemLines[0] !== itemLines.length - 1) errors.push(`${where}: checklist items must be one unbroken list`)
     for (const i of itemLines) {
-      // Optional tags straight after "- [ ] ": {later}, {frontend}, {backend} (any order, each once)
-      const item = lines[i].match(/^- \[ \] ((?:\{[a-z]+\} )*)(.+)$/)
+      // Optional tags straight after "- [ ] " (any order, each once)
+      const item = lines[i].match(/^- \[ \] ((?:\{!?[a-z]+\} )*)(.+)$/)
       if (!item) { errors.push(`${where}: checklist items must start "- [ ] " (unticked): ${lines[i]}`); continue }
-      const tags = [...item[1].matchAll(/\{([a-z]+)\}/g)].map((m) => m[1])
-      for (const t of tags) if (!['later', 'frontend', 'backend'].includes(t)) errors.push(`${where}: unknown tag "{${t}}" (use {later}, {frontend} or {backend})`)
-      if (new Set(tags).size !== tags.length) errors.push(`${where}: a tag is repeated: ${item[2]}`)
-      if (tags.includes('frontend') && tags.includes('backend')) errors.push(`${where}: an item can't be both {frontend} and {backend} (leave it untagged for every app): ${item[2]}`)
-      if (/\{(later|frontend|backend)\}/.test(item[2])) errors.push(`${where}: tags must come straight after "- [ ] ": ${item[2]}`)
+      for (const p of tagProblems(item[1], true)) errors.push(`${where}: ${p}: ${item[2]}`)
+      if (/\{!?[a-z]+\}/.test(item[2])) errors.push(`${where}: tags must come straight after "- [ ] ": ${item[2]}`)
       const id = item[2].toLowerCase().replace(/[^a-z0-9#\s-]/g, '').trim().replace(/\s+/g, '-')
       if (itemIds.has(id)) errors.push(`${where}: duplicate checklist item (progress is saved by item text): ${item[2]}`)
       itemIds.add(id)
     }
   }
   if (expected === 1) errors.push('build-a-web-app.md: no stages ("## 1. Title")')
-}
-
-// Build an App worked examples: content/build-examples/NN-<id>.md, the example app built as one kind of app.
-// Front matter (id, label, type: frontend|backend|fullstack, summary), a # title, an intro, then exactly one "## N. Title" section per guide
-// stage, in order and with the same titles. A section may start "**Skip this stage:** reason".
-const exampleDir = join(root, 'build-examples')
-const exampleFiles = existsSync(exampleDir) ? readdirSync(exampleDir).filter((f) => f.endsWith('.md')).sort() : []
-const exampleIds = new Set()
-for (const f of exampleFiles) {
-  const where = `build-examples/${f}`
-  const raw = readFileSync(join(exampleDir, f), 'utf8')
-  const front = raw.match(/^---\n([\s\S]*?)\n---\n/)
-  const meta = Object.fromEntries((front?.[1] ?? '').split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]))
-  for (const key of ['id', 'label', 'type', 'summary']) if (!meta[key]) errors.push(`${where}: missing "${key}:" in the --- block`)
-  if (meta.type && !['frontend', 'backend', 'fullstack'].includes(meta.type)) errors.push(`${where}: "type:" must be frontend, backend or fullstack (got "${meta.type}")`)
-  if (meta.id && exampleIds.has(meta.id)) errors.push(`${where}: duplicate id "${meta.id}"`)
-  exampleIds.add(meta.id)
-  const body = front ? raw.slice(front[0].length) : raw
-  if (!/^#\s+\S/m.test(body)) errors.push(`${where}: missing a "# Title" line`)
-  const sections = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim())
-  if (sections.join('|') !== guideStages.join('|')) {
-    const missing = guideStages.filter((t) => !sections.includes(t))
-    const extra = sections.filter((t) => !guideStages.includes(t))
-    errors.push(
-      `${where}: needs one "## N. Title" section per guide stage, in order, with the guide's titles` +
-        (missing.length ? `; missing: ${missing.join(', ')}` : '') +
-        (extra.length ? `; not in the guide: ${extra.join(', ')}` : ''),
-    )
-  }
-  for (const section of body.split(/^(?=## )/m).slice(1)) {
-    const heading = section.match(/^## (.+)/)[1]
-    const text = section.replace(/^## .+\n/, '').trim()
-    if (!text) errors.push(`${where}: "${heading}" is empty`)
-    if (/\*\*Skip this stage:\*\*/.test(text) && !/^\*\*Skip this stage:\*\* \S/.test(text))
-      errors.push(`${where}: "${heading}": "**Skip this stage:** reason" must be the section's first line`)
-  }
 }
 
 // Coding challenges:
@@ -252,7 +247,6 @@ for (const dir of challengeSectionDirs) {
 const mdFiles = [
   ...topics.flatMap((t) => (existsSync(join(root, 'notes', t.id)) ? readdirSync(join(root, 'notes', t.id)).filter((f) => f.endsWith('.md')).map((f) => join('notes', t.id, f)) : [])),
   ...(existsSync(guideFile) ? ['build-a-web-app.md'] : []),
-  ...exampleFiles.map((f) => join('build-examples', f)),
   ...readdirSync(challengeDir).filter((f) => f.endsWith('.md')).map((f) => join('challenges', f)),
   ...challengeSectionDirs.flatMap((dir) => readdirSync(join(challengeDir, dir)).filter((f) => f.endsWith('.md')).map((f) => join('challenges', dir, f))),
 ]
@@ -278,4 +272,4 @@ if (errors.length) {
   process.exit(1)
 }
 console.log(stats.join('\n'))
-console.log(`✔ ${total} questions OK, ${flashTotal} flashcards OK, build guide OK (${exampleFiles.length} worked examples), ${challengeCount} coding challenges OK (answer is the longest option in ${longestPct}% of multiple-choice questions)`)
+console.log(`✔ ${total} questions OK, ${flashTotal} flashcards OK, build guide OK, ${challengeCount} coding challenges OK (answer is the longest option in ${longestPct}% of multiple-choice questions)`)

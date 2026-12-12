@@ -1042,17 +1042,15 @@ pre.code code {
 .build-hint {
   margin: 0;
 }
-/* Label and on/off switch on one row (wraps on narrow screens) */
-.build-control-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
+/* "What does it need?": one on/off switch per question, with a short hint */
+.build-needs {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.15rem 0 0.1rem;
 }
 .build-switch {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   font-size: 0.88rem;
   font-weight: 600;
@@ -1063,6 +1061,13 @@ pre.code code {
   opacity: 0;
   width: 1px;
   height: 1px;
+}
+.build-switch-text {
+  display: grid;
+  gap: 0.05rem;
+}
+.build-switch-text .small {
+  font-weight: 400;
 }
 .build-switch-track {
   position: relative;
@@ -1098,85 +1103,8 @@ pre.code code {
   outline: 2px solid var(--brand-strong);
   outline-offset: 2px;
 }
-/* Worked example: "The example app" panel and the box in each stage */
-.example-label {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--brand-strong);
-}
-.example-about {
-  margin: 0 0 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--bg-elev);
-}
-.example-about summary {
-  padding: 0.85rem 1.2rem;
-  cursor: pointer;
-}
-.example-about summary::marker {
-  color: var(--text-muted);
-}
-.example-about-title {
-  font-weight: 700;
-  color: var(--heading);
-}
-.example-about summary > span {
-  display: inline;
-}
-.example-about summary .example-label {
-  margin-right: 0.6rem;
-}
-.example-about[open] summary {
-  border-bottom: 1px solid var(--border);
-}
-.example-about > .prose {
-  padding: 0 1.2rem 1rem;
-}
-.example-box {
-  margin: 1.25rem 0;
-  padding: 0.9rem 1.1rem 0.4rem;
-  border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--border));
-  border-left: 4px solid var(--brand);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--brand) 6%, var(--bg-elev));
-}
-.example-box > .prose > :first-child {
-  margin-top: 0.5rem;
-}
 .stage-checklist code {
   overflow-wrap: anywhere;
-}
-.example-box .prose pre.code {
-  background: var(--code-bg);
-}
-.skip-box {
-  border-color: var(--border);
-  border-left-color: var(--text-muted);
-  background: var(--bg-elev-2);
-}
-.skip-box .example-label {
-  color: var(--text-muted);
-}
-.skip-reason {
-  margin: 0.5rem 0 0.6rem;
-  font-weight: 600;
-}
-.skip-tag {
-  padding: 0.05rem 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.stage-card.skipped .stage-num,
-.stage-card.skipped .stage-title {
-  opacity: 0.6;
-}
-.toc .toc-stage.skipped {
-  opacity: 0.55;
 }
 .build-progress {
   display: flex;

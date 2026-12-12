@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { codeLangByTopic, groupTopics, questions, quizTopics as topics, topicById, type Difficulty, type Question, type Topic } from '@/lib/content'
 import { checkText, difficultyLabels, filterQuestions, pickQuestions, shuffle, type QuizSettings } from '@/lib/quiz'
@@ -8,36 +8,20 @@ import { highlight, renderInline } from '@/lib/markdown'
 const route = useRoute()
 
 // ---------- Settings ----------
-// Difficulty, types and count are remembered between visits.
-// Topics always start unselected so the user chooses them each time
-// (unless arriving from a "Quiz me on X" link, which pre-selects that topic).
-const STORAGE_KEY = 'quiz-settings'
-const defaults: QuizSettings = {
+// Nothing is remembered between visits: every visit starts from these defaults.
+// Topics start unselected (unless arriving from a "Quiz me on X" link, which pre-selects that topic).
+const settings = reactive<QuizSettings>({
   topics: [],
   difficulty: 2,
   includeEasier: true,
   count: 20,
   choice: true,
   text: true,
-}
-function loadSettings(): QuizSettings {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
-    return { ...defaults, ...saved, topics: [] }
-  } catch {
-    return { ...defaults }
-  }
-}
-const settings = reactive<QuizSettings>(loadSettings())
+})
 const fromQuery = route.query.topics
 if (typeof fromQuery === 'string' && fromQuery) {
   settings.topics = fromQuery.split(',').filter((id) => topicById(id))
 }
-watch(
-  settings,
-  ({ topics: _topics, ...rest }) => localStorage.setItem(STORAGE_KEY, JSON.stringify(rest)),
-  { deep: true },
-)
 
 function toggleTopic(id: string) {
   const i = settings.topics.indexOf(id)

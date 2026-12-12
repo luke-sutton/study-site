@@ -2,7 +2,7 @@
 // - Topics:    content/topics.json (each topic has a `group` from content/topic-groups.json)
 // - Notes:     content/notes/<topic-id>/<NN-slug>.md   (NN controls ordering)
 // - Questions: content/questions/<topic-id>.json
-// - Build guide: content/build-a-web-app.md (the "Build an App" page) and content/build-examples/*.md (its worked examples)
+// - Build guide: content/build-a-web-app.md (the "Build an App" page)
 // - Challenges: content/challenges/<NN-slug>.md and content/challenges/<NN-section>/<NN-slug>.md
 // Add/edit files in /content and they are picked up automatically.
 
@@ -141,11 +141,103 @@ export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 // ---------- Build an App guide ----------
 // content/build-a-web-app.md: one page shown at /build. After the # title comes an intro, then the stages
 // ("## N. Title"), each with a "**Why now:** …" line, prose, one "- [ ]" checklist and a **Read:** line,
-// then closing ## sections (production-ready checklist, Quick recap).
-// Checklist items can start with tags (in any order):
-//   {later}     a personal project can skip it ("Personal project" hides it)
-//   {frontend}  only apps with a front end need it (hidden for "Backend only")
-//   {backend}   only apps with a server, API or database need it (hidden for "Frontend only")
+// The page is tailored to the visitor's app with tags. An item or block is shown only if ALL its tags match;
+// "{!x}" means "not x".
+//   {frontend}  the app has a front end (Frontend or Full-stack)
+//   {backend}   the app has its own server or API (Backend or Full-stack); {frontend} {backend} = Full-stack only
+//   {auth}      users sign in
+//   {database}  the app has its own database (needs a back end)
+//   {api}       the front end calls an API: its own (Full-stack) or an existing one (Frontend + "Calls an API")
+//   {later}     checklist items only: a personal project can skip it ("Personal project" hides it)
+// Tags can go on: checklist items ("- [ ] {later} {backend} …"), other list items and table rows
+// ("- {auth} …", "| {database} **Data** | …"), links on the **Read:** line ("{backend} [Logging](/notes/dotnet/logging)"),
+// and blocks of prose ("::: {!backend}" … ":::" on their own lines).
+
+/** The "Type of app" choice on the Build an App page */
+export type AppType = 'frontend' | 'backend' | 'fullstack'
+export const APP_TYPES: { id: AppType; label: string; hint: string }[] = [
+  { id: 'fullstack', label: 'Full-stack', hint: 'A front end and a back end: SPA + API, or server-rendered pages.' },
+  { id: 'frontend', label: 'Frontend', hint: 'Runs in the browser with no server of its own, e.g. a Vue app on a static host.' },
+  { id: 'backend', label: 'Backend', hint: 'An API (and usually a database), with no user interface of its own.' },
+]
+
+/** The follow-up questions asked for each type of app (a Frontend app is asked about sign-in only once it calls an API) */
+export type AppFeature = 'auth' | 'database' | 'api'
+export const APP_FEATURES: { id: AppFeature; label: string; hint: string; types: AppType[] }[] = [
+  { id: 'api', label: 'Calls an API', hint: 'An existing API or a third-party service (your own, a company one, weather, payments…).', types: ['frontend'] },
+  { id: 'database', label: 'Has its own database', hint: 'Turn off for a proxy, webhook handler or service that only wraps other APIs.', types: ['backend', 'fullstack'] },
+  { id: 'auth', label: 'Users sign in', hint: 'Accounts, roles or private data.', types: ['frontend', 'backend', 'fullstack'] },
+]
+/** Starting answers for each type of app: a plain front end needs nothing extra */
+export const DEFAULT_FEATURES: Record<AppType, Record<AppFeature, boolean>> = {
+  frontend: { api: false, auth: false, database: false },
+  backend: { api: false, auth: true, database: true },
+  fullstack: { api: true, auth: true, database: true },
+}
+
+export const GUIDE_TAGS = ['frontend', 'backend', 'auth', 'database', 'api'] as const
+export type GuideTag = (typeof GUIDE_TAGS)[number]
+/** What the visitor's app has, used to match tags */
+export type AppProfile = Record<GuideTag, boolean>
+
+export function appProfile(type: AppType, features: Record<AppFeature, boolean>): AppProfile {
+  const frontend = type !== 'backend'
+  const backend = type !== 'frontend'
+  return {
+    frontend,
+    backend,
+    // A front end with no API has nothing for sign-in to protect, so it only counts when the app calls one
+    auth: features.auth && (type !== 'frontend' || features.api),
+    database: backend && features.database,
+    api: type === 'fullstack' || (type === 'frontend' && features.api),
+  }
+}
+
+const TAG = /\{(!?)([a-z]+)\}/g
+/** Do all of these tags ("{backend} {!auth} ") match the app? */
+export function tagsMatch(tags: string, p: AppProfile): boolean {
+  return [...tags.matchAll(TAG)].every(([, not, name]) => name === 'later' || p[name as GuideTag] === !not)
+}
+
+const TAGS = '((?:\\{!?[a-z]+\\} )+)'
+const BLOCK_OPEN = /^::: ((?:\{!?[a-z]+\} ?)+)$/
+const TAGGED_LINE = new RegExp(`^(\\s*(?:[-*] |\\| ))${TAGS}(.*)$`)
+const READ_LINK = new RegExp(`^${TAGS}?(.*)$`)
+
+/** Removes the parts of a piece of guide Markdown that don't apply to the app, and strips the tags. */
+export function tailorMarkdown(md: string, p: AppProfile): string {
+  const out: string[] = []
+  const blocks: boolean[] = []
+  for (const line of md.split('\n')) {
+    const open = line.match(BLOCK_OPEN)
+    if (open) {
+      blocks.push(tagsMatch(open[1]!, p))
+      continue
+    }
+    if (line.trim() === ':::' && blocks.length) {
+      blocks.pop()
+      continue
+    }
+    if (blocks.includes(false)) continue
+    const tagged = line.match(TAGGED_LINE)
+    if (tagged) {
+      if (tagsMatch(tagged[2]!, p)) out.push(tagged[1]! + tagged[3]!)
+      continue
+    }
+    if (line.startsWith('**Read:** ')) {
+      const links = line
+        .slice('**Read:** '.length)
+        .split(' · ')
+        .map((part) => part.match(READ_LINK)!)
+        .filter((m) => !m[1] || tagsMatch(m[1], p))
+        .map((m) => m[2]!)
+      if (links.length) out.push(`**Read:** ${links.join(' · ')}`)
+      continue
+    }
+    out.push(line)
+  }
+  return out.join('\n')
+}
 
 export interface GuideItem {
   /** Stable key for saved progress (slug of the item's text) */
@@ -153,8 +245,8 @@ export interface GuideItem {
   /** Markdown, without the tags */
   text: string
   later: boolean
-  frontend: boolean
-  backend: boolean
+  /** The item's tags, e.g. "{backend} {!auth} " (matched with tagsMatch) */
+  tags: string
 }
 
 export interface GuideStage {
@@ -163,7 +255,7 @@ export interface GuideStage {
   /** Heading id, e.g. "1-plan-the-app" */
   id: string
   why: string
-  /** Markdown before and after the checklist */
+  /** Markdown before and after the checklist (still tagged: pass it through tailorMarkdown) */
   before: string
   after: string
   items: GuideItem[]
@@ -173,10 +265,9 @@ export interface Guide {
   title: string
   intro: string
   stages: GuideStage[]
-  outro: string
 }
 
-const CHECK_ITEM = /^- \[ \] ((?:\{(?:later|frontend|backend)\} )*)(.+)$/
+const CHECK_ITEM = /^- \[ \] ((?:\{!?[a-z]+\} )*)(.+)$/
 
 function parseStage(num: number, title: string, body: string): GuideStage {
   const why = body.match(/^\*\*Why now:\*\*\s*(.+)$/m)
@@ -187,13 +278,7 @@ function parseStage(num: number, title: string, body: string): GuideStage {
   const items = first < 0 ? [] : lines.slice(first, last + 1).map((l) => {
     const m = l.match(CHECK_ITEM)!
     const tags = m[1] ?? ''
-    return {
-      id: slugify(m[2]!),
-      text: m[2]!,
-      later: tags.includes('{later}'),
-      frontend: tags.includes('{frontend}'),
-      backend: tags.includes('{backend}'),
-    }
+    return { id: slugify(m[2]!), text: m[2]!, later: tags.includes('{later}'), tags }
   })
   return {
     num,
@@ -212,83 +297,14 @@ function parseGuide(raw: string): Guide {
   // Split at each "## " heading; the first part is the intro
   const [intro = '', ...sections] = body.split(/^(?=## )/m)
   const stages: GuideStage[] = []
-  const outro: string[] = []
   for (const section of sections) {
     const m = section.match(/^## (\d+)\.\s+(.+)\n/)
-    if (m && !outro.length) stages.push(parseStage(Number(m[1]), m[2]!.trim(), section.slice(m[0].length)))
-    else outro.push(section)
+    if (m) stages.push(parseStage(Number(m[1]), m[2]!.trim(), section.slice(m[0].length)))
   }
-  return { title: h1?.[1]?.trim() ?? 'Build an App', intro: intro.trim(), stages, outro: outro.join('').trim() }
+  return { title: h1?.[1]?.trim() ?? 'Build an App', intro: intro.trim(), stages }
 }
 
 export const buildGuide: Guide = parseGuide(buildGuideRaw)
-
-// ---------- Build an App worked examples ----------
-// content/build-examples/NN-<id>.md: the same example app (RoomBook) built as a different kind of app.
-// Front matter (id, label, type: frontend|backend|fullstack, summary), # Title, an intro, then one "## N. Stage title" section per guide stage.
-// A section starting "**Skip this stage:** …" marks a stage this kind of app doesn't need.
-
-export interface ExampleStage {
-  /** Markdown shown in the stage's "In our example" box (without the skip line) */
-  body: string
-  /** Why this kind of app skips the stage, or '' if it doesn't */
-  skip: string
-}
-
-/** The "Type of app" choice on the Build an App page */
-export type AppType = 'frontend' | 'backend' | 'fullstack'
-export const APP_TYPES: { id: AppType; label: string; hint: string }[] = [
-  { id: 'fullstack', label: 'Full-stack', hint: 'A front end and a back end: SPA + API, server-rendered or a CMS.' },
-  { id: 'frontend', label: 'Frontend', hint: 'Runs in the browser with no server of its own, e.g. a Vue app.' },
-  { id: 'backend', label: 'Backend', hint: 'An API and a database, with no user interface of its own.' },
-]
-
-export interface BuildExample {
-  id: string
-  label: string
-  /** Which "Type of app" this example belongs to */
-  type: AppType
-  summary: string
-  title: string
-  intro: string
-  /** Keyed by stage number */
-  stages: Record<number, ExampleStage>
-}
-
-const exampleFiles = import.meta.glob('/content/build-examples/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
-
-function parseExample(raw: string): BuildExample {
-  const { meta, rest } = parseFrontMatter(raw)
-  const h1 = rest.match(/^#\s+(.+)$/m)
-  const [intro = '', ...sections] = (h1 ? rest.replace(h1[0], '') : rest).split(/^(?=## )/m)
-  const stages: Record<number, ExampleStage> = {}
-  for (const section of sections) {
-    const m = section.match(/^## (\d+)\.\s+.+\n/)
-    if (!m) continue
-    let body = section.slice(m[0].length).trim()
-    const skip = body.match(/^\*\*Skip this stage:\*\*\s*(.+)$/m)
-    if (skip) body = body.replace(skip[0], '').trim()
-    stages[Number(m[1])] = { body, skip: skip?.[1]?.trim() ?? '' }
-  }
-  return {
-    id: meta.id ?? '',
-    label: meta.label ?? '',
-    type: (['frontend', 'backend', 'fullstack'].includes(meta.type ?? '') ? meta.type : 'fullstack') as AppType,
-    summary: meta.summary ?? '',
-    title: h1?.[1]?.trim() ?? meta.label ?? '',
-    intro: intro.trim(),
-    stages,
-  }
-}
-
-/** In file-name order (01-vue, 02-vue-dotnet…) */
-export const buildExamples: BuildExample[] = Object.keys(exampleFiles)
-  .sort()
-  .map((path) => parseExample(exampleFiles[path]!))
 
 /** Splits an optional "---\nkey: value\n---" block off the top of a Markdown file. */
 function parseFrontMatter(raw: string): { meta: Record<string, string>; rest: string } {

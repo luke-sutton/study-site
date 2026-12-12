@@ -1,14 +1,19 @@
+<script lang="ts">
+import { ref } from 'vue'
+// The code-tab language last picked, shared by every page during this visit (not saved: resets on reload)
+const preferredLang = ref('')
+</script>
+
 <script setup lang="ts">
 // Renders note/guide HTML and adds behaviour to it:
 // - internal links ("/notes/...", "/build") navigate without a full reload
-// - code tabs: picking a language switches every tab group on the page and is remembered
-import { nextTick, ref, watch } from 'vue'
+// - code tabs: picking a language switches every tab group on the page, and on later pages this visit
+import { nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 const props = defineProps<{ html: string }>()
 const router = useRouter()
 const el = ref<HTMLElement | null>(null)
-const preferredLang = ref(localStorage.getItem('code-lang') ?? '')
 
 function applyCodeLang(lang: string) {
   el.value?.querySelectorAll<HTMLElement>('.code-tabs').forEach((group) => {
@@ -28,7 +33,6 @@ function onClick(e: MouseEvent) {
   const tab = (e.target as HTMLElement).closest<HTMLElement>('.code-tab')
   if (!tab?.dataset.lang) return
   preferredLang.value = tab.dataset.lang
-  localStorage.setItem('code-lang', tab.dataset.lang)
   applyCodeLang(tab.dataset.lang)
 }
 
