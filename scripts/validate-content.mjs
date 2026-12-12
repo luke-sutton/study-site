@@ -113,7 +113,7 @@ else {
   if (!/^> \*\*Remember:\*\*/m.test(guide)) errors.push('build-a-web-app.md: missing a "> **Remember:**" line')
   if (!/^## Quick recap/m.test(guide)) errors.push('build-a-web-app.md: missing a "## Quick recap" section')
   // Stages: "## N. Title", numbered 1, 2, 3…; each has a "**Why now:**" line, one "- [ ]" checklist
-  // (items may start "{later}"; a stage whose items are all {later} is hidden for a first project) and a **Read:** line.
+  // (items may start "{later}"; a stage whose items are all {later} is hidden for a personal project) and a **Read:** line.
   const sections = guide.split(/^(?=## )/m).slice(1)
   const itemIds = new Set()
   let expected = 1

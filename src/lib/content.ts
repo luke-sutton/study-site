@@ -142,7 +142,7 @@ export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 // content/build-a-web-app.md: one page shown at /build. After the # title comes an intro, then the stages
 // ("## N. Title"), each with a "**Why now:** …" line, prose, one "- [ ]" checklist and a **Read:** line,
 // then closing ## sections (production-ready checklist, Quick recap).
-// Checklist items starting "{later}" can be hidden with the page's "First project" option.
+// Checklist items starting "{later}" can be hidden with the page's "Personal project" option.
 
 export interface GuideItem {
   /** Stable key for saved progress (slug of the item's text) */

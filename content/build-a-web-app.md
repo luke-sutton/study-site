@@ -5,7 +5,7 @@
 This page doesn't describe one particular app. It's the **order of work** for any serious web app (a booking system, an online shop, an internal business tool), with a checklist for each stage and links to the notes that explain how.
 
 - **Tick items off** as you build: your progress is saved in this browser.
-- **Building your first app?** Choose **First project** to hide the items marked *Later*. They matter once real users and real data arrive, but a learning or portfolio project can skip them for now.
+- **Building a personal project?** Choose **Personal project** to hide the items marked *Later*. They matter once real users and real data arrive, but a learning or portfolio project can skip them for now. Choose **Production app** to see everything.
 
 > **Note:** The order is a guide, not a waterfall. Some things never stop: **tests**, **code reviews** and **security** start on day one and grow with every feature. You'll also revisit stages as you learn. What matters is that nothing on this list is left until "just before launch".
 
@@ -372,4 +372,4 @@ Before calling an app "done", you should be able to say **yes** to all of these:
 - Make it observable, fill in the tests, harden security, then measure and improve performance.
 - Background work, files, email and privacy rules are part of almost every real app.
 - Deploy automatically, back up and test restores, release safely, and keep it documented and up to date.
-- For a first project, do the items not marked *Later*; add the rest as your app gets real users.
+- For a personal project, do the items not marked *Later*; add the rest as your app gets real users.

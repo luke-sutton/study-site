@@ -3,7 +3,8 @@
 // with links into the notes. Content lives in content/build-a-web-app.md and content/build-examples/.
 // - Each stage is a collapsible card, one open at a time; Previous/Next buttons move between stages.
 // - Checklist ticks are saved in localStorage.
-// - "First project" hides checklist items tagged {later} (and stages left with no items).
+// - "Personal project" hides checklist items tagged {later} (and stages left with no items);
+//   "Production app" shows everything. Saved as mode 'first' / 'full'.
 // - A worked example (RoomBook) is shown in every stage for the chosen kind of app; stages that kind
 //   of app doesn't need are marked "Not needed" and left out of the progress counts.
 import { computed, nextTick, ref, watch } from 'vue'
@@ -42,8 +43,9 @@ function skipReason(s: Stage): string {
   return example.value?.stages[s.num]?.skip ?? ''
 }
 
-// ---- Mode: full checklist or first project ----
-const mode = ref<Mode>(localStorage.getItem(MODE_KEY) === 'first' ? 'first' : 'full')
+// ---- Mode: personal project ('first') or production app ('full') ----
+// Personal project is the default; Production app only if the visitor chose it before
+const mode = ref<Mode>(localStorage.getItem(MODE_KEY) === 'full' ? 'full' : 'first')
 watch(mode, (m) => localStorage.setItem(MODE_KEY, m))
 
 function itemsFor(s: Stage) {
@@ -170,25 +172,25 @@ watch(() => route.hash, openFromHash, { immediate: true })
               <button
                 type="button"
                 role="radio"
-                :aria-checked="mode === 'full'"
-                :class="{ active: mode === 'full' }"
-                @click="mode = 'full'"
-              >
-                Full checklist
-              </button>
-              <button
-                type="button"
-                role="radio"
                 :aria-checked="mode === 'first'"
                 :class="{ active: mode === 'first' }"
                 @click="mode = 'first'"
               >
-                First project
+                Personal project
+              </button>
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="mode === 'full'"
+                :class="{ active: mode === 'full' }"
+                @click="mode = 'full'"
+              >
+                Production app
               </button>
             </div>
             <p class="build-hint muted small">
-              <template v-if="mode === 'full'">Everything a production app needs. Items marked <span class="later-tag">Later</span> can wait for a first project.</template>
-              <template v-else>Only what a learning or portfolio app needs. {{ hiddenStages.length }} stages and the items marked <em>Later</em> are hidden.</template>
+              <template v-if="mode === 'full'">Everything an app with real users and real data needs. Items marked <span class="later-tag">Later</span> can wait for a personal project.</template>
+              <template v-else>Only what a learning or portfolio project needs. {{ hiddenStages.length }} stages and the items marked <em>Later</em> are hidden.</template>
             </p>
           </div>
 
