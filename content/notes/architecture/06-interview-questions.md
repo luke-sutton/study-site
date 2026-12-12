@@ -41,6 +41,9 @@ A way to run a business transaction across services as a series of local transac
 ### How would you design a URL shortener? (system design warm-up)
 Clarify scale and requirements → API (`POST /urls`, `GET /:code`) → generate short codes (base62 of an ID or a hash) → store code → URL in a key-value store → cache hot codes → redirect with 301/302 → discuss analytics, expiry and rate limiting.
 
+### How do you plan a new application?
+Agree the problem, users and roles; write user stories with acceptance criteria; capture non-functional requirements (security, privacy, performance, availability, recovery); sketch the data; choose a simple shape such as a modular monolith; pick an MVP; build a walking skeleton through every layer and deploy it early; record big decisions in ADRs. → [Planning an Application](/notes/architecture/planning-an-application)
+
 ## Quick recap
 
 - SOLID, DI, coupling/cohesion, patterns with real examples.

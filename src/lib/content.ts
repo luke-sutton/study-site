@@ -2,12 +2,13 @@
 // - Topics:    content/topics.json (each topic has a `group` from content/topic-groups.json)
 // - Notes:     content/notes/<topic-id>/<NN-slug>.md   (NN controls ordering)
 // - Questions: content/questions/<topic-id>.json
-// - Projects:   content/projects/<NN-slug>.md
+// - Build guide: content/build-a-web-app.md (the "Build an App" page)
 // - Challenges: content/challenges/<NN-slug>.md and content/challenges/<NN-section>/<NN-slug>.md
 // Add/edit files in /content and they are picked up automatically.
 
 import topicsJson from '@content/topics.json'
 import groupsJson from '@content/topic-groups.json'
+import buildGuideRaw from '@content/build-a-web-app.md?raw'
 
 export interface Topic {
   id: string
@@ -136,38 +137,21 @@ export function questionCount(topicId: string): number {
 /** Topics that have quiz questions (topics without a questions file are notes-only). */
 export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 
-// ---------- Projects ----------
-// content/projects/NN-slug.md, starting with a small metadata block:
-// ---
-// level: 1            (1 Beginner, 2 Intermediate, 3 Advanced, 4 Expert)
-// time: 1–2 weekends
-// stack: HTML, CSS, JavaScript
-// summary: One sentence shown on the card.
-// ---
+// ---------- Build an App guide ----------
+// content/build-a-web-app.md: one page (# Title, then the stages as ## sections) shown at /build.
 
-export interface Project {
-  slug: string
-  order: number
+
+export interface Guide {
   title: string
-  level: 1 | 2 | 3 | 4
-  time: string
-  stack: string[]
-  summary: string
   body: string
 }
 
-export const levelNames: Record<Project['level'], string> = {
-  1: 'Beginner',
-  2: 'Intermediate',
-  3: 'Advanced',
-  4: 'Expert',
+function parseGuide(raw: string): Guide {
+  const h1 = raw.match(/^#\s+(.+)$/m)
+  return { title: h1?.[1]?.trim() ?? 'Build an App', body: h1 ? raw.replace(h1[0], '') : raw }
 }
 
-const projectFiles = import.meta.glob('/content/projects/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
+export const buildGuide: Guide = parseGuide(buildGuideRaw)
 
 /** Splits an optional "---\nkey: value\n---" block off the top of a Markdown file. */
 function parseFrontMatter(raw: string): { meta: Record<string, string>; rest: string } {
@@ -180,27 +164,6 @@ function parseFrontMatter(raw: string): { meta: Record<string, string>; rest: st
   }
   return { meta, rest: raw.slice(front[0].length) }
 }
-
-function parseProject(path: string, raw: string): Project {
-  const file = path.split('/').pop()!.replace(/\.md$/, '')
-  const m = file.match(/^(\d+)[-_ ]?(.*)$/)
-  const { meta, rest } = parseFrontMatter(raw)
-  const h1 = rest.match(/^#\s+(.+)$/m)
-  return {
-    slug: (m ? m[2] : file) || file,
-    order: m ? Number(m[1]) : 999,
-    title: h1?.[1]?.trim() ?? file,
-    level: (Math.min(4, Math.max(1, Number(meta.level) || 1)) as Project['level']),
-    time: meta.time ?? '',
-    stack: (meta.stack ?? '').split(',').map((s) => s.trim()).filter(Boolean),
-    summary: meta.summary ?? '',
-    body: h1 ? rest.replace(h1[0], '') : rest,
-  }
-}
-
-export const projects: Project[] = Object.entries(projectFiles)
-  .map(([path, raw]) => parseProject(path, raw))
-  .sort((a, b) => a.order - b.order)
 
 // ---------- Coding challenges ----------
 // content/challenges/NN-slug.md               guides, e.g. "How to approach a coding interview" (/challenges/<slug>)

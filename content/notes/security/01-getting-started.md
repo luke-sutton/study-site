@@ -80,6 +80,7 @@ Your **attack surface** is every way in: every URL, form, API endpoint, file upl
 | [Secrets & Configuration](/notes/security/secrets-and-configuration) | Keeping keys and passwords out of code |
 | [HTTPS & Security Headers](/notes/security/https-and-security-headers) | Encrypting traffic and telling browsers to protect your users |
 | [Dependencies & Supply Chain](/notes/security/dependencies-and-supply-chain) | Keeping the packages you install safe |
+| [Privacy & Data Protection](/notes/security/privacy-and-data-protection) | Personal data, GDPR principles, retention, deletion and audit trails |
 | [Logging, Monitoring & Incident Response](/notes/security/logging-monitoring-and-incident-response) | Spotting attacks and knowing what to do when something goes wrong |
 | [Interview Questions](/notes/security/interview-questions) | Common security questions and short answers |
 

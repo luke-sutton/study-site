@@ -7,8 +7,8 @@ const sections = [
   { to: '/notes', label: 'Notes' },
   { to: '/quiz', label: 'Quiz' },
   { to: '/flashcards', label: 'Flashcards' },
-  { to: '/projects', label: 'Projects' },
   { to: '/challenges', label: 'Challenges' },
+  { to: '/build', label: 'Build an App' },
 ]
 
 // Phone dropdown: shows the current section, closes on navigation, outside tap or Escape

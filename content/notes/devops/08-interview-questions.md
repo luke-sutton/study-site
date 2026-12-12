@@ -55,6 +55,9 @@ Stop the harm first: roll back to the previous artefact or switch off the featur
 ### What is a feature flag?
 A setting that turns a feature on or off without redeploying, so you can ship code early, release it gradually, and switch it off instantly if it causes problems.
 
+### What are RPO and RTO, and how do they shape backups?
+**RPO** is how much data you can afford to lose; **RTO** is how long you can be down. A nightly backup can't meet a 15-minute RPO, so you'd need point-in-time restore. Whatever the plan, test restores regularly and time them against the RTO. → [Backups & Disaster Recovery](/notes/devops/backups-and-disaster-recovery)
+
 ## Quick recap
 
 - CI tests every change; CD makes releasing routine.

@@ -22,5 +22,9 @@
   { "front": "What is a health check endpoint?", "back": "A URL like `/health` returning 200 when the app works, so platforms can restart broken instances and raise alerts.", "note": "monitoring-and-rollbacks" },
   { "front": "Blue-green vs canary releases?", "back": "Blue-green: run old and new side by side, switch all traffic at once. Canary: send a small share of users to the new version first.", "note": "monitoring-and-rollbacks" },
   { "front": "What is a feature flag?", "back": "A setting that turns a feature on or off without redeploying, separating deploying code from releasing features.", "note": "monitoring-and-rollbacks" },
-  { "front": "What's the first thing to do when a release breaks production?", "back": "Stop the harm: roll back or switch off the feature flag. Investigate afterwards, then hold a blameless post-mortem.", "note": "monitoring-and-rollbacks" }
+  { "front": "What's the first thing to do when a release breaks production?", "back": "Stop the harm: roll back or switch off the feature flag. Investigate afterwards, then hold a blameless post-mortem.", "note": "monitoring-and-rollbacks" },
+  { "front": "RPO vs RTO?", "back": "**RPO**: how much data (in time) you can afford to lose. **RTO**: how long you can be down while recovering.", "note": "backups-and-disaster-recovery" },
+  { "front": "What is the 3-2-1 backup rule?", "back": "3 copies of the data, on 2 kinds of storage, with 1 off-site. Ideally one copy is immutable.", "note": "backups-and-disaster-recovery" },
+  { "front": "What is point-in-time restore?", "back": "Using full backups plus transaction logs to restore a database to an exact moment, such as just before a bad deploy.", "note": "backups-and-disaster-recovery" },
+  { "front": "How do you know backups work?", "back": "Regularly **restore** one to a separate environment, check the data and time it against the RTO.", "note": "backups-and-disaster-recovery" }
 ]

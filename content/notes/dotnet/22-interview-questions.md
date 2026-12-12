@@ -152,6 +152,9 @@ A `BackgroundService` that loops until the stopping token is cancelled, creating
 ### Why can't a background service inject `DbContext` directly?
 Hosted services are singletons and `DbContext` is scoped, so it would live for the whole app (a captive dependency). Inject `IServiceScopeFactory` and create a scope per job.
 
+### How do you handle file uploads safely?
+Limit the size, allow-list extensions and check the file's real content, generate the stored name, check the user may attach it, and store it in private object storage with details in the database, served through a checked endpoint or a short-lived signed URL. → [Files & Email](/notes/dotnet/files-and-email)
+
 ## Testing & deployment
 
 ### How do you test an ASP.NET Core app?

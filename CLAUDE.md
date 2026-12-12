@@ -1,11 +1,11 @@
 # Dev Study — project guide for Claude Code
 
-A static study site for learning web development: **Notes** (Markdown), a **Quiz** (random questions per topic), **Flashcards** (flip cards per topic), **Projects** (step-by-step build ideas) and **Coding Challenges** (interview problems grouped by pattern). Vue 3 + Vite + TypeScript, no backend. Deployed to Netlify (free plan) by drag-and-drop of `dist/` or a connected repo.
+A static study site for learning web development: **Notes** (Markdown), a **Quiz** (random questions per topic), **Flashcards** (flip cards per topic), **Coding Challenges** (interview problems grouped by pattern) and **Build an App** (one guide page: every part of a complete web app, in order, linked to the notes). Vue 3 + Vite + TypeScript, no backend. Deployed to Netlify (free plan) by drag-and-drop of `dist/` or a connected repo.
 
 ## Commands
 
 ```bash
-npm run validate   # checks content/ (questions, notes folders, project metadata) — fast, run after content edits
+npm run validate   # checks content/ (questions, notes folders, groups, the build guide, internal links) — fast, run after content edits
 npm run build      # validate + vue-tsc type-check + vite build → dist/
 npx vue-tsc --build
 ```
@@ -22,15 +22,15 @@ content/
   notes/<topic-id>/NN-slug.md    one notes page per file; NN = order; slug = URL (/notes/<topic>/<slug>)
   questions/<topic-id>.json      quiz questions (topics without a file are "notes only")
   flashcards/<topic-id>.json     flashcards, one file per topic (required for every topic)
-  projects/NN-slug.md            project ideas with a --- metadata block (level 1–4, time, stack, summary)
+  build-a-web-app.md             the Build an App guide (/build): # Title, Remember line, ## stages with `- [ ]` checklists and **Read:** links, ## Quick recap
   challenges/NN-slug.md          challenge guides, e.g. how to approach an interview (/challenges/<slug>)
   challenges/NN-section/         a pattern section: index.md intro + NN-slug.md, one challenge per page (/challenges/<section>/<slug>)
 scripts/validate-content.mjs     content checks (incl. challenge steps and internal links), run by `npm run build`
-src/lib/content.ts               loads content via import.meta.glob (notes, questions, flashcards, projects, challenges); codeLangByTopic
+src/lib/content.ts               loads content via import.meta.glob (topics and groups, notes, questions, flashcards, build guide, challenges); codeLangByTopic
 src/lib/markdown.ts              marked + highlight.js renderer: heading ids/TOC, callouts, code tabs, entity decoding
 src/lib/quiz.ts                  question filtering/picking; typed-answer normalisation
-src/components/MarkdownBody.vue  renders note/project HTML: internal links via router, code-tab switching
-src/views/                       HomeView (topic cards → /topics/<id>), TopicView (topic landing page: description + Notes/Flashcards/Quiz buttons), NotesView (desktop sidebar with search — hidden on phones; compare links), QuizView, FlashcardsView, ProjectsView, ChallengesView
+src/components/MarkdownBody.vue  renders note/guide HTML: internal links via router, code-tab switching
+src/views/                       HomeView (topic cards → /topics/<id>), TopicView (topic landing page: description + Notes/Flashcards/Quiz buttons), NotesView (desktop sidebar with search — hidden on phones; compare links), QuizView, FlashcardsView, ChallengesView, BuildView (the /build guide; old /projects URLs redirect there)
 public/_redirects                SPA fallback for Netlify drag-and-drop deploys (netlify.toml has the same for repo deploys)
 ```
 
@@ -47,9 +47,9 @@ public/_redirects                SPA fallback for Netlify drag-and-drop deploys 
 - **General skills topics** (not languages): `reading-code`, `debugging`, `testing`, `clean-code`, `code-reviews`, `security`, `command-line`, `devops`. They have notes, flashcards and a quiz like every other topic. Their code examples use the js/python/csharp tabs where it makes sense (`command-line` uses bash, `devops` uses yaml/dockerfile). "What does this print?" practice also lives in each language's own quiz. Run every snippet and check its output matches before adding it.
 - **Every topic has a quiz file.** Aim for ~30 questions per new topic with a mix of difficulties, and keep each file's "answer is the longest option" rate near 17% (the distractors need to be as specific as the answer).
 - **Code tabs:** 2+ adjacent fenced blocks in *different* languages from {js, ts, python, csharp} render as tabs. Coding Challenge solutions use js/python/csharp; Design Patterns uses csharp/ts. If two adjacent blocks are *not* translations of each other (e.g. server + client), put a sentence between them.
-- Internal links use absolute paths: `[Loops](/notes/javascript/loops)`, `/projects/<slug>`. Check links resolve after edits.
+- Internal links use absolute paths: `[Loops](/notes/javascript/loops)`, `/build`. Check links resolve after edits.
 - **Coding Challenges** (`content/challenges/`, not a notes topic): one folder per pattern section (`NN-section/index.md` = intro with `# Title`, `> **Remember:**`, "Spot it when…", "How it works"; node types for Linked Lists/Trees live here). Each challenge is its own `NN-slug.md` with a `---` block (`difficulty: Easy|Medium|Hard`, `pattern`, optional `leetcode`, `summary` = one sentence describing the task) and exactly these sections: `## The task` (plain statement + `- **Input:**` / `- **Output:**` / `- **Rules:**` list), `## Examples` (`**Example 1**`… with an `Input:/Output:` text block and a sentence saying why; include an edge case), `## Solving it step by step` with `### Step 1: Understand` … `### Step 8: Complexity & pitfalls`, then `## Quick recap`. Pseudocode lines are numbered (`1.`, `2.`…) and the code carries matching `// 1.` comments. `npm run validate` enforces this structure.
-- **Projects** sections: Overview (with user stories), What you'll learn (links to notes), Core features (`- [ ]` checklist), Step-by-step plan (`### Step N — …`), Tips & gotchas, Stretch goals, Show it off. Levels: 1 Beginner, 2 Intermediate, 3 Advanced, 4 Expert.
+- **Build an App guide** (`content/build-a-web-app.md`): one page, not a specific app. Each `## N. Stage` has a short why, a `- [ ]` checklist and a `**Read:**` line of links to notes pages. When a stage needs a topic the notes don't cover, add a notes page for it (with flashcards and quiz questions) rather than explaining it only in the guide.
 
 ## Adding a new programming language
 

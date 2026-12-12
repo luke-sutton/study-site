@@ -55,6 +55,7 @@ DevOps started as the idea that the people who **develop** software and the peop
 | [Docker & Containers](/notes/devops/docker-and-containers) | Images, containers, Dockerfiles and Compose |
 | [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) | Automating tests and deployments with GitHub Actions |
 | [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) | Logs, metrics, alerts, health checks and safe releases |
+| [Backups & Disaster Recovery](/notes/devops/backups-and-disaster-recovery) | RPO and RTO, backup types, testing restores and recovery plans |
 
 Framework-specific details are in [Vue deployment](/notes/vue/deployment-and-devops) and [.NET deployment](/notes/dotnet/deployment-and-devops).
 

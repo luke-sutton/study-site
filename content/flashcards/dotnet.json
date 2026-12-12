@@ -44,5 +44,9 @@
   { "front": "`AbsoluteExpiration` vs `SlidingExpiration`?", "back": "Absolute: removed after a fixed time. Sliding: removed if **not read** for a while (so popular items need an absolute limit too).", "note": "caching" },
   { "front": "What is `HybridCache`?", "back": "A cache with a fast in-memory copy on each server plus a shared distributed copy, with stampede protection and tag-based removal.", "note": "caching" },
   { "front": "What happens by default if a `BackgroundService` throws an unhandled exception?", "back": "The whole app stops (since .NET 6). Catch exceptions inside the loop.", "note": "background-services" },
-  { "front": "What's the risk of queuing work in a `Channel<T>`?", "back": "It's in memory, so anything still queued is lost if the app restarts or crashes.", "note": "background-services" }
+  { "front": "What's the risk of queuing work in a `Channel<T>`?", "back": "It's in memory, so anything still queued is lost if the app restarts or crashes.", "note": "background-services" },
+  { "front": "Why check an upload's first bytes as well as its extension?", "back": "Anyone can rename a file. The first bytes (the \"magic number\") show what it really is, e.g. PNGs start `89 50 4E 47`.", "note": "files-and-email" },
+  { "front": "Where should uploaded files be stored?", "back": "In **object storage** (Azure Blob Storage, S3), with details in the database. Not in the database itself or `wwwroot`.", "note": "files-and-email" },
+  { "front": "Why give uploaded files a generated name?", "back": "The user's file name could contain `../` (path traversal) or overwrite another file.", "note": "files-and-email" },
+  { "front": "Why send email from a background queue?", "back": "So the user doesn't wait for the email server, and a slow or failing email service doesn't break the request.", "note": "files-and-email" }
 ]

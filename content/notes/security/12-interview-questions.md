@@ -71,6 +71,9 @@ Using `../` in a file name to read files outside the intended folder. Resolve th
 ### What is insecure deserialisation?
 Deserialising untrusted data in a way that lets the data choose which types or code to run (for example Newtonsoft's `TypeNameHandling`, Python's `pickle`). Only deserialise untrusted input into fixed, simple DTOs.
 
+### What does GDPR mean for developers?
+Collect only the personal data you need, with a lawful reason; keep it secure; delete it when it's no longer needed (automated retention); support access, correction, export and deletion requests; keep audit trails; mask personal data in logs; and report serious breaches within 72 hours. → [Privacy & Data Protection](/notes/security/privacy-and-data-protection)
+
 ## Operations
 
 ### Where should secrets live?

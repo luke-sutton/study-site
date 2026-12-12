@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { topics, groupTopics, notesForTopic, questionCount, notes, questions, projects, challengeCount, flashcards, flashcardsForTopic } from '@/lib/content'
+import { topics, groupTopics, notesForTopic, questionCount, notes, questions, challengeCount, flashcards, flashcardsForTopic } from '@/lib/content'
 </script>
 
 <template>
@@ -9,17 +9,17 @@ import { topics, groupTopics, notesForTopic, questionCount, notes, questions, pr
       <h1>Dev Notes.</h1>
       <p class="lead">
         Plain-English notes on the things a web developer needs, a quiz that picks random questions from the
-        topics you choose, flashcards to drill the key facts, step-by-step projects to put it all into practice, and coding challenges to get you
-        interview-ready.
+        topics you choose, flashcards to drill the key facts, coding challenges to get you interview-ready, and a
+        step-by-step guide to building a complete, production-ready web app.
       </p>
       <div class="hero-actions">
         <RouterLink to="/notes" class="btn btn-primary">Read the notes</RouterLink>
         <RouterLink to="/quiz" class="btn">Take a quiz</RouterLink>
         <RouterLink to="/flashcards" class="btn">Flip some flashcards</RouterLink>
-        <RouterLink to="/projects" class="btn">Build a project</RouterLink>
         <RouterLink to="/challenges" class="btn">Solve a challenge</RouterLink>
+        <RouterLink to="/build" class="btn">Build an app</RouterLink>
       </div>
-      <p class="muted small">{{ topics.length }} topics · {{ notes.length }} note pages · {{ questions.length }} questions · {{ flashcards.length }} flashcards · {{ projects.length }} projects · {{ challengeCount }} coding challenges</p>
+      <p class="muted small">{{ topics.length }} topics · {{ notes.length }} note pages · {{ questions.length }} questions · {{ flashcards.length }} flashcards · {{ challengeCount }} coding challenges</p>
     </section>
 
     <section v-for="g in groupTopics(topics)" :key="g.group.id" class="topic-section" :aria-labelledby="`group-${g.group.id}`">

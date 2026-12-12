@@ -103,20 +103,14 @@ if (existsSync(flashDir)) {
   for (const f of readdirSync(flashDir)) if (f.endsWith('.json') && !ids.has(f.replace(/\.json$/, ''))) errors.push(`flashcards/${f}: not a topic id in topics.json`)
 }
 
-// Projects: content/projects/NN-slug.md with a metadata block and a # title
-const projectDir = join(root, 'projects')
-let projectCount = 0
-if (existsSync(projectDir)) {
-  for (const file of readdirSync(projectDir).filter((f) => f.endsWith('.md'))) {
-    const raw = readFileSync(join(projectDir, file), 'utf8')
-    const front = raw.match(/^---\n([\s\S]*?)\n---\n/)
-    if (!front) { errors.push(`projects/${file}: missing --- metadata block at the top`); continue }
-    const meta = Object.fromEntries(front[1].split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]))
-    if (![1, 2, 3, 4].includes(Number(meta.level))) errors.push(`projects/${file}: level must be 1, 2, 3 or 4`)
-    for (const key of ['time', 'stack', 'summary']) if (!meta[key]) errors.push(`projects/${file}: missing "${key}"`)
-    if (!/^#\s+\S/m.test(raw.slice(front[0].length))) errors.push(`projects/${file}: missing a "# Title" line`)
-    projectCount++
-  }
+// Build an App guide: content/build-a-web-app.md, one page with a # title and ## stages
+const guideFile = join(root, 'build-a-web-app.md')
+if (!existsSync(guideFile)) errors.push('build-a-web-app.md is missing (the Build an App page)')
+else {
+  const guide = readFileSync(guideFile, 'utf8')
+  if (!/^#\s+\S/m.test(guide)) errors.push('build-a-web-app.md: missing a "# Title" line')
+  if (!/^> \*\*Remember:\*\*/m.test(guide)) errors.push('build-a-web-app.md: missing a "> **Remember:**" line')
+  if (!/^## Quick recap/m.test(guide)) errors.push('build-a-web-app.md: missing a "## Quick recap" section')
 }
 
 // Coding challenges:
@@ -170,15 +164,14 @@ else {
   }
 }
 
-// Internal links: [text](/notes/<topic>/<page>), (/projects/<slug>), (/challenges/<section>/<slug>) must point at real pages
+// Internal links: [text](/notes/<topic>/<page>), (/build), (/challenges/<section>/<slug>) must point at real pages
 const slugOf = (f) => f.replace(/\.md$/, '').replace(/^\d+[-_ ]?/, '')
-const pages = new Set(['/notes', '/quiz', '/flashcards', '/projects', '/challenges'])
+const pages = new Set(['/notes', '/quiz', '/flashcards', '/build', '/challenges'])
 for (const t of topics) {
   pages.add(`/notes/${t.id}`)
   const dir = join(root, 'notes', t.id)
   if (existsSync(dir)) for (const f of readdirSync(dir).filter((f) => f.endsWith('.md'))) pages.add(`/notes/${t.id}/${slugOf(f)}`)
 }
-for (const f of readdirSync(projectDir).filter((f) => f.endsWith('.md'))) pages.add(`/projects/${slugOf(f)}`)
 for (const f of readdirSync(challengeDir).filter((f) => f.endsWith('.md'))) pages.add(`/challenges/${slugOf(f)}`)
 for (const dir of challengeSectionDirs) {
   pages.add(`/challenges/${slugOf(dir)}`)
@@ -186,7 +179,7 @@ for (const dir of challengeSectionDirs) {
 }
 const mdFiles = [
   ...topics.flatMap((t) => (existsSync(join(root, 'notes', t.id)) ? readdirSync(join(root, 'notes', t.id)).filter((f) => f.endsWith('.md')).map((f) => join('notes', t.id, f)) : [])),
-  ...readdirSync(projectDir).filter((f) => f.endsWith('.md')).map((f) => join('projects', f)),
+  ...(existsSync(guideFile) ? ['build-a-web-app.md'] : []),
   ...readdirSync(challengeDir).filter((f) => f.endsWith('.md')).map((f) => join('challenges', f)),
   ...challengeSectionDirs.flatMap((dir) => readdirSync(join(challengeDir, dir)).filter((f) => f.endsWith('.md')).map((f) => join('challenges', dir, f))),
 ]
@@ -212,4 +205,4 @@ if (errors.length) {
   process.exit(1)
 }
 console.log(stats.join('\n'))
-console.log(`✔ ${total} questions OK, ${flashTotal} flashcards OK, ${projectCount} projects OK, ${challengeCount} coding challenges OK (answer is the longest option in ${longestPct}% of multiple-choice questions)`)
+console.log(`✔ ${total} questions OK, ${flashTotal} flashcards OK, build guide OK, ${challengeCount} coding challenges OK (answer is the longest option in ${longestPct}% of multiple-choice questions)`)

@@ -31,5 +31,9 @@
   { "front": "Why pin GitHub Actions to a commit SHA?", "back": "A tag like `@v2` can be moved to different code; a SHA can't.", "note": "dependencies-and-supply-chain" },
   { "front": "Name three things never to log.", "back": "Passwords, tokens/API keys, and full card numbers (also unnecessary personal data).", "note": "logging-monitoring-and-incident-response" },
   { "front": "What is log injection?", "back": "Putting a newline in input so a forged line appears in the logs. Remove control characters, or use structured logging.", "note": "logging-monitoring-and-incident-response" },
-  { "front": "What are the main steps of incident response?", "back": "Detect, contain, eradicate (rotate secrets), recover, notify, and learn (a blameless review).", "note": "logging-monitoring-and-incident-response" }
+  { "front": "What are the main steps of incident response?", "back": "Detect, contain, eradicate (rotate secrets), recover, notify, and learn (a blameless review).", "note": "logging-monitoring-and-incident-response" },
+  { "front": "What is personal data?", "back": "Any information about an identifiable living person: name, email, IP address, an ID linked to them, photos, location…", "note": "privacy-and-data-protection" },
+  { "front": "What is data minimisation?", "back": "Collect and keep only the personal data you actually need for the purpose.", "note": "privacy-and-data-protection" },
+  { "front": "Soft delete vs anonymise?", "back": "Soft delete hides the row but **keeps** the personal data. Anonymising irreversibly removes the personal parts but keeps the record.", "note": "privacy-and-data-protection" },
+  { "front": "What should an audit log record?", "back": "Who (user ID), what (entity, old/new values), when (UTC) and from where. It should be append-only.", "note": "privacy-and-data-protection" }
 ]

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Renders note/project HTML and adds behaviour to it:
-// - internal links ("/notes/...", "/projects/...") navigate without a full reload
+// Renders note/guide HTML and adds behaviour to it:
+// - internal links ("/notes/...", "/build") navigate without a full reload
 // - code tabs: picking a language switches every tab group on the page and is remembered
 import { nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'

@@ -1,6 +1,6 @@
 # Dev Study
 
-A study site with **notes** (written in Markdown), a **quiz** (random multiple-choice and typed-answer questions), **flashcards** (flip cards for every topic), step-by-step **projects** and **coding challenges** (interview-style problems grouped by pattern). The notes and quiz cover:
+A study site with **notes** (written in Markdown), a **quiz** (random multiple-choice and typed-answer questions), **flashcards** (flip cards for every topic), **coding challenges** (interview-style problems grouped by pattern) and a **Build an App** guide (everything a complete, production-ready web app needs, in the order to add it, linked to the notes). The notes and quiz cover:
 
 JavaScript · TypeScript · Python · C# · Reading Code · Debugging · Testing · Clean Code & Refactoring · Code Reviews · The Command Line · Vue · .NET (Minimal APIs, controller APIs, MVC) · HTML · CSS · Web Fundamentals · Security · Architecture · Algorithms · MS SQL Server · PostgreSQL · Git · Deployment & DevOps
 
@@ -34,11 +34,12 @@ All content is in `content/`. You never need to touch the app code to add notes 
 
 ```text
 content/
-  topics.json                  topic ids, names, colours and descriptions
+  topic-groups.json            the sections topics are listed under (Languages, The Web, Databases…)
+  topics.json                  topic ids, groups, names, colours and descriptions
   notes/<topic-id>/NN-slug.md  one Markdown file per notes page
   questions/<topic-id>.json    the questions for that topic
   flashcards/<topic-id>.json   the flashcards for that topic
-  projects/NN-slug.md          project ideas (with a --- metadata block)
+  build-a-web-app.md           the Build an App guide (/build)
   challenges/NN-slug.md        challenge guides (/challenges/<slug>)
   challenges/NN-section/       a pattern section: index.md + one NN-slug.md per challenge (/challenges/<section>/<slug>)
 ```

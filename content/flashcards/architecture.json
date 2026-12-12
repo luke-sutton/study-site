@@ -23,5 +23,9 @@
   { "front": "What does a message queue give you?", "back": "Decoupling and buffering: producers send work without waiting, consumers process it at their own pace, and spikes are smoothed out.", "note": "scalability-and-distributed-systems" },
   { "front": "What is the cache-aside pattern?", "back": "Read from the cache; on a miss, load from the database and put it in the cache. Invalidate or expire entries when data changes.", "note": "scalability-and-distributed-systems" },
   { "front": "What is a circuit breaker?", "back": "Stops calling a failing service for a while after repeated errors, failing fast instead of piling up timeouts, then tries again later.", "note": "scalability-and-distributed-systems" },
-  { "front": "What is sharding?", "back": "Splitting data across several databases by a key (e.g. user ID) so each holds part of the data and load.", "note": "scalability-and-distributed-systems" }
+  { "front": "What is sharding?", "back": "Splitting data across several databases by a key (e.g. user ID) so each holds part of the data and load.", "note": "scalability-and-distributed-systems" },
+  { "front": "What makes a good user story?", "back": "\"As a [user], I want [goal], so that [reason]\", small enough to finish in days, with testable **acceptance criteria**.", "note": "planning-an-application" },
+  { "front": "What are non-functional requirements?", "back": "How **well** the app must work: security, privacy, performance, scale, availability, recovery, accessibility, compliance.", "note": "planning-an-application" },
+  { "front": "What is a walking skeleton?", "back": "The thinnest slice through every layer (page → API → database), deployed through the pipeline, which you then grow feature by feature.", "note": "planning-an-application" },
+  { "front": "What is an ADR?", "back": "An **Architecture Decision Record**: a short file recording the context, the decision and its consequences.", "note": "planning-an-application" }
 ]
