@@ -54,7 +54,7 @@ IPaymentGateway    → wraps the payment provider
 IEmailSender       → wraps the email service
 ```
 
-See [Application Architecture](/notes/architecture/application-architecture) and [Principles](/notes/architecture/principles) (SOLID) for the ideas behind this.
+See [Application Architecture](/notes/architecture/application-architecture) and [Design Principles](/notes/architecture/design-principles) (SOLID) for the ideas behind this.
 
 ## Dependencies should point inwards
 

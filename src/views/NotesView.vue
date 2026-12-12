@@ -13,26 +13,30 @@ const topicNotes = computed(() => notesForTopic(topicId.value))
 const note = computed(() => topicNotes.value.find((n) => n.slug === pageSlug.value))
 const rendered = computed(() => (note.value ? renderNote(note.value.body) : null))
 
-// The programming languages share the same page names (Loops, Functions…),
-// so a language page links to the same page in the other languages.
+// Topics in a compare group share the same page names (Loops, Joins…), so a page
+// links to the page with the same slug in the other topics of its group.
 const LANGUAGES = ['javascript', 'typescript', 'python', 'csharp']
-const related = computed(() =>
-  note.value && LANGUAGES.includes(topicId.value)
-    ? notes.filter((n) => n.slug === note.value!.slug && n.topic !== topicId.value && LANGUAGES.includes(n.topic))
-    : [],
-)
+const DATABASES = ['mssql', 'postgres']
+const COMPARE_GROUPS = [LANGUAGES, DATABASES]
+const related = computed(() => {
+  const group = COMPARE_GROUPS.find((g) => g.includes(topicId.value))
+  return note.value && group
+    ? notes.filter((n) => n.slug === note.value!.slug && n.topic !== topicId.value && group.includes(n.topic))
+    : []
+})
 const pad = (n: number) => String(n).padStart(2, '0')
 
 const index = computed(() => (note.value ? topicNotes.value.indexOf(note.value) : -1))
 const prev = computed(() => (index.value > 0 ? topicNotes.value[index.value - 1] : undefined))
 const next = computed(() => (index.value >= 0 ? topicNotes.value[index.value + 1] : undefined))
 
-// Sidebar: which topic groups are expanded
-const open = ref(new Set<string>([topicId.value]))
-watch(topicId, (id) => id && open.value.add(id))
+// Sidebar: only one topic is expanded at a time: opening one closes the others.
+const open = ref<string | null>(topicId.value || null)
+watch(topicId, (id) => {
+  if (id) open.value = id
+})
 function toggle(id: string) {
-  if (open.value.has(id)) open.value.delete(id)
-  else open.value.add(id)
+  open.value = open.value === id ? null : id
 }
 
 // Search across every note
@@ -81,14 +85,14 @@ const results = computed<Hit[]>(() => {
               class="side-topic"
               :class="{ active: t.id === topicId }"
               :style="{ '--accent': t.color }"
-              :aria-expanded="open.has(t.id)"
+              :aria-expanded="open === t.id"
               @click="toggle(t.id)"
             >
               <span class="dot"></span>
               {{ t.name }}
-              <span class="chev">{{ open.has(t.id) ? '−' : '+' }}</span>
+              <span class="chev">{{ open === t.id ? '−' : '+' }}</span>
             </button>
-            <ul v-if="open.has(t.id)">
+            <ul v-if="open === t.id">
               <li>
                 <RouterLink :to="`/notes/${t.id}`" class="side-link" exact-active-class="active">Overview</RouterLink>
               </li>

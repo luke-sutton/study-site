@@ -44,7 +44,7 @@ Before any code, agree what you're building, for whom, and how well it must work
 - [ ] Choose the **MVP**: the smallest release that's useful
 - [ ] Record big decisions as **ADRs**
 
-**Read:** [Planning an Application](/notes/architecture/planning-an-application) · [Application Architecture](/notes/architecture/application-architecture) · [Principles](/notes/architecture/principles)
+**Read:** [Planning an Application](/notes/architecture/planning-an-application) · [Application Architecture](/notes/architecture/application-architecture) · [Design Principles](/notes/architecture/design-principles)
 
 ## 2. Set up the repository and conventions
 
@@ -88,7 +88,7 @@ my-app/
 - [ ] Build a **walking skeleton**: one page that calls one endpoint that reads one row from the database, all the way through
 - [ ] Get the skeleton **running locally with one command** per project, and write that command in the README
 
-**Read:** [ASP.NET Core Basics](/notes/dotnet/aspnet-core-basics) · [Dependency Injection & Middleware](/notes/dotnet/dependency-injection-and-middleware) · [Minimal APIs](/notes/dotnet/minimal-apis) · [Controller APIs](/notes/dotnet/controller-apis) · [MVC Apps](/notes/dotnet/mvc-apps) · [Vue Basics & Templates](/notes/vue/basics-and-templates) · [Vue Router, Pinia & Tooling](/notes/vue/router-pinia-and-tooling) · [TypeScript: Getting Started](/notes/typescript/getting-started) · [Running Programs & Package Managers](/notes/command-line/running-programs-and-package-managers)
+**Read:** [Getting Started (.NET)](/notes/dotnet/getting-started) · [Dependency Injection & Middleware](/notes/dotnet/dependency-injection-and-middleware) · [Minimal APIs](/notes/dotnet/minimal-apis) · [Controller APIs](/notes/dotnet/controller-apis) · [MVC Apps](/notes/dotnet/mvc-apps) · [Getting Started (Vue)](/notes/vue/getting-started) · [Vue Router](/notes/vue/vue-router) · [Pinia](/notes/vue/pinia) · [TypeScript: Getting Started](/notes/typescript/getting-started) · [Running Programs & Package Managers](/notes/command-line/running-programs-and-package-managers)
 
 ## 4. Automate builds and tests from day one
 
@@ -120,12 +120,12 @@ Code is easy to change; data with years of history isn't. Design it carefully.
 - [ ] Tables for your entities, with **primary keys**, **foreign keys**, `NOT NULL`, **unique** and **check** constraints
 - [ ] Normalise sensibly; choose the right **data types** (money as `decimal`, times in **UTC**)
 - [ ] Manage the schema with **migrations** in source control, never manual changes
-- [ ] **Seed data** for development and tests (fake, never copies of real customers)
+- [ ] **Seed data** for development and tests (fake, never copies of real customers), plus a **teardown/reset script** so anyone can rebuild the local database in one command
 - [ ] **Indexes** for the queries you know you'll run
 - [ ] The app connects with a **least-privilege** database user
 - [ ] Mark which columns hold **personal data**
 
-**Read:** [Design, Indexes & Performance (SQL Server)](/notes/mssql/design-indexes-performance) · [Querying Basics](/notes/mssql/querying-basics) · [PostgreSQL Basics](/notes/postgres/postgres-basics) · [Entity Framework Core](/notes/dotnet/entity-framework-core) · [Calling Stored Procedures](/notes/dotnet/calling-stored-procedures) · [Transactions & Concurrency](/notes/mssql/functions-transactions-and-concurrency)
+**Read:** [Getting Started (PostgreSQL)](/notes/postgres/getting-started) · [Create, Seed & Teardown Scripts](/notes/postgres/create-seed-and-teardown-scripts) · [Tables & Data Types (SQL Server)](/notes/mssql/tables-and-data-types) · [Keys, Relationships & Normalisation](/notes/mssql/keys-relationships-normalisation) · [Selecting & Filtering Rows](/notes/mssql/selecting-and-filtering) · [Indexes](/notes/mssql/indexes) · [Entity Framework Core](/notes/dotnet/entity-framework-core) · [Calling Stored Procedures](/notes/dotnet/calling-stored-procedures) · [Transactions & Concurrency](/notes/mssql/transactions-and-concurrency)
 
 ## 7. Build the API or server side
 
@@ -140,7 +140,7 @@ Now build the features, one user story at a time, through every layer.
 - [ ] A **versioning** approach is decided before anyone outside the team depends on the API
 - [ ] Concurrency is handled where two people can edit the same record
 
-**Read:** [Minimal APIs](/notes/dotnet/minimal-apis) · [Controller APIs](/notes/dotnet/controller-apis) · [APIs & Real-time](/notes/dotnet/apis-and-real-time) · [Serialisation & Deserialisation](/notes/dotnet/serialisation-and-deserialisation) · [API Versioning](/notes/dotnet/api-versioning) · [HTTP in Depth](/notes/web-fundamentals/http-in-depth) · [Design Patterns](/notes/architecture/design-patterns)
+**Read:** [Minimal APIs](/notes/dotnet/minimal-apis) · [Controller APIs](/notes/dotnet/controller-apis) · [APIs & Real-time](/notes/dotnet/apis-and-real-time) · [Serialisation & Deserialisation](/notes/dotnet/serialisation-and-deserialisation) · [API Versioning](/notes/dotnet/api-versioning) · [HTTP Requests & Responses](/notes/web-fundamentals/http-requests-and-responses) · [Design Patterns](/notes/architecture/design-patterns) · [Enterprise Patterns](/notes/architecture/enterprise-patterns)
 
 ## 8. Validate every input
 
@@ -151,7 +151,7 @@ Every value from outside (body, route, query, headers, files) is checked on the 
 - [ ] A consistent **`ValidationProblemDetails`** error format
 - [ ] The front end repeats simple rules for fast feedback and **shows the server's errors** next to the right fields
 
-**Read:** [Input Validation (.NET)](/notes/dotnet/input-validation) · [Forms & Validation (MVC)](/notes/dotnet/forms-and-validation) · [Form & Input Validation (Vue)](/notes/vue/form-and-input-validation) · [HTML Forms](/notes/html/forms)
+**Read:** [Input Validation (.NET)](/notes/dotnet/input-validation) · [Forms & Validation (MVC)](/notes/dotnet/forms-and-validation) · [Form & Input Validation (Vue)](/notes/vue/form-and-input-validation) · [HTML Forms](/notes/html/forms) · [Form Controls & Validation](/notes/html/form-controls-and-validation)
 
 ## 9. Handle errors consistently
 
@@ -190,7 +190,7 @@ With a secure, validated API in place, build the screens.
 - [ ] **Responsive** layouts that work on phones first
 - [ ] Dates and numbers converted and formatted correctly
 
-**Read:** [Components](/notes/vue/components) · [Reactivity](/notes/vue/reactivity) · [Vue Router, Pinia & Tooling](/notes/vue/router-pinia-and-tooling) · [APIs & Real-time (Vue)](/notes/vue/apis-and-real-time) · [Serialisation & Deserialisation (Vue)](/notes/vue/serialisation-and-deserialisation) · [Structure & Semantics](/notes/html/structure-and-semantics) · [Accessibility & ARIA](/notes/html/accessibility-and-aria) · [Flexbox & Grid](/notes/css/flexbox-and-grid) · [Responsive Design & Units](/notes/css/responsive-design-and-units)
+**Read:** [Components](/notes/vue/components) · [Reactivity](/notes/vue/reactivity) · [Vue Router](/notes/vue/vue-router) · [Pinia](/notes/vue/pinia) · [APIs & Real-time (Vue)](/notes/vue/apis-and-real-time) · [Serialisation & Deserialisation (Vue)](/notes/vue/serialisation-and-deserialisation) · [Page Layout & Semantic Elements](/notes/html/page-layout-and-semantic-elements) · [ARIA](/notes/html/aria) · [Flexbox](/notes/css/flexbox) · [Grid](/notes/css/grid) · [Responsive Design](/notes/css/responsive-design) · [Units & Sizing](/notes/css/units-and-sizing)
 
 ## 12. Logging, monitoring and health checks
 
@@ -230,7 +230,7 @@ Security has been part of every stage. Now go through the common weaknesses deli
 - [ ] **Dependency audit** clean, lock files committed, CI actions pinned
 - [ ] Production config: debug off, API docs and admin tools not public
 
-**Read:** [The OWASP Top 10](/notes/security/owasp-top-10) · [HTTPS & Security Headers](/notes/security/https-and-security-headers) · [Injection Attacks](/notes/security/injection-attacks) · [XSS & CSRF](/notes/security/xss-and-csrf) · [Dependencies & Supply Chain](/notes/security/dependencies-and-supply-chain) · [Web Security & Performance](/notes/web-fundamentals/security-and-performance)
+**Read:** [The OWASP Top 10](/notes/security/owasp-top-10) · [HTTPS & Security Headers](/notes/security/https-and-security-headers) · [Injection Attacks](/notes/security/injection-attacks) · [XSS & CSRF](/notes/security/xss-and-csrf) · [Dependencies & Supply Chain](/notes/security/dependencies-and-supply-chain) · [Web Security](/notes/web-fundamentals/web-security)
 
 ## 15. Performance and scale
 
@@ -243,7 +243,7 @@ Security has been part of every stage. Now go through the common weaknesses deli
 - [ ] The app is **stateless**, so you can run more than one copy behind a load balancer
 - [ ] A load test for the busiest journeys if the requirements call for it
 
-**Read:** [Caching (.NET)](/notes/dotnet/caching) · [Caching Data (Vue)](/notes/vue/caching-data) · [Entity Framework Core](/notes/dotnet/entity-framework-core) · [Indexes & Performance (PostgreSQL)](/notes/postgres/indexes-and-performance) · [Scalability & Distributed Systems](/notes/architecture/scalability-and-distributed-systems) · [Big O](/notes/algorithms/big-o)
+**Read:** [Caching (.NET)](/notes/dotnet/caching) · [Caching Data (Vue)](/notes/vue/caching-data) · [Entity Framework Core](/notes/dotnet/entity-framework-core) · [Query Performance (PostgreSQL)](/notes/postgres/query-performance) · [Scalability](/notes/architecture/scalability) · [Big O](/notes/algorithms/big-o)
 
 ## 16. Background work, files and email
 

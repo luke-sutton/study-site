@@ -1,6 +1,6 @@
 [
-  { "front": "What is ASP.NET Core?", "back": "Microsoft's cross-platform framework for building web apps and APIs on .NET. It runs on the Kestrel web server.", "note": "aspnet-core-basics" },
-  { "front": "What does `Program.cs` do in an ASP.NET Core app?", "back": "Creates the builder, registers services (`builder.Services`), builds the app, sets up the middleware pipeline and maps endpoints, then calls `app.Run()`.", "note": "aspnet-core-basics" },
+  { "front": "What is ASP.NET Core?", "back": "Microsoft's cross-platform framework for building web apps and APIs on .NET. It runs on the Kestrel web server.", "note": "getting-started" },
+  { "front": "What does `Program.cs` do in an ASP.NET Core app?", "back": "Creates the builder, registers services (`builder.Services`), builds the app, sets up the middleware pipeline and maps endpoints, then calls `app.Run()`.", "note": "getting-started" },
   { "front": "What is middleware?", "back": "Components in a pipeline that each handle a request and can pass it to the next one (`next()`) or short-circuit with a response.", "note": "dependency-injection-and-middleware" },
   { "front": "Why does middleware order matter?", "back": "Requests flow through in the order you add them. E.g. `UseAuthentication` must come before `UseAuthorization`, and exception handling goes first.", "note": "dependency-injection-and-middleware" },
   { "front": "What are the three DI service lifetimes?", "back": "**Transient**: new every time. **Scoped**: one per HTTP request. **Singleton**: one for the whole app.", "note": "dependency-injection-and-middleware" },

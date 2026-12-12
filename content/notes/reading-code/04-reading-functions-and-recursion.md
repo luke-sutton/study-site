@@ -180,7 +180,7 @@ sumTo(4) = 4 + 6 = 10
 
 > **Warning:** If the recursive step doesn't make the problem smaller, or there's no base case, the calls never stop and the program crashes with a **stack overflow**. When reading recursion, check that every path eventually reaches the base case.
 
-There's more on recursion in [Recursion, Graphs & DP](/notes/algorithms/recursion-graphs-dp).
+There's more on recursion in [Recursion](/notes/algorithms/recursion).
 
 ## Quick recap
 

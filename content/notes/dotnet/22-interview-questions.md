@@ -5,7 +5,7 @@
 ## APIs
 
 ### What happens when a request hits an ASP.NET Core app?
-Kestrel receives it, it flows through the **middleware pipeline** in registration order (exception handling, HTTPS, routing, auth…), routing picks an endpoint, model binding fills parameters, your code runs, and the response flows back out through the middleware. → [ASP.NET Core Basics](/notes/dotnet/aspnet-core-basics)
+Kestrel receives it, it flows through the **middleware pipeline** in registration order (exception handling, HTTPS, routing, auth…), routing picks an endpoint, model binding fills parameters, your code runs, and the response flows back out through the middleware. → [Getting Started (.NET)](/notes/dotnet/getting-started)
 
 ### What is middleware?
 Components that each handle a request, optionally call `next()`, and can act on the response on the way back. Order matters — e.g. `UseAuthentication` before `UseAuthorization`. → [DI & Middleware](/notes/dotnet/dependency-injection-and-middleware)

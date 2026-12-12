@@ -30,17 +30,19 @@ src/lib/content.ts               loads content via import.meta.glob (topics and 
 src/lib/markdown.ts              marked + highlight.js renderer: heading ids/TOC, callouts, code tabs, entity decoding
 src/lib/quiz.ts                  question filtering/picking; typed-answer normalisation
 src/components/MarkdownBody.vue  renders note/guide HTML: internal links via router, code-tab switching
-src/views/                       HomeView (topic cards → /topics/<id>), TopicView (topic landing page: description + Notes/Flashcards/Quiz buttons), NotesView (desktop sidebar with search — hidden on phones; compare links), QuizView, FlashcardsView, ChallengesView, BuildView (the /build guide; old /projects URLs redirect there)
+src/views/                       HomeView (topic cards → /topics/<id>), TopicView (topic landing page: description + Notes/Flashcards/Quiz buttons), NotesView (desktop sidebar with search — hidden on phones; "Compare with" links between same-slug pages of the languages and of the databases), QuizView, FlashcardsView, ChallengesView, BuildView (the /build guide; old /projects URLs redirect there)
 public/_redirects                SPA fallback for Netlify drag-and-drop deploys (netlify.toml has the same for repo deploys)
 ```
 
 ## Content conventions (follow these when adding or editing content)
 
 - **UK English**, plain and friendly; aimed at a learner.
+- **Every notes topic starts with the basics and builds up to advanced material.** Page 01 is `Getting Started` (what it is, why use it, setup/tools, a first small example, syntax basics). It's followed by the fundamentals in the order a beginner needs them, then intermediate pages, then advanced and specialist pages, then **Interview Questions** last. A page should only rely on ideas from earlier pages (link forward rather than explaining later material early). Prefer more, focused pages (one main idea each) over a few dense pages that mix basics with advanced topics. When adding to or restructuring a topic, keep this order.
 - Every notes page: `# Title`, then `> **Remember:** …` one-line summary, `##` sections, and a final `## Quick recap`.
 - Callouts: blockquotes starting `**Tip:**`, `**Note:**`, `**Warning:**`, `**Gotcha:**`, `**Remember:**`.
 - Headings are plain descriptive text. Don't use a bare SQL keyword as a heading (`## SELECT`) — write `## Selecting rows with \`SELECT\``. Acronyms (CORS, ACID) are fine.
 - **Language topics share a uniform structure** (javascript, typescript, python, csharp): 01 Getting Started, 02 Variables & Data Types, 03 Operators, 04 Strings, 05 Conditionals, 06 Loops, 07 Functions, 08 Collections, 09 Classes & Objects, 10 Error Handling, 11 Asynchronous Programming, 12 Modules & Packages, then language-specific pages, then **Interview Questions** last. Keep titles/slugs identical so "Compare with" links work. TypeScript pages focus on typing each construct.
+- **Database topics share a uniform structure** (`mssql`, `postgres`), basics first: 01 Getting Started, 02 Tables & Data Types, 03 Inserting, Updating & Deleting, 04 Selecting & Filtering Rows, 05 Built-in Functions & Expressions, 06 Aggregates & Grouping, 07 Joins, 08 Subqueries & Set Operators, 09 Keys, Relationships & Normalisation, 10 CTEs & Window Functions, 11 Indexes, 12 Query Performance, 13 Transactions & Concurrency, 14 Views, 15 Stored Procedures & Functions, 16 Triggers, 17 Create, Seed & Teardown Scripts, then database-specific pages (e.g. T-SQL Programming; JSONB & Arrays, MVCC & VACUUM), then **Interview Questions** last. Keep titles/slugs identical so "Compare with" links work (`DATABASES` in `src/views/NotesView.vue`). Postgres examples can be tested with PGlite (`npm i @electric-sql/pglite` in a scratch directory).
 - **Every topic ends with an `Interview Questions` page.**
 - **Every topic has a `group`** from `content/topic-groups.json`; Home, Notes (sidebar and overview), Quiz and Flashcards list topics under these groups. Put a new topic in the best-fitting group rather than adding a one-topic group.
 - `.NET` is one topic (`dotnet`) covering Minimal APIs, controller APIs and MVC.

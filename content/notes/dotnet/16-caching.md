@@ -161,7 +161,7 @@ app.MapGet("/countries", () => countries)
 app.UseResponseCaching(); // optional: also cache on the server using those headers
 ```
 
-For static files with a hash in the name (`app.3f9a.js`), use a long `max-age` with `immutable`. Read [HTTP in Depth](/notes/web-fundamentals/http-in-depth) in Web Fundamentals for `ETag`, `no-cache` and `no-store`.
+For static files with a hash in the name (`app.3f9a.js`), use a long `max-age` with `immutable`. Read [HTTP Headers & Caching](/notes/web-fundamentals/http-headers-and-caching) in Web Fundamentals for `ETag`, `no-cache` and `no-store`.
 
 ## Common mistakes
 
