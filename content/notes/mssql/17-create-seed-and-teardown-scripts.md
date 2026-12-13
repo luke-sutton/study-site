@@ -459,7 +459,7 @@ See [Integration & End-to-End Tests](/notes/testing/integration-and-end-to-end-t
 | Used for | Local development, tests, demos | Every environment | Every environment |
 | Tools | sqlcmd, SSMS, shell scripts | EF Core migrations, DbUp, Flyway | `.sqlproj`, SqlPackage |
 
-Many projects use both: migrations or SSDT define the schema, and seed scripts add development data on top. EF Core can also seed data with `HasData` or `UseSeeding` (see [Entity Framework Core](/notes/dotnet-api/entity-framework-core)).
+Many projects use both: migrations or SSDT define the schema, and seed scripts add development data on top. EF Core can also seed data with `HasData` or `UseSeeding` (see [Database with EF Core](/notes/dotnet-api/database-with-ef-core)).
 
 ## Quick recap
 

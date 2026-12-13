@@ -128,6 +128,9 @@ for (const file of readdirSync(join(root, 'questions'))) {
   stats.push(`${topic.padEnd(18)} ${String(list.length).padStart(4)}  (easy ${d[1]}, medium ${d[2]}, hard ${d[3]} | choice ${d.choice}, text ${d.text})`)
 }
 
+// Framework topics already rewritten as task-based notes (add dotnet-api, dotnet-mvc, umbraco as they're converted)
+const TASK_BASED_TOPICS = ['vue', 'dotnet-api', 'dotnet-mvc', 'umbraco']
+const slugOfNote = (f) => f.replace(/\.md$/, '').replace(/^\d+[-_ ]?/, '')
 for (const t of topics) {
   // /notes/<topic>/summary is the topic summary page, so no notes page may use that slug
   if (existsSync(join(root, 'notes', t.id)) && readdirSync(join(root, 'notes', t.id)).some((f) => /^\d+[-_ ]?summary\.md$/.test(f)))
@@ -135,12 +138,20 @@ for (const t of topics) {
   if (!existsSync(join(root, 'questions', `${t.id}.json`))) errors.push(`questions/${t.id}.json is missing (every topic needs a quiz)`)
   const dir = join(root, 'notes', t.id)
   if (!existsSync(dir) || !readdirSync(dir).some((f) => f.endsWith('.md'))) errors.push(`notes/${t.id}/ has no .md files`)
+  // Task-based framework topics (see CLAUDE.md): every page but Interview Questions opens with "## Cheat sheet"
+  // and ends with "## Quick recap"
+  else if (TASK_BASED_TOPICS.includes(t.id)) {
+    for (const f of readdirSync(dir).filter((f) => f.endsWith('.md') && slugOfNote(f) !== 'interview-questions')) {
+      const h2 = [...readFileSync(join(dir, f), 'utf8').matchAll(/^## (.+)$/gm)].map((m) => m[1].trim())
+      if (h2[0] !== 'Cheat sheet') errors.push(`notes/${t.id}/${f}: the first section must be "## Cheat sheet" (task-based framework topic)`)
+      if (h2.at(-1) !== 'Quick recap') errors.push(`notes/${t.id}/${f}: the last section must be "## Quick recap"`)
+    }
+  }
 }
 
 // Flashcards: content/flashcards/<topic-id>.json, one file per notes topic
 const flashDir = join(root, 'flashcards')
 let flashTotal = 0
-const slugOfNote = (f) => f.replace(/\.md$/, '').replace(/^\d+[-_ ]?/, '')
 for (const t of topics) {
   const file = join(flashDir, `${t.id}.json`)
   if (!existsSync(file)) { errors.push(`flashcards/${t.id}.json is missing (every topic needs flashcards)`); continue }

@@ -57,7 +57,7 @@ DevOps started as the idea that the people who **develop** software and the peop
 | [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) | Logs, metrics, alerts, health checks and safe releases |
 | [Backups & Disaster Recovery](/notes/devops/backups-and-disaster-recovery) | RPO and RTO, backup types, testing restores and recovery plans |
 
-Framework-specific details are in [Vue deployment](/notes/vue/deployment-and-devops) and [.NET deployment](/notes/dotnet-api/deployment-and-devops).
+Framework-specific details are in [Vue deployment](/notes/vue/build-and-deploy) and [.NET deployment](/notes/dotnet-api/build-and-deploy).
 
 ## Quick recap
 

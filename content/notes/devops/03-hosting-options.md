@@ -41,7 +41,7 @@ DNS changes can take minutes to hours to spread. See [Web Fundamentals](/notes/w
 
 ## Single-page apps need a fallback
 
-A Vue or React app handles its own routes (`/notes/javascript`) in the browser. If someone loads that URL directly, the server must send back `index.html` instead of a 404. On Netlify that's a `_redirects` file containing `/* /index.html 200` (this site uses exactly that); other hosts have an equivalent "rewrite" setting. See [Vue deployment](/notes/vue/deployment-and-devops).
+A Vue or React app handles its own routes (`/notes/javascript`) in the browser. If someone loads that URL directly, the server must send back `index.html` instead of a 404. On Netlify that's a `_redirects` file containing `/* /index.html 200` (this site uses exactly that); other hosts have an equivalent "rewrite" setting. See [Vue deployment](/notes/vue/build-and-deploy).
 
 ## Scaling
 

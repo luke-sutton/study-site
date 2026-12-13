@@ -22,7 +22,7 @@ Keep the conventional folders MVC relies on (`Controllers/`, `Views/<Controller>
 ## Dependency injection and middleware
 
 ### Explain the DI lifetimes.
-**Transient**: a new instance every time. **Scoped**: one per HTTP request (`DbContext`). **Singleton**: one for the whole app, so it must be thread-safe. → [Dependency Injection & Middleware](/notes/dotnet-mvc/dependency-injection-and-middleware)
+**Transient**: a new instance every time. **Scoped**: one per HTTP request (`DbContext`). **Singleton**: one for the whole app, so it must be thread-safe. → [Services & Dependency Injection](/notes/dotnet-mvc/services-and-dependency-injection)
 
 ### What is a captive dependency?
 A singleton that depends on a scoped (or transient) service keeps it for ever, e.g. one `DbContext` shared by every request. Development's scope validation throws for it. Inject `IServiceScopeFactory` and create a scope instead.
@@ -36,7 +36,7 @@ Middleware sees **every** request, including static files. **Filters** run only 
 ## Controllers and routing
 
 ### How does routing pick an action?
-Either the **conventional** route `{controller=Home}/{action=Index}/{id?}` (controller and action names come from the URL) or **attribute** routes such as `[Route("catalogue")]` with `[HttpGet("{category}")]`. Once a controller uses attribute routes, conventional routes no longer reach it. → [Controllers & Routing](/notes/dotnet-mvc/controllers-and-routing)
+Either the **conventional** route `{controller=Home}/{action=Index}/{id?}` (controller and action names come from the URL) or **attribute** routes such as `[Route("catalogue")]` with `[HttpGet("{category}")]`. Once a controller uses attribute routes, conventional routes no longer reach it. → [Pages & Routing](/notes/dotnet-mvc/pages-and-routing)
 
 ### What is model binding, and what happens when it fails?
 MVC fills action parameters by name from form fields, route values and the query string, converting types. If a value can't be converted (`id=abc` for an `int`), the parameter keeps its default and an error is added to `ModelState`, so `ModelState.IsValid` is `false`.
@@ -87,7 +87,7 @@ Implement `IValidatableObject.Validate`, or write a custom `ValidationAttribute`
 ## Data
 
 ### What is the N+1 problem, and how does it appear in MVC?
-Loading a list and then running one extra query per row for related data, often hidden in a view loop like `@order.Customer.Name` with lazy loading. Fix with `Include` or, better for list pages, a projection into a view model. → [Entity Framework Core](/notes/dotnet-mvc/entity-framework-core)
+Loading a list and then running one extra query per row for related data, often hidden in a view loop like `@order.Customer.Name` with lazy loading. Fix with `Include` or, better for list pages, a projection into a view model. → [Database with EF Core](/notes/dotnet-mvc/database-with-ef-core)
 
 ### When do you use `AsNoTracking()`?
 For pages that only display data: skipping change tracking is faster and uses less memory. But changes to untracked entities aren't saved, so load tracked entities when editing.
@@ -96,7 +96,7 @@ For pages that only display data: skipping change tracking is faster and uses le
 It's a unit of work that tracks changes and isn't thread-safe. One per request keeps requests isolated and ensures it's disposed at the end.
 
 ### How do you call a stored procedure safely?
-EF Core: `db.Database.SqlQuery<T>($"EXEC dbo.GetOrders @Id = {id}")` or `ExecuteSqlAsync` (interpolated values become parameters). Dapper: `QueryAsync<T>("dbo.GetOrders", new { Id = id }, commandType: CommandType.StoredProcedure)`. Never concatenate user input. → [Calling Stored Procedures](/notes/dotnet-mvc/calling-stored-procedures)
+EF Core: `db.Database.SqlQuery<T>($"EXEC dbo.GetOrders @Id = {id}")` or `ExecuteSqlAsync` (interpolated values become parameters). Dapper: `QueryAsync<T>("dbo.GetOrders", new { Id = id }, commandType: CommandType.StoredProcedure)`. Never concatenate user input. → [Stored Procedures](/notes/dotnet-mvc/stored-procedures)
 
 ### How do you stop two people overwriting each other's edits?
 Optimistic concurrency: a `[Timestamp]` row version posted back in a hidden field; `SaveChanges` throws `DbUpdateConcurrencyException` if the row changed, and you show an error.
@@ -104,7 +104,7 @@ Optimistic concurrency: a `[Timestamp]` row version posted back in a hidden fiel
 ## Security
 
 ### Authentication vs authorisation?
-Authentication establishes **who** the user is (the sign-in cookie); authorisation decides **what** they may do (`[Authorize]`, roles, policies, ownership checks). → [Security & Authentication](/notes/dotnet-mvc/security-and-authentication)
+Authentication establishes **who** the user is (the sign-in cookie); authorisation decides **what** they may do (`[Authorize]`, roles, policies, ownership checks). → [Sign-in & Security](/notes/dotnet-mvc/sign-in-and-security)
 
 ### How does cookie authentication work in ASP.NET Core?
 After checking the password, `SignInAsync` writes an encrypted, signed cookie containing the user's claims. On each request the authentication middleware decrypts it into `User`. `[Authorize]` redirects anonymous users to the login page with a `ReturnUrl`, and users without permission to Access Denied.
@@ -124,16 +124,16 @@ Users reaching data they shouldn't, e.g. changing `/Orders/Details/41` to `/42`.
 ## Caching, background work and files
 
 ### How would you cache in an MVC app?
-Data with `IMemoryCache` or `HybridCache` (Redis when there are several servers), whole public pages with `[OutputCache]`, part of a view with the `<cache>` tag helper, and static files with `MapStaticAssets` and `asp-append-version`. Always set an expiry and clear entries when the data changes. → [Caching](/notes/dotnet-mvc/caching)
+Data with `IMemoryCache` or `HybridCache` (Redis when there are several servers), whole public pages with `[OutputCache]`, part of a view with the `<cache>` tag helper, and static files with `MapStaticAssets` and `asp-append-version`. Always set an expiry and clear entries when the data changes. → [Caching & Performance](/notes/dotnet-mvc/caching-and-performance)
 
 ### Why doesn't output caching cache pages for signed-in users?
 By default it skips authenticated requests and responses that set cookies, so one person's page is never served to another.
 
 ### How do you do slow work after a form is submitted?
-Queue it (a `Channel<T>` read by a `BackgroundService`, or Hangfire / a message queue for work that must survive restarts), redirect straight away with a `TempData` message, and create a DI scope per job inside the worker. → [Background Services](/notes/dotnet-mvc/background-services)
+Queue it (a `Channel<T>` read by a `BackgroundService`, or Hangfire / a message queue for work that must survive restarts), redirect straight away with a `TempData` message, and create a DI scope per job inside the worker. → [Background Jobs, Files & Email](/notes/dotnet-mvc/background-jobs-files-and-email)
 
 ### How do you handle file uploads safely?
-`enctype="multipart/form-data"` and an `IFormFile` property; then limit the size, allow-list extensions, check the file's first bytes, generate the stored name, check permissions, and store it outside `wwwroot` (object storage in production). → [Files & Email](/notes/dotnet-mvc/files-and-email)
+`enctype="multipart/form-data"` and an `IFormFile` property; then limit the size, allow-list extensions, check the file's first bytes, generate the stored name, check permissions, and store it outside `wwwroot` (object storage in production). → [Background Jobs, Files & Email](/notes/dotnet-mvc/background-jobs-files-and-email#accept-a-file-upload)
 
 ## Testing and deployment
 
@@ -141,7 +141,7 @@ Queue it (a `Channel<T>` read by a `BackgroundService`, or Hangfire / a message 
 Unit test services; unit test actions by calling them with faked services and checking the `IActionResult` (`ViewResult`, `RedirectToActionResult`); integration test pages with `WebApplicationFactory<Program>` (HTML, redirects, form posts with the anti-forgery token, a test auth handler); a few Playwright journeys. → [Testing](/notes/dotnet-mvc/testing)
 
 ### Why do users get signed out after every deployment?
-The Data Protection keys that encrypt the auth cookie were stored inside the old container (or each server has its own). Persist them to shared storage with `AddDataProtection().PersistKeysToFileSystem(...)` or a cloud store. → [Deployment & DevOps](/notes/dotnet-mvc/deployment-and-devops)
+The Data Protection keys that encrypt the auth cookie were stored inside the old container (or each server has its own). Persist them to shared storage with `AddDataProtection().PersistKeysToFileSystem(...)` or a cloud store. → [Build & Deploy](/notes/dotnet-mvc/build-and-deploy)
 
 ### How would you deploy an MVC app?
 CI (GitHub Actions) restores, builds, tests and publishes; CD deploys to Azure App Service or a container platform. Configuration and secrets come from environment variables or a vault; migrations run as a pipeline step; Data Protection keys are shared; health checks and OpenTelemetry watch it.

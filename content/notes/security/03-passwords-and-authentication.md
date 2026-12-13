@@ -175,7 +175,7 @@ Also:
 - Don't put secrets or personal data in a JWT.
 - Always **verify the signature** and the expiry, issuer and audience; reject the `none` algorithm.
 - Keep access tokens **short-lived** (minutes), with a refresh token to get new ones.
-- In a browser, avoid `localStorage` for tokens, because any XSS can read it. Prefer `HttpOnly` cookies, or keep tokens in memory (see [Vue Security & Authentication](/notes/vue/security-and-authentication)).
+- In a browser, avoid `localStorage` for tokens, because any XSS can read it. Prefer `HttpOnly` cookies, or keep tokens in memory (see [Vue Sign-in & Security](/notes/vue/sign-in-and-security)).
 
 ## Password reset
 

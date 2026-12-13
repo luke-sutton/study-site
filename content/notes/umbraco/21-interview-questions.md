@@ -8,16 +8,16 @@
 An open-source CMS built on ASP.NET Core. Developers define the structure (document types, templates, code) and editors manage content in the backoffice at `/umbraco`. → [Getting Started](/notes/umbraco/getting-started)
 
 ### What's the difference between a document type and a data type?
-A **document type** defines a kind of page: its properties, where it can be created and its templates. A **data type** is a property editor with its settings (such as a textarea limited to 300 characters), used by properties on document types. → [Document Types & Data Types](/notes/umbraco/document-types-and-data-types)
+A **document type** defines a kind of page: its properties, where it can be created and its templates. A **data type** is a property editor with its settings (such as a textarea limited to 300 characters), used by properties on document types. → [Content Modelling](/notes/umbraco/content-modelling)
 
 ### What are compositions?
 Document types whose properties are added to other document types, like interfaces. Common examples are SEO fields or "hide from navigation". They avoid repeating the same properties on every type.
 
 ### What is an element type?
-A document type flagged as an element: it never becomes a page and is used to define blocks in a Block List or Block Grid. → [Block List & Block Grid](/notes/umbraco/block-list-and-block-grid)
+A document type flagged as an element: it never becomes a page and is used to define blocks in a Block List or Block Grid. → [Block Lists & Grids](/notes/umbraco/block-lists-and-grids)
 
 ### Users vs members?
-**Users** sign in to the backoffice (editors, admins). **Members** are website visitors with accounts. They have separate types, groups and sign-in. → [Members & Protected Content](/notes/umbraco/members-and-protected-content)
+**Users** sign in to the backoffice (editors, admins). **Members** are website visitors with accounts. They have separate types, groups and sign-in. → [Sign-in & Security](/notes/umbraco/sign-in-and-security)
 
 ### What's the difference between saving and publishing?
 Saving stores a draft version; visitors still see the last published version. Publishing makes the current version live. Every save creates a version that can be rolled back. → [Content, Media & Publishing](/notes/umbraco/content-media-and-publishing)
@@ -25,7 +25,7 @@ Saving stores a draft version; visitors still see the last published version. Pu
 ## Rendering
 
 ### How does Umbraco decide what to render for a URL?
-It finds the content item whose position in the tree matches the URL, then runs a hijacked controller for its document type if one exists, otherwise renders the item's template with the item as the model. → [Razor Templates & Views](/notes/umbraco/razor-templates-and-views)
+It finds the content item whose position in the tree matches the URL, then runs a hijacked controller for its document type if one exists, otherwise renders the item's template with the item as the model. → [Templates & Partials](/notes/umbraco/templates-and-partials)
 
 ### What is Models Builder, and which modes would you use?
 It generates a typed C# class per document type. Use **SourceCodeAuto** (or Manual) in development so models are files you commit, and **Nothing** in production, where Umbraco's production runtime mode requires it. **InMemoryAuto** suits quick prototypes. → [Models Builder](/notes/umbraco/models-builder)
@@ -42,7 +42,7 @@ Rich text properties return `IHtmlEncodedString`, which Razor treats as HTML. Ot
 ## Querying
 
 ### `IPublishedContent` vs `IContentService`?
-`IPublishedContent` is the published version from the in-memory cache, fast and safe for rendering. `IContentService` reads and changes the editable versions in the database, including drafts. Use it to create or update content, never to render pages. → [Querying Published Content](/notes/umbraco/querying-published-content)
+`IPublishedContent` is the published version from the in-memory cache, fast and safe for rendering. `IContentService` reads and changes the editable versions in the database, including drafts. Use it to create or update content, never to render pages. → [Querying Content](/notes/umbraco/querying-content)
 
 ### Why avoid `Descendants()` from the root?
 It walks every page in the branch, which is slow on big sites when done on every request. Navigate from a known parent with `Children()`, or use a search index.
@@ -59,7 +59,7 @@ Examine (Lucene) indexes published content in the External index. Use `IPublishe
 ## Extending
 
 ### What is a surface controller?
-A controller inheriting `SurfaceController` that handles form posts back to an Umbraco page. Forms use `Html.BeginUmbracoForm<T>(action)`; on error return `CurrentUmbracoPage()`, on success `RedirectToCurrentUmbracoPage()`. → [Surface Controllers & Forms](/notes/umbraco/surface-controllers-and-forms)
+A controller inheriting `SurfaceController` that handles form posts back to an Umbraco page. Forms use `Html.BeginUmbracoForm<T>(action)`; on error return `CurrentUmbracoPage()`, on success `RedirectToCurrentUmbracoPage()`. → [Forms & Validation](/notes/umbraco/forms-and-validation)
 
 ### What is route hijacking?
 Creating a `RenderController` named after a document type alias, so your code runs before that type's template and passes a custom view model with `CurrentTemplate(model)`. → [Route Hijacking & Custom Controllers](/notes/umbraco/route-hijacking-and-custom-controllers)
@@ -93,7 +93,7 @@ Translating fixed text used in templates ("Read more", footer text), read with `
 ## Deployment and performance
 
 ### How do you move document types between environments?
-With a sync tool (uSync, or Umbraco Deploy) that writes them to files in Git, so schema moves up with the code. Content is created in production and copied down. → [Deployment & Environments](/notes/umbraco/deployment-and-environments)
+With a sync tool (uSync, or Umbraco Deploy) that writes them to files in Git, so schema moves up with the code. Content is created in production and copied down. → [Build & Deploy](/notes/umbraco/build-and-deploy)
 
 ### What does production runtime mode require?
 A Release build, `UmbracoApplicationUrl` set, and Models Builder mode `Nothing`; Umbraco refuses to start otherwise.
@@ -102,10 +102,10 @@ A Release build, `UmbracoApplicationUrl` set, and Models Builder mode `Nothing`;
 In blob storage (for example `Umbraco.StorageProviders.AzureBlob`) behind a CDN, because app servers' disks may be temporary or not shared.
 
 ### How would you speed up a slow Umbraco site?
-Check for `IContentService` or `Descendants()` on the front end, cache shared partials, resize images with crops, paginate lists, move slow work out of notification handlers, and measure before and after. → [Performance, Caching & Security](/notes/umbraco/performance-caching-and-security)
+Check for `IContentService` or `Descendants()` on the front end, cache shared partials, resize images with crops, paginate lists, move slow work out of notification handlers, and measure before and after. → [Caching & Performance](/notes/umbraco/caching-and-performance)
 
 ### How do you keep an Umbraco site secure?
-Apply patches promptly, give backoffice users least privilege with two-factor authentication, restrict upload types, use HTTPS and security headers, and protect the Delivery API and your own endpoints.
+Apply patches promptly, give backoffice users least privilege with two-factor authentication, restrict upload types, use HTTPS and security headers, and protect the Delivery API and your own endpoints. → [Sign-in & Security](/notes/umbraco/sign-in-and-security)
 
 ## Quick recap
 

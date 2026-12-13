@@ -2,6 +2,27 @@
 
 > **Remember:** MVC finds things **by convention**, so folder names matter: controllers in `Controllers/` named `XxxController`, their views in `Views/Xxx/`, shared views (layout, partials, view components) in `Views/Shared/`, static files in `wwwroot/`. As the app grows, add `Models/` for view models, `Services/` for business rules, `Data/` for the `DbContext` and migrations, and keep tests in a separate `Shop.Tests` project.
 
+## Cheat sheet
+
+| I want to add… | Put it in… | Explained on |
+|---|---|---|
+| A new page | An action in `Controllers/XxxController.cs` + `Views/Xxx/Action.cshtml` | [Pages & Routing](/notes/dotnet-mvc/pages-and-routing) |
+| A whole new section (orders, blog) | A new `OrdersController` + a `Views/Orders/` folder | [Pages & Routing](/notes/dotnet-mvc/pages-and-routing) |
+| Markup used on several pages | A partial view: `Views/Shared/_Name.cshtml` (or `Views/Xxx/_Name.cshtml` if only one controller uses it) | [Layouts & Partials](/notes/dotnet-mvc/layouts-and-partials) |
+| A widget that loads its own data (menu, basket) | A view component: `ViewComponents/XxxViewComponent.cs` + `Views/Shared/Components/Xxx/Default.cshtml` | [Layouts & Partials](/notes/dotnet-mvc/layouts-and-partials) |
+| The header, footer or `<head>` | `Views/Shared/_Layout.cshtml` | [Layouts & Partials](/notes/dotnet-mvc/layouts-and-partials) |
+| The data a page or form needs | A view model in `Models/` | [Forms & Validation](/notes/dotnet-mvc/forms-and-validation) |
+| Business rules ("no duplicate names", prices) | A service in `Services/`, registered in `Program.cs` | [Services & Dependency Injection](/notes/dotnet-mvc/services-and-dependency-injection) |
+| Database tables and queries | Entities and `AppDbContext` in `Data/`; queries in services | [Database with EF Core](/notes/dotnet-mvc/database-with-ef-core) |
+| Something that runs for every request | Middleware in `Middleware/`, added in `Program.cs` | [Middleware](/notes/dotnet-mvc/middleware) |
+| Something that wraps controller actions | A filter in `Filters/` | [Middleware](/notes/dotnet-mvc/middleware#run-code-around-some-actions) |
+| A setting (shop name, page size) | `appsettings.json` + an options class (e.g. in `Options/`) | [Configuration & Environments](/notes/dotnet-mvc/configuration-and-environments) |
+| A secret (password, API key) | User Secrets locally, environment variables or a vault in production: **not** a file in the project | [Configuration & Environments](/notes/dotnet-mvc/configuration-and-environments) |
+| CSS, JavaScript, images | `wwwroot/css`, `wwwroot/js`, `wwwroot/images` | [Layouts & Partials](/notes/dotnet-mvc/layouts-and-partials) |
+| A scheduled or queued job | A `BackgroundService` in `Services/` (or `Workers/`) | [Background Jobs, Files & Email](/notes/dotnet-mvc/background-jobs-files-and-email) |
+| Uploaded files | **Not** `wwwroot`: object storage, or a folder outside the web root | [Background Jobs, Files & Email](/notes/dotnet-mvc/background-jobs-files-and-email) |
+| Tests | A separate `Shop.Tests` project next to `Shop` | [Testing](/notes/dotnet-mvc/testing) |
+
 ## What the template creates
 
 `dotnet new mvc -o Shop` gives you this (see [Getting Started](/notes/dotnet-mvc/getting-started)):
@@ -78,26 +99,7 @@ Shop.Tests/
   ProductPagesTests.cs            WebApplicationFactory integration tests
 ```
 
-## "I want to add…" → "put it in…"
-
-| I want to add… | Put it in… | Explained on |
-|---|---|---|
-| A new page | An action in `Controllers/XxxController.cs` + `Views/Xxx/Action.cshtml` | [Controllers & Routing](/notes/dotnet-mvc/controllers-and-routing) |
-| A whole new section (orders, blog) | A new `OrdersController` + a `Views/Orders/` folder | [Controllers & Routing](/notes/dotnet-mvc/controllers-and-routing) |
-| Markup used on several pages | A partial view: `Views/Shared/_Name.cshtml` (or `Views/Xxx/_Name.cshtml` if only one controller uses it) | [Razor Views](/notes/dotnet-mvc/razor-views) |
-| A widget that loads its own data (menu, basket) | A view component: `ViewComponents/XxxViewComponent.cs` + `Views/Shared/Components/Xxx/Default.cshtml` | [Razor Views](/notes/dotnet-mvc/razor-views) |
-| The header, footer or `<head>` | `Views/Shared/_Layout.cshtml` | [Razor Views](/notes/dotnet-mvc/razor-views) |
-| The data a page or form needs | A view model in `Models/` | [Forms & Validation](/notes/dotnet-mvc/forms-and-validation) |
-| Business rules ("no duplicate names", prices) | A service in `Services/`, registered in `Program.cs` | [Dependency Injection & Middleware](/notes/dotnet-mvc/dependency-injection-and-middleware) |
-| Database tables and queries | Entities and `AppDbContext` in `Data/`; queries in services | [Entity Framework Core](/notes/dotnet-mvc/entity-framework-core) |
-| Something that runs for every request | Middleware in `Middleware/`, added in `Program.cs` | [Dependency Injection & Middleware](/notes/dotnet-mvc/dependency-injection-and-middleware) |
-| Something that wraps controller actions | A filter in `Filters/` | [Dependency Injection & Middleware](/notes/dotnet-mvc/dependency-injection-and-middleware) |
-| A setting (shop name, page size) | `appsettings.json` + an options class (e.g. in `Options/`) | [Configuration & Environment Variables](/notes/dotnet-mvc/configuration-and-environment-variables) |
-| A secret (password, API key) | User Secrets locally, environment variables or a vault in production: **not** a file in the project | [Configuration & Environment Variables](/notes/dotnet-mvc/configuration-and-environment-variables) |
-| CSS, JavaScript, images | `wwwroot/css`, `wwwroot/js`, `wwwroot/images` | [Razor Views](/notes/dotnet-mvc/razor-views) |
-| A scheduled or queued job | A `BackgroundService` in `Services/` (or `Workers/`) | [Background Services](/notes/dotnet-mvc/background-services) |
-| Uploaded files | **Not** `wwwroot`: object storage, or a folder outside the web root | [Files & Email](/notes/dotnet-mvc/files-and-email) |
-| Tests | A separate `Shop.Tests` project next to `Shop` | [Testing](/notes/dotnet-mvc/testing) |
+## Keep private files out of `wwwroot`
 
 > **Gotcha:** Only `wwwroot` is served to browsers. A CSS file in `Views/` or the project root can't be requested, and anything you put **in** `wwwroot` (an uploaded file, a backup) can be downloaded by anyone who guesses the URL.
 
@@ -111,7 +113,7 @@ Shop.Tests/
 | Good | Matches every tutorial; MVC's view lookup works with no set-up | One folder per feature; easy to see everything a feature needs |
 | Not so good | One feature is spread over several folders | Views must be found another way (custom view locations), so it's less familiar |
 
-These notes recommend **keeping the template's type folders**, because MVC's conventions rely on them, and grouping **by feature inside them** as the app grows: `Services/Products/`, `Models/Products/`, `Views/Products/`. When one part of the site becomes large and separate (an admin back office), give it an **area**: `Areas/Admin/` with its own `Controllers/` and `Views/` (see [Controllers & Routing](/notes/dotnet-mvc/controllers-and-routing)).
+These notes recommend **keeping the template's type folders**, because MVC's conventions rely on them, and grouping **by feature inside them** as the app grows: `Services/Products/`, `Models/Products/`, `Views/Products/`. When one part of the site becomes large and separate (an admin back office), give it an **area**: `Areas/Admin/` with its own `Controllers/` and `Views/` (see [Pages & Routing](/notes/dotnet-mvc/pages-and-routing#group-a-section-of-the-site)).
 
 > **Tip:** Keep controllers thin. If a controller file grows past a screen or two, the logic probably belongs in a service.
 

@@ -2,6 +2,31 @@
 
 > **Remember:** Umbraco decides where **views** go: templates are `Views/<documentTypeAlias>.cshtml`, partials go in `Views/Partials/`, and block views in `Views/Partials/blocklist/Components/`. Your **C# code** is up to you: start with folders by type (`Controllers/`, `Models/`, `Services/`, `Composers/`, `NotificationHandlers/`, `Data/`), and move to feature folders as the site grows. Backoffice extensions go in `App_Plugins/`, schema files from uSync in `uSync/`, and tests in a separate project.
 
+## Cheat sheet
+
+| I want to add… | Put it in… | Explained in |
+|---|---|---|
+| A new kind of page | A document type (backoffice), then its template `Views/<alias>.cshtml` | [Content Modelling](/notes/umbraco/content-modelling) |
+| The header and footer every page shares | The layout, `Views/master.cshtml` | [Templates & Partials](/notes/umbraco/templates-and-partials) |
+| A piece of UI used on several pages | A partial view in `Views/Partials/` | [Templates & Partials](/notes/umbraco/templates-and-partials) |
+| A block editors can add to a page | An element type, plus `Views/Partials/blocklist/Components/<alias>.cshtml` | [Block Lists & Grids](/notes/umbraco/block-lists-and-grids) |
+| A form | A model in `Models/`, a surface controller in `Controllers/`, a form partial in `Views/Partials/` | [Forms & Validation](/notes/umbraco/forms-and-validation) |
+| Extra data or logic before a page renders | A render controller in `Controllers/` and a view model in `Models/` | [Route Hijacking & Custom Controllers](/notes/umbraco/route-hijacking-and-custom-controllers) |
+| Business rules | A service (interface + class) in `Services/` | [Composers, Services & Notifications](/notes/umbraco/composers-services-and-notifications) |
+| Registering services and handlers | A composer in `Composers/` | [Composers, Services & Notifications](/notes/umbraco/composers-services-and-notifications) |
+| Code that runs when content is saved or published | A handler in `NotificationHandlers/` | [Composers, Services & Notifications](/notes/umbraco/composers-services-and-notifications) |
+| Database code for your own tables | `Data/`: the `DbContext`, entities and `Migrations/` | [Custom Database Tables](/notes/umbraco/custom-database-tables) |
+| A JSON endpoint | An API controller in `Controllers/Api/` | [Querying Content](/notes/umbraco/querying-content) |
+| A helper property on a generated model | A `partial` class next to the generated file in `umbraco/models/` | [Models Builder](/notes/umbraco/models-builder) |
+| CSS, JavaScript and design images | `wwwroot/css/`, `wwwroot/js/`, `wwwroot/images/` | [Caching & Performance](/notes/umbraco/caching-and-performance) |
+| Photos and documents for pages | The **Media** section (stored in `wwwroot/media/` or cloud storage, not Git) | [Content, Media & Publishing](/notes/umbraco/content-media-and-publishing) |
+| A dashboard or custom property editor in the backoffice | `App_Plugins/<YourPackage>/` | [Extending the Backoffice](/notes/umbraco/extending-the-backoffice) |
+| A setting | `appsettings.json` (or `appsettings.{Environment}.json`); secrets in User Secrets or the host | [Configuration & Environments](/notes/umbraco/configuration-and-environments) |
+| Fixed text in templates ("Read more") | Dictionary items in the Translation section | [Multilingual Sites](/notes/umbraco/multilingual-sites) |
+| Tests | A separate `Northwind.Web.Tests` project | [Writing Unit Tests](/notes/testing/writing-unit-tests) |
+
+> **Gotcha:** Umbraco finds templates and block views **by name and folder**. A template must be `Views/<alias>.cshtml` and a block view `Views/Partials/blocklist/Components/<elementTypeAlias>.cshtml`. Move or rename one and the page fails, so leave views where Umbraco expects them.
+
 ## What the template creates
 
 `dotnet new umbraco -n Northwind.Web` (see [Getting Started](/notes/umbraco/getting-started)) gives you a small project. The first run adds the `umbraco/` folder:
@@ -95,31 +120,6 @@ Northwind.Web.Tests/
   Services/BookingServiceTests.cs     mirrors the site's folders
 ```
 
-## "I want to add…" → "put it in…"
-
-| I want to add… | Put it in… | Explained in |
-|---|---|---|
-| A new kind of page | A document type (backoffice), then its template `Views/<alias>.cshtml` | [Document Types & Data Types](/notes/umbraco/document-types-and-data-types) |
-| The header and footer every page shares | The layout, `Views/master.cshtml` | [Razor Templates & Views](/notes/umbraco/razor-templates-and-views) |
-| A piece of UI used on several pages | A partial view in `Views/Partials/` | [Razor Templates & Views](/notes/umbraco/razor-templates-and-views) |
-| A block editors can add to a page | An element type, plus `Views/Partials/blocklist/Components/<alias>.cshtml` | [Block List & Block Grid](/notes/umbraco/block-list-and-block-grid) |
-| A form | A model in `Models/`, a surface controller in `Controllers/`, a form partial in `Views/Partials/` | [Surface Controllers & Forms](/notes/umbraco/surface-controllers-and-forms) |
-| Extra data or logic before a page renders | A render controller in `Controllers/` and a view model in `Models/` | [Route Hijacking & Custom Controllers](/notes/umbraco/route-hijacking-and-custom-controllers) |
-| Business rules | A service (interface + class) in `Services/` | [Composers, Services & Notifications](/notes/umbraco/composers-services-and-notifications) |
-| Registering services and handlers | A composer in `Composers/` | [Composers, Services & Notifications](/notes/umbraco/composers-services-and-notifications) |
-| Code that runs when content is saved or published | A handler in `NotificationHandlers/` | [Composers, Services & Notifications](/notes/umbraco/composers-services-and-notifications) |
-| Database code for your own tables | `Data/`: the `DbContext`, entities and `Migrations/` | [Custom Database Tables](/notes/umbraco/custom-database-tables) |
-| A JSON endpoint | An API controller in `Controllers/Api/` | [Querying Published Content](/notes/umbraco/querying-published-content) |
-| A helper property on a generated model | A `partial` class next to the generated file in `umbraco/models/` | [Models Builder](/notes/umbraco/models-builder) |
-| CSS, JavaScript and design images | `wwwroot/css/`, `wwwroot/js/`, `wwwroot/images/` | [Performance, Caching & Security](/notes/umbraco/performance-caching-and-security) |
-| Photos and documents for pages | The **Media** section (stored in `wwwroot/media/` or cloud storage, not Git) | [Content, Media & Publishing](/notes/umbraco/content-media-and-publishing) |
-| A dashboard or custom property editor in the backoffice | `App_Plugins/<YourPackage>/` | [Extending the Backoffice](/notes/umbraco/extending-the-backoffice) |
-| A setting | `appsettings.json` (or `appsettings.{Environment}.json`); secrets in User Secrets or the host | [Deployment & Environments](/notes/umbraco/deployment-and-environments) |
-| Fixed text in templates ("Read more") | Dictionary items in the Translation section | [Multilingual Sites](/notes/umbraco/multilingual-sites) |
-| Tests | A separate `Northwind.Web.Tests` project | [Writing Unit Tests](/notes/testing/writing-unit-tests) |
-
-> **Gotcha:** Umbraco finds templates and block views **by name and folder**. A template must be `Views/<alias>.cshtml` and a block view `Views/Partials/blocklist/Components/<elementTypeAlias>.cshtml`. Move or rename one and the page fails, so leave views where Umbraco expects them.
-
 ## Things in the database, not in folders
 
 Some of the site lives in the database rather than in files, which surprises developers new to a CMS:
@@ -130,7 +130,7 @@ Some of the site lives in the database rather than in files, which surprises dev
 | Templates | Both: a file in `Views/` and a database record | The file is committed; uSync handles the record |
 | Content and media items | The database (media files on disk or in cloud storage) | Not in Git: editors create them in production |
 
-[Deployment & Environments](/notes/umbraco/deployment-and-environments) explains why schema moves up through Git and content moves down from production.
+[Build & Deploy](/notes/umbraco/build-and-deploy) explains why schema moves up through Git and content moves down from production.
 
 ## Type folders or feature folders?
 

@@ -251,7 +251,7 @@ Functions **can't** change data, use `TRY…CATCH` or call procedures, and must 
 
 ## Calling from applications
 
-From .NET use EF Core `FromSql` / `ExecuteSql`, Dapper with `CommandType.StoredProcedure`, or ADO.NET `SqlCommand` — see [Calling Stored Procedures](/notes/dotnet-api/calling-stored-procedures) in the .NET notes.
+From .NET use EF Core `FromSql` / `ExecuteSql`, Dapper with `CommandType.StoredProcedure`, or ADO.NET `SqlCommand` — see [Stored Procedures (.NET API)](/notes/dotnet-api/stored-procedures) in the .NET notes.
 
 ## Quick recap
 

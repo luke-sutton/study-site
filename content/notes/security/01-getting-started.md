@@ -159,7 +159,7 @@ Your **attack surface** is every way in: every URL, form, API endpoint, file upl
 | [Logging, Monitoring & Incident Response](/notes/security/logging-monitoring-and-incident-response) | Spotting attacks and knowing what to do when something goes wrong |
 | [Interview Questions](/notes/security/interview-questions) | Common security questions and short answers |
 
-> **Note:** Web Fundamentals has a one-page overview in [Web Security](/notes/web-fundamentals/web-security), and the framework details live in [.NET API](/notes/dotnet-api/security-and-authentication) and [.NET MVC](/notes/dotnet-mvc/security-and-authentication) Security & Authentication pages and [Vue Security & Authentication](/notes/vue/security-and-authentication).
+> **Note:** Web Fundamentals has a one-page overview in [Web Security](/notes/web-fundamentals/web-security), and the framework details live in [.NET API Sign-in & Security](/notes/dotnet-api/sign-in-and-security) and [.NET MVC Sign-in & Security](/notes/dotnet-mvc/sign-in-and-security) pages and [Vue Sign-in & Security](/notes/vue/sign-in-and-security).
 
 ## Quick recap
 

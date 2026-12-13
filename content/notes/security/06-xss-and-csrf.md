@@ -134,7 +134,7 @@ Frameworks build these in: ASP.NET Core MVC and Razor Pages add anti-forgery tok
 It depends on **how the API authenticates**:
 
 - **Bearer tokens in an `Authorization` header**: the browser never adds these automatically, so a forged request has no token. CSRF isn't a risk (but XSS can steal the token instead).
-- **Cookies** (common for SPAs on the same site): CSRF **is** a risk. Use `SameSite` cookies plus an anti-forgery token or a custom header the attacker's form can't set (see [Vue Security & Authentication](/notes/vue/security-and-authentication)).
+- **Cookies** (common for SPAs on the same site): CSRF **is** a risk. Use `SameSite` cookies plus an anti-forgery token or a custom header the attacker's form can't set (see [Vue Sign-in & Security](/notes/vue/sign-in-and-security)).
 
 > **Note:** CORS doesn't stop CSRF. CORS controls whether a script on another site can **read** your response; a simple form `POST` is still **sent**.
 

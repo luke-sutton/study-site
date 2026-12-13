@@ -76,7 +76,7 @@ Decide **how long** each kind of data is kept, write it down, and **automate** i
 | Invoices | 6 years, then delete |
 | CVs from job applicants | 6 months after the role is filled |
 
-A nightly [background job](/notes/dotnet-api/background-services) that deletes or anonymises expired data is the usual way to enforce it.
+A nightly [background job](/notes/dotnet-api/background-jobs-files-and-email) that deletes or anonymises expired data is the usual way to enforce it.
 
 ## Audit trails
 

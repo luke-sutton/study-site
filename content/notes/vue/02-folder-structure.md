@@ -2,6 +2,27 @@
 
 > **Remember:** `npm create vue@latest` gives you `src/` with `views/` (pages), `components/` (reusable UI), `router/`, `stores/` and `assets/`. As the app grows, add `composables/`, `api/` (every HTTP call), `services/` (plain TypeScript rules) and `types/`. Keep tests next to the code they test, and once the app has several features, group feature code into **feature folders**.
 
+## Cheat sheet
+
+| I want to add… | Put it in… |
+|---|---|
+| A new page (something with its own URL) | `src/views/RoomDetailView.vue`, plus a route in `src/router/index.ts` |
+| A piece of UI used on several pages | `src/components/RoomCard.vue` |
+| A page layout (header, sidebar, footer) shared by several pages | `src/layouts/DefaultLayout.vue` |
+| A piece of UI only one page uses | Next to that page in a feature folder, or `src/components/` named after its parent (`RoomDetailHeader.vue`) |
+| State several pages share (the signed-in user, my bookings) | A Pinia store in `src/stores/` |
+| Logic with refs or lifecycle hooks that several components reuse | A composable in `src/composables/useSomething.ts` |
+| Business rules (calculations, checks, formatting) | Plain functions in `src/services/` |
+| Database code | Nowhere in the front end: it calls your API, so put the call in `src/api/` |
+| A type used in several files | `src/types/` |
+| A setting that changes per environment (the API URL) | `.env.development` / `.env.production`, read once in `src/config.ts` |
+| CSS, images or fonts your code imports | `src/assets/` |
+| A file that must keep its exact name and URL (`favicon.ico`, `robots.txt`) | `public/` |
+| A route guard (must be signed in) | `src/router/index.ts` |
+| A global error handler or a plugin | `src/main.ts` |
+| A unit or component test | Next to the file it tests: `RoomCard.spec.ts` |
+| An end-to-end test | `e2e/` |
+
 ## A realistic small app
 
 Here's **RoomBook**, a small meeting-room booking app, built with TypeScript, Vue Router, Pinia and Vitest. Each line says what goes there:
@@ -37,6 +58,9 @@ roombook/
       RoomListView.vue
       RoomDetailView.vue
       NotFoundView.vue
+    layouts/                 page frames: header, nav, footer around <RouterView />
+      DefaultLayout.vue
+      AdminLayout.vue
     router/
       index.ts               the routes and navigation guards
     stores/                  Pinia stores: state that several pages share
@@ -89,27 +113,7 @@ resolve: {
 import RoomCard from '@/components/RoomCard.vue'   // instead of '../../components/RoomCard.vue'
 ```
 
-## I want to add… → put it in…
-
-| I want to add… | Put it in… |
-|---|---|
-| A new page (something with its own URL) | `src/views/RoomDetailView.vue`, plus a route in `src/router/index.ts` |
-| A piece of UI used on several pages | `src/components/RoomCard.vue` |
-| A piece of UI only one page uses | Next to that page in a feature folder, or `src/components/` named after its parent (`RoomDetailHeader.vue`) |
-| State several pages share (the signed-in user, my bookings) | A Pinia store in `src/stores/` |
-| Logic with refs or lifecycle hooks that several components reuse | A composable in `src/composables/useSomething.ts` |
-| Business rules (calculations, checks, formatting) | Plain functions in `src/services/` |
-| Database code | Nowhere in the front end: it calls your API, so put the call in `src/api/` |
-| A type used in several files | `src/types/` |
-| A setting that changes per environment (the API URL) | `.env.development` / `.env.production`, read once in `src/config.ts` |
-| CSS, images or fonts your code imports | `src/assets/` |
-| A file that must keep its exact name and URL (`favicon.ico`, `robots.txt`) | `public/` |
-| A route guard (must be signed in) | `src/router/index.ts` |
-| A global error handler or a plugin | `src/main.ts` |
-| A unit or component test | Next to the file it tests: `RoomCard.spec.ts` |
-| An end-to-end test | `e2e/` |
-
-### Business rules and data access
+## Business rules and data access
 
 A browser can't safely talk to a database: anyone could read the connection string. So in a Vue app, "data access" means **calling your API**, and all of it goes in `src/api/`. Components and stores call `getRooms()`; they never build URLs or headers themselves.
 
@@ -129,7 +133,7 @@ export function overlaps(a: TimeSlot, b: TimeSlot): boolean {
 
 Some teams call this folder `utils/` or `lib/`; the name matters less than keeping Vue out of it.
 
-### `src/assets/` or `public/`?
+## `src/assets/` or `public/`?
 
 | | `src/assets/` | `public/` |
 |---|---|---|
@@ -196,17 +200,16 @@ These follow the official Vue style guide and what `create-vue` generates:
 
 ## Where each part is explained
 
-| Folder | Page |
+| Folder or file | Page |
 |---|---|
-| `components/` | [Components](/notes/vue/components), [Slots & Provide/Inject](/notes/vue/slots-and-provide-inject) |
+| `views/`, `router/` | [Pages & Routing](/notes/vue/pages-and-routing) |
+| `components/` | [Components](/notes/vue/components), [Layouts](/notes/vue/layouts) |
+| `stores/` | [Pinia Stores](/notes/vue/pinia-stores) |
 | `composables/` | [Composables](/notes/vue/composables) |
-| `router/`, `views/` | [Vue Router](/notes/vue/vue-router) |
-| `stores/` | [Pinia](/notes/vue/pinia) |
-| `vite.config.ts`, linting | [Tooling & Performance](/notes/vue/tooling-and-performance) |
-| `api/` | [APIs & Real-time](/notes/vue/apis-and-real-time) |
-| `.env` files, `config.ts` | [Environment Variables & Configuration](/notes/vue/environment-variables-and-configuration) |
+| `.env` files, `config.ts` | [Configuration & Environments](/notes/vue/configuration-and-environments) |
+| `api/` | [Calling APIs](/notes/vue/calling-apis) |
 | `*.spec.ts`, `e2e/` | [Testing](/notes/vue/testing) |
-| `public/`, `dist/` | [Deployment & DevOps](/notes/vue/deployment-and-devops) |
+| `public/`, `dist/` | [Build & Deploy](/notes/vue/build-and-deploy) |
 
 ## Quick recap
 

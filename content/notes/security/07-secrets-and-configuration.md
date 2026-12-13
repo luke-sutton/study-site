@@ -96,7 +96,7 @@ Where the value comes from depends on where the code runs:
 | A server or container | Environment variables set by the platform (App Service settings, Kubernetes Secrets, Docker secrets) |
 | Larger systems | A **vault**: Azure Key Vault, AWS Secrets Manager, Google Secret Manager, HashiCorp Vault |
 
-See [Environment Variables & PATH](/notes/command-line/environment-variables-and-path) for how environment variables work, and [Configuration & Environment Variables](/notes/dotnet-api/configuration-and-environment-variables) for ASP.NET Core.
+See [Environment Variables & PATH](/notes/command-line/environment-variables-and-path) for how environment variables work, and [Configuration & Environments](/notes/dotnet-api/configuration-and-environments) for ASP.NET Core.
 
 ### Why a vault?
 
@@ -138,7 +138,7 @@ If the front end needs a secret service (sending email, calling an AI API, a pay
 Browser ──▶ your API (holds the secret, checks the user, limits usage) ──▶ third-party service
 ```
 
-Your API also lets you add rate limits and permission checks, so nobody can use **your** key for **their** purposes. See [Environment Variables & Configuration](/notes/vue/environment-variables-and-configuration) in Vue.
+Your API also lets you add rate limits and permission checks, so nobody can use **your** key for **their** purposes. See [Configuration & Environments](/notes/vue/configuration-and-environments) in Vue.
 
 ## Secure configuration in general
 

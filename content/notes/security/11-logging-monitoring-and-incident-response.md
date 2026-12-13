@@ -21,7 +21,7 @@ Log events that help you spot and investigate attacks:
 | Rate-limit and lockout triggers | IP, account |
 | Application errors (5xx) | error type, a reference ID, the request's trace ID |
 
-Each entry needs **who** (user ID), **what**, **when** (UTC timestamp), **where from** (IP, device) and a **correlation/trace ID** to tie it to the rest of the request. Use structured logs (see [Logging](/notes/dotnet-api/logging) in .NET).
+Each entry needs **who** (user ID), **what**, **when** (UTC timestamp), **where from** (IP, device) and a **correlation/trace ID** to tie it to the rest of the request. Use structured logs (see [Errors & Logging](/notes/dotnet-api/errors-and-logging) in .NET).
 
 ## What never to log
 

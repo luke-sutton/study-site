@@ -96,7 +96,7 @@ WHERE session_id > 50;
 
 ## Migrations
 
-Change schemas with versioned scripts kept in source control: **EF Core migrations**, DbUp, Flyway or SQL Server Data Tools (`.sqlproj` / DACPAC). Never make changes by hand in production. See [Entity Framework Core](/notes/dotnet-api/entity-framework-core).
+Change schemas with versioned scripts kept in source control: **EF Core migrations**, DbUp, Flyway or SQL Server Data Tools (`.sqlproj` / DACPAC). Never make changes by hand in production. See [Database with EF Core](/notes/dotnet-api/database-with-ef-core).
 
 ## Quick recap
 

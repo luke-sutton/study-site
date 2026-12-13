@@ -2,6 +2,23 @@
 
 > **Remember:** The `webapi` template gives you one `Program.cs` and a few settings files. As the API grows, keep `Program.cs` short and group code by **feature**: each feature folder holds its **endpoints**, **DTOs** and **service**, with the **DbContext** and entities in `Data/`, shared plumbing (middleware, error handlers, email) in `Infrastructure/`, and tests in a separate `ShopApi.Tests` project. One public type per file, named after the class.
 
+## Cheat sheet
+
+| I want to add… | Put it in… | Explained in |
+|---|---|---|
+| A new endpoint for an existing feature | That feature's `…Endpoints.cs`, or its controller | [Endpoints & Routing](/notes/dotnet-api/endpoints-and-routing) |
+| A whole new area of the API (e.g. reviews) | A new `Features/Reviews/` folder, plus one `app.MapReviewEndpoints()` line in `Program.cs` (controllers: a `ReviewsController` there, found automatically) | [Endpoints & Routing](/notes/dotnet-api/endpoints-and-routing#move-endpoints-into-their-own-file) |
+| The shape of a request or response body | A DTO record in the feature's `…Dtos.cs` | [Input Validation](/notes/dotnet-api/input-validation) |
+| Business rules ("orders over £200 get free delivery") | The feature's service class | [Services & Dependency Injection](/notes/dotnet-api/services-and-dependency-injection) |
+| A new database table | An entity in `Data/Entities/`, a `DbSet` in `ShopDb`, then a migration | [Database with EF Core](/notes/dotnet-api/database-with-ef-core) |
+| A setting (URL, limit, feature switch) | `appsettings.json` + an options class in the feature | [Configuration & Environments](/notes/dotnet-api/configuration-and-environments) |
+| A secret (password, API key) | User Secrets locally; environment variables or a vault in production. **Never** a file in the project | [Configuration & Environments](/notes/dotnet-api/configuration-and-environments) |
+| Something every request goes through | `Infrastructure/Middleware/` | [Middleware](/notes/dotnet-api/middleware) |
+| Code that calls another API, sends email or stores files | `Infrastructure/`, behind an interface | [Background Jobs, Files & Email](/notes/dotnet-api/background-jobs-files-and-email), [Calling Other APIs](/notes/dotnet-api/calling-other-apis) |
+| Work that runs in the background | A `BackgroundService` in the feature, or `Infrastructure/` if it's shared | [Background Jobs, Files & Email](/notes/dotnet-api/background-jobs-files-and-email) |
+| Static files (rare for an API) | `wwwroot/` | |
+| Tests | The `ShopApi.Tests` project, mirroring the app's folders | [Testing](/notes/dotnet-api/testing) |
+
 ## What the template creates
 
 `dotnet new webapi -o ShopApi` (see [Getting Started](/notes/dotnet-api/getting-started)) creates the bare minimum:
@@ -99,23 +116,6 @@ public static class ProductServices
         services.AddScoped<ProductService>();
 }
 ```
-
-## I want to add… → put it in…
-
-| I want to add… | Put it in… | Explained in |
-|---|---|---|
-| A new endpoint for an existing feature | That feature's `…Endpoints.cs` (or controller) | [Minimal APIs](/notes/dotnet-api/minimal-apis), [Controller APIs](/notes/dotnet-api/controller-apis) |
-| A whole new area of the API (e.g. reviews) | A new `Features/Reviews/` folder, plus one `app.MapReviewEndpoints()` line in `Program.cs` | [Minimal APIs](/notes/dotnet-api/minimal-apis) |
-| The shape of a request or response body | A DTO record in the feature's `…Dtos.cs` | [Input Validation](/notes/dotnet-api/input-validation) |
-| Business rules ("orders over £200 get free delivery") | The feature's service class | [Dependency Injection & Middleware](/notes/dotnet-api/dependency-injection-and-middleware) |
-| A new database table | An entity in `Data/Entities/`, a `DbSet` in `ShopDb`, then a migration | [Entity Framework Core](/notes/dotnet-api/entity-framework-core) |
-| A setting (URL, limit, feature switch) | `appsettings.json` + an options class in the feature | [Configuration & Environment Variables](/notes/dotnet-api/configuration-and-environment-variables) |
-| A secret (password, API key) | User Secrets locally; environment variables or a vault in production. **Never** a file in the project | [Configuration & Environment Variables](/notes/dotnet-api/configuration-and-environment-variables) |
-| Something every request goes through | `Infrastructure/Middleware/` | [Dependency Injection & Middleware](/notes/dotnet-api/dependency-injection-and-middleware) |
-| Code that calls another API, sends email or stores files | `Infrastructure/`, behind an interface | [Files & Email](/notes/dotnet-api/files-and-email), [APIs & Real-time](/notes/dotnet-api/apis-and-real-time) |
-| Work that runs in the background | A `BackgroundService` in the feature, or `Infrastructure/` if it's shared | [Background Services](/notes/dotnet-api/background-services) |
-| Static files (rare for an API) | `wwwroot/` | |
-| Tests | The `ShopApi.Tests` project, mirroring the app's folders | [Testing](/notes/dotnet-api/testing) |
 
 ## Feature folders or type folders?
 
