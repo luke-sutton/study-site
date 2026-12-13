@@ -39,6 +39,18 @@ monthly_subscription_price = 9.99
 - Negative booleans make double negatives: `if (!isNotValid)`. Prefer `isValid`.
 - Don't reuse a name for something different later in the same function.
 
+## Don't reuse built-in names
+
+In Python, `list`, `dict`, `str`, `id`, `sum`, `max`, `input` and `type` are **built-in** functions, not reserved words, so Python lets you use them as variable names. But the variable then **shadows** (hides) the built-in for the rest of that scope:
+
+```python
+list = [3, 1, 2]          # "list" now means this list
+print(sorted(list))       # [1, 2, 3]
+names = list("abc")       # TypeError: 'list' object is not callable
+```
+
+The error appears far from the line that caused it, which makes it confusing. Pick a name that says what the list **holds** instead: `scores`, `names`, `order_ids`. Linters such as Ruff (rule `A001`) and Pylint warn about this.
+
 ## Follow each language's conventions
 
 | | Variables and functions | Classes and types | Constants |
@@ -57,3 +69,4 @@ Every modern editor can **rename** a variable, function or class everywhere it's
 - Put units in names; replace magic numbers with named constants.
 - Short names for short scopes, full names for long ones.
 - Be consistent, follow the language's style, and rename freely.
+- Don't name variables after built-ins such as Python's `list` or `sum`: they hide the built-in.

@@ -52,6 +52,18 @@ When you switch to `flex-direction: column`, `justify-content` controls **vertic
 
 > **Gotcha:** Flex items have `min-width: auto`, so long words or wide children can overflow. Add `min-width: 0` to the item to let it shrink.
 
+### Changing the order
+
+`order` moves an item visually: items are laid out from the lowest `order` to the highest (the default is `0`, so `order: -1` moves an item to the front).
+
+```css
+.featured { order: -1; }   /* shown first */
+```
+
+It changes **only what you see**. The DOM order stays the same, and that's the order the **Tab key** and **screen readers** follow. If the visual order and the DOM order differ, keyboard focus jumps around the page and screen-reader users hear the content in a different order from sighted users. Grid placement (`grid-row`, `grid-area`) has the same risk.
+
+> **Warning:** Use `order` for small visual tweaks only. If the order matters, change it in the HTML.
+
 ## Perfect centring
 
 ```css
@@ -80,3 +92,4 @@ When you switch to `flex-direction: column`, `justify-content` controls **vertic
 - `justify-content` (main), `align-items` (cross), `gap`, `flex-wrap`.
 - `flex: 1` shares space; `flex: 0 0 250px` fixes a size; `margin-left: auto` pushes right.
 - `min-width: 0` stops long content overflowing.
+- `order` changes visual order only; focus and screen readers follow the DOM.

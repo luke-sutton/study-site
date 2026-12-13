@@ -58,6 +58,15 @@ Reviewers find far more problems in a 100-line change than in a 1,000-line one. 
 - Split large features: first the database change, then the API, then the UI, each behind a feature flag if needed.
 - Do pure renames and moves in a **separate** PR, so the real change isn't hidden among hundreds of trivial lines.
 
+### When a big PR can't be split
+
+Sometimes a large change genuinely has to land in one go (a framework upgrade, generated code, a change that only works all together). Don't skim it and approve; review it in a planned way:
+
+1. **Big picture first:** read the description, then skim the list of files to see which parts matter and which are mechanical (renames, generated files, lock files).
+2. Ask the author for a **walkthrough** (a short call, or a comment saying "start with these three files").
+3. Review **file by file** or commit by commit, spending your time on the logic, not the mechanical parts.
+4. Take **breaks**, and say if you've only reviewed part of it, so nobody assumes the whole thing was checked.
+
 ## The author's job
 
 A good review starts with a good pull request:
@@ -92,6 +101,10 @@ I wasn't sure whether the discount applies before or after VAT; I've done it bef
 5. **Decide:** approve, approve with small suggestions, or request changes.
 6. **Be quick.** Waiting days for a review blocks your teammates. Many teams aim to respond within one working day.
 
+### Everyone's code gets a real review
+
+Review a senior developer's or team lead's PR as carefully as anyone else's. Experienced people make mistakes too (often in a hurry, or in code they know too well to read closely), and a rubber-stamp approval means nobody checked it. Juniors reviewing seniors also learn the codebase fastest. Asking "why did you do it this way?" is a perfectly good review comment.
+
 ## What this topic covers
 
 | Page | You'll learn |
@@ -114,4 +127,6 @@ This topic builds on [Clean Code & Refactoring](/notes/clean-code) (how to **wri
 - Review in order: correctness, security, design, readability, tests, then style.
 - Let formatters, linters, tests and scanners handle the small stuff automatically.
 - Keep pull requests small and focused, with a clear description; review your own diff first.
+- A big PR that can't be split: big picture first, a walkthrough from the author, then file by file.
 - Reviewers: understand the goal, look at the big picture, comment kindly, respond quickly.
+- Everyone's code gets a real review, seniors' included.

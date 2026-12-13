@@ -211,6 +211,38 @@ catch (ArgumentException e)
 
 > **Tip:** The safest design is to never use the user's file name at all. Save uploads under a **generated** name (a GUID), keep the original name in the database for display, and look files up by ID.
 
+## Insecure deserialisation
+
+**Deserialising** turns bytes or text back into objects. Some formats let the **data choose which types to create** and which code runs while it's rebuilt, so data from a user can become instructions, just like injection.
+
+Python's `pickle` is the classic example: unpickling can call any function the person who made the data chose.
+
+```python
+import json
+import pickle
+
+
+class Evil:
+    def __reduce__(self):                                    # 1. tells pickle how to rebuild the object...
+        return (print, ("This ran during pickle.loads!",))   # ...an attacker picks any function
+
+
+data = pickle.dumps(Evil())    # the attacker sends these bytes
+pickle.loads(data)             # ✗ prints: This ran during pickle.loads!
+
+# ✓ JSON only ever gives back plain data: dicts, lists, strings, numbers
+order = json.loads('{"id": 42, "qty": 2}')
+print(order["qty"])            # 2
+```
+
+An attacker would call `os.system` instead of `print`. The same risk exists elsewhere: .NET's old `BinaryFormatter`, Newtonsoft.Json with `TypeNameHandling` turned on (the JSON names a .NET type to create), and Java's built-in serialisation.
+
+The fix:
+
+- Never use `pickle`, `BinaryFormatter` or similar on data from outside your app (requests, cookies, uploaded files, queues other systems write to).
+- Use **JSON** and deserialise into a **fixed, simple type** (a DTO) that you chose, then validate it.
+- If you must trust serialised data you produced yourself (for example in a cookie), **sign** it so you can tell it hasn't been changed.
+
 ## Other kinds of injection
 
 | Kind | Interpreted by | Defence |
@@ -237,4 +269,5 @@ When reading or reviewing code, look for **input being joined into a string** th
 - Map choices like sort columns to a fixed list; parameters only hold values.
 - Run programs with argument lists, not a shell; better, use a library.
 - Resolve paths and check they stay inside the folder; prefer generated file names.
+- Never `pickle.loads` (or similar) untrusted data; deserialise JSON into a fixed DTO.
 - Look for string-building near anything that interprets text, and functions named `Raw`, `Unsafe`, `exec` or `eval`.

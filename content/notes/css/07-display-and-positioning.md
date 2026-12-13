@@ -18,6 +18,19 @@ Without any layout CSS, block boxes stack top to bottom and inline boxes flow le
 | `none` | Removed from layout and the accessibility tree |
 | `contents` | The box disappears; its children act as if they were its parent's children |
 
+### The gap under an image
+
+An `<img>` is **inline** by default, so it sits on the text **baseline** like a letter. The line keeps a little space below the baseline for descenders (the tails of g, p and y), which shows up as a few pixels of gap under the image.
+
+```css
+img {
+  display: block;          /* no longer part of a line of text */
+  /* or: vertical-align: middle; to keep it inline */
+}
+```
+
+Many CSS resets include `img { display: block; max-width: 100%; }` for this reason.
+
 ### Hiding things
 
 | Technique | Takes up space? | Clickable? | Read by screen readers? |
@@ -65,6 +78,7 @@ A **stacking context** is created by (among others):
 ## Quick recap
 
 - Block stacks, inline flows; inline ignores width/height; `inline-block` doesn't.
+- The gap under an image is space for descenders; `display: block` removes it.
 - `display: none` removes; `visibility: hidden` keeps the space; `.visually-hidden` keeps it for screen readers.
 - `relative` nudges and anchors; `absolute` uses the nearest positioned ancestor; `fixed` the viewport; `sticky` needs `top`.
 - `z-index` needs a positioned (or flex/grid) element; `opacity`/`transform` create stacking contexts.

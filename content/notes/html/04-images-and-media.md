@@ -55,7 +55,16 @@ Image formats: **AVIF/WebP** (modern, small), **JPEG** (photos), **PNG** (transp
 ```
 
 - Provide **captions** (`<track>`) for accessibility.
-- Autoplay only works when `muted`: `<video autoplay muted loop playsinline>`.
+
+### Autoplaying video
+
+Browsers block video that starts playing **with sound**, so `autoplay` only works when the video is also `muted`. On iPhones, add `playsinline` too, or the video tries to open full screen instead of playing in the page.
+
+```html
+<video autoplay muted loop playsinline src="hero.mp4"></video>
+```
+
+Use autoplay for silent background clips only, and give longer videos `controls` so people can pause them.
 
 ## iframes
 

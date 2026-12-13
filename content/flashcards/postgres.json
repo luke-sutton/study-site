@@ -54,5 +54,7 @@
   {"front": "What does `ON DELETE CASCADE` do on a foreign key?", "back": "Deleting the parent row also deletes its child rows. The default (`NO ACTION`) makes the delete fail instead.", "note": "keys-relationships-normalisation"},
   {"front": "What does ACID stand for?", "back": "Atomicity (all or nothing), Consistency (constraints hold), Isolation (transactions don't see each other's partial work), Durability (committed data survives a crash).", "note": "transactions-and-concurrency"},
   {"front": "What is the Postgres equivalent of T-SQL's `TOP (10)`, `ISNULL` and `OUTPUT inserted.Id`?", "back": "`LIMIT 10`, `COALESCE` and `RETURNING id`.", "note": "coming-from-sql-server"},
-  {"front": "How do you return the top 3 rows per group?", "back": "Number rows with `row_number() OVER (PARTITION BY group ORDER BY …)` in a CTE, then filter `WHERE rn <= 3`.", "note": "ctes-and-window-functions"}
+  {"front": "How do you return the top 3 rows per group?", "back": "Number rows with `row_number() OVER (PARTITION BY group ORDER BY …)` in a CTE, then filter `WHERE rn <= 3`.", "note": "ctes-and-window-functions"},
+  {"front": "In `UPDATE … FROM`, what happens if a target row matches several source rows?", "back": "It's updated only once, using just one of the matches (you can't tell which). Aggregate the source first, e.g. `SUM` per product.", "note": "inserting-updating-deleting"},
+  {"front": "In PL/pgSQL, what does `SELECT … INTO v_x` do when no row is found?", "back": "Sets `v_x` to `NULL` and carries on, with no error. Check `FOUND` afterwards, or use `INTO STRICT` to raise an error.", "note": "stored-procedures-and-functions"}
 ]

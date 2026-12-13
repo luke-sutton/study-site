@@ -67,5 +67,7 @@
   { "front": "What is log injection?", "back": "Putting a newline in input so a forged line appears in the logs. Remove control characters, or use structured logging.", "note": "logging-monitoring-and-incident-response" },
   { "front": "What are the main steps of incident response?", "back": "Detect, contain, eradicate (rotate secrets), recover, notify, and learn (a blameless review).", "note": "logging-monitoring-and-incident-response" },
   { "front": "What should users see when something fails?", "back": "A generic message with a reference (trace ID). Stack traces and SQL errors go only in the logs.", "note": "logging-monitoring-and-incident-response" },
-  { "front": "What status code does rate limiting return?", "back": "**429 Too Many Requests**, with a `Retry-After` header.", "note": "logging-monitoring-and-incident-response" }
+  { "front": "What status code does rate limiting return?", "back": "**429 Too Many Requests**, with a `Retry-After` header.", "note": "logging-monitoring-and-incident-response" },
+  { "front": "Why is calling `pickle.loads()` on data from a request dangerous?", "back": "Unpickling can run any function chosen by whoever made the data (insecure deserialisation). Use JSON into a fixed DTO instead.", "note": "injection-attacks" },
+  { "front": "Why shouldn't API keys or tokens go in a URL?", "back": "URLs end up in server logs, browser history and the `Referer` header. Send secrets in a header or a request body.", "note": "secrets-and-configuration" }
 ]

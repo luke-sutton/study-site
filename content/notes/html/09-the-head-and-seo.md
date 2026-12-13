@@ -50,7 +50,7 @@ Search engines read your HTML. Help them:
 - Real links (`<a href>`) so crawlers can follow them.
 - `<link rel="canonical">` when the same content lives at several URLs.
 - `robots.txt` (what crawlers may visit) and `sitemap.xml` (what exists).
-- `<meta name="robots" content="noindex">` to keep a page out of results.
+- `<meta name="robots" content="noindex">` to keep a page out of results (see below).
 - **Structured data** (JSON-LD with schema.org) for rich results:
 
 ```html
@@ -60,6 +60,16 @@ Search engines read your HTML. Help them:
 ```
 
 - Fast, mobile-friendly, HTTPS pages rank better (Core Web Vitals).
+
+### Keeping a page out of search results
+
+Put this in the `<head>` of a page that shouldn't appear in search results, such as a thank-you page, a search results page or a test copy of the site:
+
+```html
+<meta name="robots" content="noindex" />
+```
+
+Crawlers may still visit the page, but they leave it out of results. This is different from `robots.txt`, which stops crawlers **visiting** URLs. Don't block a `noindex` page in `robots.txt` too: the crawler would never fetch it, so it would never see the `noindex`.
 
 ## Quick recap
 

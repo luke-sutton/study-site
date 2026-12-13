@@ -29,6 +29,48 @@ Line-level issues (names, nesting) are cheap to fix at any time. **Design** issu
 | **Testability** | Can the important logic be tested without a database, a browser or the real clock? |
 | **Operations** | Can we tell from logs and metrics if it's working in production? Can we roll it back? |
 
+## Fixing an N+1 query
+
+The most common performance finding in a review is a **query inside a loop**. One query loads a list, then the loop runs **one more query per item**: N + 1 queries in total.
+
+```js
+const orders = await db.query('SELECT * FROM orders')            // 1 query
+for (const order of orders) {
+  order.customer = await db.query(                               // + 1 per order
+    'SELECT * FROM customers WHERE id = $1', [order.customer_id])
+}
+// 200 orders → 201 queries
+```
+
+It's fast with 5 test rows and slow with 5,000 real ones. Suggest loading the related rows **in one go**, either with a join:
+
+```sql
+SELECT o.*, c.name AS customer_name
+FROM orders o
+JOIN customers c ON c.id = o.customer_id;
+```
+
+or with a second query that fetches all the customers at once, matched up in code:
+
+```sql
+SELECT * FROM customers WHERE id IN (3, 7, 12);   -- every customer_id from the orders
+```
+
+Either way it's **2 queries at most**, however many orders there are. ORMs have a built-in way to do this: EF Core's `Include`, Django's `select_related` / `prefetch_related`, Prisma's `include`. An ORM can also hide an N+1: touching `order.Customer` inside a loop can quietly run a query each time.
+
+## Database changes in safe steps
+
+The running app and the database change at **different moments**: the migration runs, then the new code rolls out (and the old code may keep running for a while, or be rolled back). So a change that removes or renames something the old code uses breaks the app in between.
+
+Renaming a column (`name` → `full_name`) safely takes several small deployments (often called **expand and contract**):
+
+1. **Expand:** add the new `full_name` column, and copy the existing data across.
+2. Deploy code that **writes to both** columns and reads the new one.
+3. Check everything works, with nothing still reading `name`.
+4. **Contract:** in a later deployment, drop the old `name` column.
+
+In a review, look hard at migrations that **drop**, **rename** or change the type of a column or table: ask "what happens to the code that's running while this deploys?" and "can we roll this back?" Dropping a column also deletes its data for good, so check a backup exists.
+
 ## Separation of concerns: a common review finding
 
 A very common design problem is **one place doing everything**. Here's an endpoint that validates input, calculates a price, talks to the database, charges a card and sends an email, all in one handler:
@@ -176,6 +218,8 @@ If the new way really **is** better, that's a team conversation: agree on it, th
 
 - Zoom out before reading line by line; design problems get more expensive every day.
 - Ask about responsibilities, location, dependencies, consistency, coupling, simplicity, data, failure, performance, security, testability and operations.
+- Fix an N+1 query (a query inside a loop) with a join or one `WHERE id IN (…)` query.
+- Rename or drop columns in safe steps (expand, then contract), so running code never breaks.
 - Watch for one handler or component doing everything; suggest splitting by responsibility.
 - Business logic shouldn't create its own database connections, HTTP clients or clock; pass them in.
 - Follow existing patterns, or change them deliberately as a team.

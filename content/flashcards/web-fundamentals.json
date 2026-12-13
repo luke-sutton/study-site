@@ -52,5 +52,7 @@
   {"front": "How do you prevent SQL injection?", "back": "Use parameterised queries (or an ORM), never string concatenation, plus a least-privilege database account.", "note": "web-security"},
   {"front": "What do CSP and HSTS do?", "back": "CSP lists where scripts, styles and images may load from (strong XSS defence). HSTS makes the browser use HTTPS for future visits.", "note": "web-security"},
   {"front": "How should passwords be stored?", "back": "Hashed with a slow, salted algorithm such as Argon2 or bcrypt. Never plain, encoded or fast-hashed (MD5, SHA-256).", "note": "web-security"},
-  {"front": "What's the difference between a Service Worker and a Web Worker?", "back": "A service worker sits between the page and the network (offline, caching, push); a web worker runs heavy code off the main thread.", "note": "web-performance"}
+  {"front": "What's the difference between a Service Worker and a Web Worker?", "back": "A service worker sits between the page and the network (offline, caching, push); a web worker runs heavy code off the main thread.", "note": "web-performance"},
+  {"front": "What is a hydration mismatch?", "back": "When the HTML the framework renders in the browser differs from the HTML the server sent (e.g. a date in another time zone). The framework warns and may re-render that part.", "note": "rendering-approaches-and-delivery"},
+  {"front": "Why shouldn't the hero image use `loading=\"lazy\"`?", "back": "Lazy loading delays images that are visible straight away. If it's the LCP element, LCP gets slower; load it eagerly (and preload or `fetchpriority=\"high\"`).", "note": "web-performance"}
 ]

@@ -53,6 +53,22 @@ second
 
 > **Warning:** `>` empties the file **before** the command runs. `sort data.txt > data.txt` leaves you with an **empty** file. Write to a new file, then rename it.
 
+### Sending errors and output to the same file
+
+Redirections are read **left to right**, and `2>&1` means "send errors to wherever stdout points **right now**", not "wherever it ends up":
+
+```bash
+$ ls missing.txt > out.txt 2>&1     # stdout → out.txt, then errors → out.txt too
+$ cat out.txt
+ls: missing.txt: No such file or directory
+
+$ ls missing.txt 2>&1 > out.txt     # errors → the screen (where stdout still is), then stdout → out.txt
+ls: missing.txt: No such file or directory
+$ cat out.txt                       # empty
+```
+
+To capture everything in one file, write `> file 2>&1`, in that order. (Bash and zsh also accept `&> file` as a shortcut.)
+
 ## Running commands one after another
 
 | Syntax | Runs the second command… | Example |
@@ -92,5 +108,5 @@ Get-ChildItem | Where-Object { $_.Length -gt 1MB } | Sort-Object Length -Descend
 
 - stdin, stdout and stderr are three separate streams.
 - `|` pipes output into the next command.
-- `>` replaces a file, `>>` appends, `2>` redirects errors, `2>&1` merges them.
+- `>` replaces a file, `>>` appends, `2>` redirects errors, `2>&1` merges them (put it **after** `> file`).
 - `&&` runs the next command only on success; exit code `0` means success.

@@ -43,6 +43,33 @@ git show a1b2c3d                 # one commit's details and diff
 git blame src/app.js             # who last changed each line
 ```
 
+## Referring to earlier commits
+
+Wherever a command wants a commit, you can give its hash (`a1b2c3d`) or a name **relative to `HEAD`**, the commit you're on now:
+
+```bash
+$ git log --oneline
+9e4b168 (HEAD -> main) Add tests
+198b58e Fix typo
+d50903f Add login page
+
+$ git show HEAD~1     # 198b58e Fix typo
+$ git show HEAD^      # the same commit
+$ git show HEAD~2     # d50903f Add login page
+```
+
+| Name | Means |
+|---|---|
+| `HEAD` | the commit you're on |
+| `HEAD~1` or `HEAD^` | its **parent**: one commit back |
+| `HEAD~2` | two commits back (the parent's parent) |
+| `HEAD~3` | three commits back, and so on |
+| `HEAD^2` | the **second** parent of a merge commit (rarely needed) |
+
+The same works after a branch name or hash: `main~1`, `a1b2c3d^`. You'll use these most with `git reset`, `git restore --source` and `git rebase -i` (see [Undoing Changes](/notes/git/undoing-changes)).
+
+> **Gotcha:** `HEAD~2` and `HEAD^2` are **not** the same. `~2` goes back two generations; `^2` picks the second parent of a merge.
+
 ## Comparing
 
 | Command | Compares |
@@ -103,5 +130,6 @@ Refresh the token first, then check the session.
 
 - `status`, `add`, `commit`, `diff`, `log` every day.
 - `git diff` vs `git diff --staged`.
+- `HEAD~1` (= `HEAD^`) is one commit back, `HEAD~2` two back.
 - `.gitignore` for build output, dependencies and secrets; `rm --cached` to untrack.
 - Imperative subject line + body explaining why.

@@ -2,7 +2,7 @@
 // A topic's landing page: short description plus buttons to its notes, flashcards and quiz.
 import { computed, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { topicById, notesForTopic, questionCount, flashcardsForTopic } from '@/lib/content'
+import { topicById, notesForTopic, questionCount, flashcardCount } from '@/lib/content'
 
 const route = useRoute()
 const router = useRouter()
@@ -12,7 +12,7 @@ const topic = computed(() => topicById(route.params.id as string))
 watch(topic, (t) => !t && router.replace('/'), { immediate: true })
 
 const pages = computed(() => (topic.value ? notesForTopic(topic.value.id) : []))
-const cardCount = computed(() => (topic.value ? flashcardsForTopic(topic.value.id).length : 0))
+const cardCount = computed(() => (topic.value ? flashcardCount(topic.value.id) : 0))
 const quizCount = computed(() => (topic.value ? questionCount(topic.value.id) : 0))
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 </script>
@@ -34,6 +34,11 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
         <span class="topic-action-icon" aria-hidden="true">📖</span>
         <span class="topic-action-title">Read the notes</span>
         <span class="topic-action-meta">{{ plural(pages.length, 'page') }}</span>
+      </RouterLink>
+      <RouterLink v-if="pages.length" :to="`/notes/${topic.id}/summary`" class="topic-action">
+        <span class="topic-action-icon" aria-hidden="true">📝</span>
+        <span class="topic-action-title">Topic summary</span>
+        <span class="topic-action-meta">Key points on one page</span>
       </RouterLink>
       <RouterLink v-if="cardCount" :to="`/flashcards/${topic.id}`" class="topic-action">
         <span class="topic-action-icon" aria-hidden="true">🃏</span>

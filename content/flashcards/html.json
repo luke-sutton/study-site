@@ -50,5 +50,15 @@
   {"front": "What do `aria-label`, `aria-labelledby` and `aria-describedby` do?", "back": "`aria-label` gives a name as text, `aria-labelledby` takes the name from another element, `aria-describedby` adds a description such as a hint or error.", "note": "aria"},
   {"front": "Why use a visually-hidden class instead of `display: none`?", "back": "`display: none` hides content from screen readers too; the visually-hidden pattern keeps it readable by them.", "note": "aria"},
   {"front": "What do `<details>` and `<summary>` do?", "back": "Make a show/hide widget with no JavaScript: `<summary>` is the clickable heading and the rest is revealed.", "note": "modern-native-elements"},
-  {"front": "What is `<template>` for?", "back": "Holding markup that isn't rendered until JavaScript clones it; used with Web Components.", "note": "modern-native-elements"}
+  {"front": "What is `<template>` for?", "back": "Holding markup that isn't rendered until JavaScript clones it; used with Web Components.", "note": "modern-native-elements"},
+  {"front": "What does `rel=\"nofollow\"` on a link do?", "back": "Tells search engines not to pass ranking credit to the linked page. It doesn't hide either page from results.", "note": "lists-and-links"},
+  {"front": "What does a video need before browsers let it autoplay?", "back": "`muted` (browsers block autoplay with sound), plus `playsinline` so iPhones play it in the page rather than full screen.", "note": "images-and-media"},
+  {"front": "What does the browser build from `<p>One<div>Two</div>Three</p>`?", "back": "`<p>One</p><div>Two</div>Three<p></p>`: a `<p>` can't hold a block, so the parser closes it before the `<div>`.", "note": "text-and-headings"},
+  {"front": "How is a form sent if it has no `method` attribute?", "back": "With GET, so every field goes in the URL. Write `method=\"post\"` for logins and changes.", "note": "forms"},
+  {"front": "What does `<option>United Kingdom</option>` (no `value`) submit?", "back": "Its text: `country=United+Kingdom`.", "note": "form-controls-and-validation"},
+  {"front": "How do you give a `<textarea>` starting text?", "back": "Put it between the tags: `<textarea>Hi</textarea>`. A textarea has no `value` attribute.", "note": "form-controls-and-validation"},
+  {"front": "With `pattern=\"[0-9]{3}\"`, is `1234` valid?", "back": "No. `pattern` must match the whole value. An empty field isn't checked, so add `required` if needed.", "note": "form-controls-and-validation"},
+  {"front": "Two elements share `id=\"total\"`. What does `getElementById('total')` return?", "back": "Only the first one. Ids must be unique; labels, `#` links and ARIA references also use the first match.", "note": "page-layout-and-semantic-elements"},
+  {"front": "What does `<meta name=\"robots\" content=\"noindex\">` do?", "back": "Asks search engines to leave the page out of results. Don't also block it in `robots.txt`, or crawlers never see the tag.", "note": "the-head-and-seo"},
+  {"front": "What does the `open` attribute on `<details>` do?", "back": "Shows the content expanded when the page loads. The user can still close it.", "note": "modern-native-elements"}
 ]

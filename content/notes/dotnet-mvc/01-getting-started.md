@@ -10,6 +10,7 @@
 | **.NET** | The free, cross-platform runtime and libraries that run C# on Windows, macOS and Linux |
 | **.NET SDK** | The tools for building apps, including the `dotnet` command |
 | **ASP.NET Core** | The part of .NET for web apps: web server, routing, security, configuration |
+| **Kestrel** | ASP.NET Core's built-in, cross-platform **web server**. `dotnet run` starts your app on Kestrel; in production it runs on its own or behind IIS or Nginx |
 | **MVC** | ASP.NET Core's way of building **server-rendered** websites with Models, Views and Controllers |
 | **Razor** | The template language for views: HTML with C# mixed in using `@` |
 
@@ -39,6 +40,36 @@ The browser gets a **complete HTML page** for every request. There's no JavaScri
 | A content-managed website edited by non-developers | A CMS such as [Umbraco](/notes/umbraco/getting-started), which is built on MVC |
 
 MVC is a good fit when most of the work is **showing data and handling forms**, when you want pages to work without JavaScript, and when one team owns both the server and the HTML.
+
+### MVC or Razor Pages?
+
+**Razor Pages** is built on the same parts as MVC (routing, model binding, Razor, tag helpers), but it's organised by **page** instead of by controller. Each page is a `.cshtml` file starting with `@page` in a `Pages/` folder, plus a class behind it that inherits from **`PageModel`**. The page's handlers are methods named after the HTTP verb: `OnGet`, `OnPost`.
+
+```csharp
+// Pages/Products/Edit.cshtml.cs (the view is Pages/Products/Edit.cshtml, URL /Products/Edit)
+public class EditModel : PageModel
+{
+    [BindProperty]
+    public string Name { get; set; } = "";
+
+    public void OnGet(int id) { /* load the product */ }
+
+    public IActionResult OnPost(int id)
+    {
+        if (!ModelState.IsValid) return Page();   // show the form again
+        /* save the product */
+        return RedirectToPage("Index");
+    }
+}
+```
+
+| | MVC | Razor Pages |
+|---|---|---|
+| Request handled by | An action on a **controller** | A handler (`OnGet`, `OnPost`) on the page's **`PageModel`** |
+| Files | `Controllers/` and `Views/<Controller>/` | `Pages/`: each page's `.cshtml` next to its `.cshtml.cs` |
+| URLs | Routes such as `{controller}/{action}/{id?}` | The file's path under `Pages/` |
+
+You can mix them in one app: ASP.NET Core Identity's ready-made sign-in pages are Razor Pages. These notes use MVC.
 
 ## Installing the .NET SDK
 
@@ -201,7 +232,8 @@ Browse to `/Home/Hello?name=Sam` and you'll see **Hello, Sam!** inside the site'
 ## Quick recap
 
 - MVC = **Model** (data and rules), **View** (Razor HTML), **Controller** (handles the request, picks a view). The server sends finished HTML.
-- Choose MVC for server-rendered sites with pages and forms; a web API for JSON.
+- Choose MVC for server-rendered sites with pages and forms; a web API for JSON. **Razor Pages** is the page-based sibling: a `PageModel` class with `OnGet`/`OnPost` per page.
+- **Kestrel** is the built-in web server that runs your app.
 - Install the **.NET SDK**; `dotnet new mvc -o Shop`, `dotnet run`, `dotnet watch`.
 - Controllers live in `Controllers/`, views in `Views/<Controller>/`, the layout in `Views/Shared/_Layout.cshtml`, static files in `wwwroot/`.
 - The default route `{controller=Home}/{action=Index}/{id?}` maps `/Products/Details/5` to `ProductsController.Details(5)`.

@@ -156,6 +156,51 @@ public class OrderTests
 
 C# tests often use **hand-written** spies like these: a few lines implementing the interface. Libraries such as **Moq** and **NSubstitute** (C#) generate them for you. JavaScript has `vi.fn()` (or `jest.fn()`), and Python has `unittest.mock`.
 
+## Making a stub return a value
+
+A mock that only records calls returns **nothing useful** when it's called. If the code under test uses the answer, tell the double what to return:
+
+```js
+import { vi } from 'vitest'
+
+const getPrice = vi.fn()
+console.log(getPrice('tea'))                 // undefined: the default
+
+const prices = { get: vi.fn().mockReturnValue(5) }
+console.log(prices.get('tea'))               // 5, whatever it's called with
+
+const api = { load: vi.fn().mockResolvedValue({ temp: 20 }) }
+console.log(await api.load())                // { temp: 20 }: for async code
+```
+
+```python
+from unittest.mock import Mock
+
+repo = Mock()
+user = repo.find_user(42)
+print("found" if user else "missing")        # found: a Mock returns another Mock
+
+repo.find_user.return_value = None
+print("found" if repo.find_user(42) else "missing")   # missing
+```
+
+```csharp
+// A hand-written stub returns whatever you give it
+class StubPrices : IPrices
+{
+    private readonly decimal _price;
+    public StubPrices(decimal price) => _price = price;
+    public decimal Get(string item) => _price;
+}
+
+var prices = new StubPrices(5m);
+Console.WriteLine(prices.Get("tea"));        // 5
+```
+
+> **Gotcha:** The defaults differ. A `vi.fn()` returns `undefined`, so a missing `mockReturnValue` usually makes the test crash or fail. A Python `Mock()` returns **another `Mock`**, which is **truthy**, so `if user:` takes the "found" path even though you never set a user up. Always set `return_value` for anything your code checks.
+
+To test what happens when a dependency **fails**, make the double throw: `vi.fn().mockRejectedValue(new Error('down'))` (async) or `mockImplementation(() => { throw new Error('down') })` in Vitest, `Mock(side_effect=ConnectionError())` in Python, or a hand-written stub that throws in C#. With **Moq**, the C# equivalents are `.Setup(p => p.Get("tea")).Returns(5m)` and `.Throws(...)`.
+
 ## Faking time
 
 Code that reads the clock is hard to test ("is it before noon?"). The fix is the same: **pass the time in**.
@@ -185,5 +230,6 @@ Frameworks can also fake the clock for you, for example Vitest's `vi.useFakeTime
 
 - Pass dependencies in (dependency injection) so tests can swap them.
 - Stub = canned answers; fake = simple working version; mock/spy = records calls.
+- Set what a double returns (`mockReturnValue`, `return_value`): `vi.fn()` returns `undefined`, and a Python `Mock()` returns a truthy `Mock`.
 - Fake slow or external things (network, email, time), not your own simple code.
 - Lots of mocks is a sign the code is doing too much.

@@ -43,6 +43,23 @@ Open DevTools (**F12**, or **Cmd + Option + I** on a Mac), go to the **Network**
 | Styles don't apply | a more specific CSS rule wins (check the crossed-out rules in Elements), or a typo in the selector |
 | The page is blank | a JavaScript error stopped the app starting: check the Console first |
 | Data shows as `undefined` | the response has a different shape than the code expects: compare it in the Network tab |
+| `Unexpected token '<'` … `is not valid JSON` | the server sent an HTML page, not JSON (see below) |
+
+## An HTML page where JSON was expected
+
+This error comes from `res.json()` (or `JSON.parse`):
+
+```text
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+```
+
+The `<` is the first character of an **HTML page**. The code asked for JSON, but the server sent back a web page instead, usually because:
+
+- the URL is wrong, and the server (or the dev server's SPA fallback) returned its 404 page or `index.html`;
+- the server crashed and sent an HTML error page;
+- you're not logged in, and you were redirected to a login page.
+
+**How to debug it:** open the request in the **Network** tab and look at the **Response**: you'll see the HTML, and its status code usually tells you which of these it is. Then check `res.ok` (or the status) **before** calling `res.json()`, so the next failure gives a clear message.
 
 ## CORS errors
 
@@ -70,5 +87,6 @@ curl -i http://localhost:3000/api/orders/1234      # -i shows the status and hea
 - Network tab first: was the request sent, and what status came back?
 - 4xx → the request is wrong; 5xx → read the server logs.
 - Console for JavaScript errors, Elements for HTML/CSS, Sources for breakpoints.
+- `Unexpected token '<'` from `res.json()` means an HTML page came back: check the URL and the status in the Network tab.
 - CORS is fixed on the server (or with a dev proxy).
 - Use `curl` to test the API without the front end.

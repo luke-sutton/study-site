@@ -106,6 +106,19 @@ Environment variables are a big step up from code, but anyone who can see the se
 - gives access to **identities** (the app's managed identity) instead of another password,
 - makes **rotation** easier: update the vault, and apps pick up the new value.
 
+## Keep secrets out of URLs
+
+Never put a secret in a URL: not an API key (`?api_key=…`), a password, a session ID or an access token. URLs are copied to far more places than request bodies or headers:
+
+- **server and proxy logs** (most log every URL by default),
+- the **browser history** and bookmarks,
+- the **`Referer` header**, which can send the full URL to the next site the user visits,
+- screenshots, shared links and analytics tools.
+
+Send secrets in a **header** instead (`Authorization: Bearer …` or the provider's key header) or in the body of a `POST`. If a provider's API only accepts a key in the query string, call it from your server, never the browser, and make sure that URL isn't logged.
+
+> **Note:** One-off links such as password-reset or email-confirmation links are the exception: they have to carry a token. Make those tokens random, single-use and short-lived (see [Password reset](/notes/security/passwords-and-authentication#password-reset)).
+
 ## Least privilege for secrets
 
 Each secret should be able to do **as little as possible**:
@@ -148,6 +161,7 @@ Keep configuration **in code** (infrastructure as code, Dockerfiles, pipeline fi
 - Never commit them: `.gitignore`, `.env.example`, secret scanning in CI.
 - If one leaks, **rotate** it first; deleting the commit doesn't help.
 - Read secrets at start-up from environment variables or a vault, and fail clearly if missing. Never log them.
+- Keep secrets out of URLs (logs, history, `Referer`); send them in a header or body.
 - Least privilege: separate keys per environment, restricted keys, short-lived credentials.
 - The front end can't hide anything; call your own API, which holds the secret.
 - Production config: debug off, no default passwords, private storage, tight CORS.

@@ -63,6 +63,19 @@ CREATE INDEX IX_Orders_CustomerId ON dbo.Orders (CustomerId) INCLUDE (OrderDate,
 
 `INCLUDE` columns are stored in the index's leaf pages but aren't part of the sort key. That keeps the key small.
 
+### When the optimiser scans anyway
+
+An index seek plus a key lookup per row is only cheap when **few rows match**. Each lookup is a separate trip into the clustered index, so if a filter matches most of the table, thousands of lookups cost more than reading the whole table once. The optimiser uses **statistics** (see [Query Performance](/notes/mssql/query-performance#statistics)) to estimate how many rows match and picks the cheaper plan.
+
+```sql
+-- IX_Orders_Status exists, but 90,000 of the 100,000 orders are 'Paid':
+SELECT OrderId, CustomerId, Total FROM dbo.Orders WHERE Status = 'Paid';
+-- The plan scans the clustered index: one pass beats 90,000 key lookups.
+-- For WHERE Status = 'Refunded' (rare), it seeks the index and looks up each row.
+```
+
+> **Note:** A scan in the plan isn't always a problem. It's the right choice when the filter isn't selective. A covering index (no lookups needed) can still make a seek worth it.
+
 ## Filtered indexes
 
 An index with a `WHERE` covers only some rows. It's smaller and faster for queries that use the same filter, for example open orders or rows `WHERE DeletedAt IS NULL`.
@@ -101,4 +114,5 @@ Be careful with:
 - One clustered index (the table itself); many nonclustered indexes pointing to it.
 - Composite index column order matters (leftmost prefix).
 - `INCLUDE` makes covering indexes and avoids key lookups; `WHERE` makes filtered indexes.
+- If most rows match a filter, a scan beats an index seek plus thousands of key lookups.
 - Indexes speed reads but slow writes; index foreign keys; columnstore for analytics.

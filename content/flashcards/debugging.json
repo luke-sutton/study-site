@@ -39,5 +39,9 @@
   { "front": "In the Network tab, what do 4xx and 5xx statuses tell you?", "back": "4xx: the **request** is wrong (URL, body, login). 5xx: the **server** failed, so read the server logs.", "note": "debugging-web-apps" },
   { "front": "How do you fix a CORS error?", "back": "On the **server**: send `Access-Control-Allow-Origin` for your site's origin (or use a dev-server proxy in development).", "note": "debugging-web-apps" },
   { "front": "The API returns 200 with the right data, but the page is wrong. Where's the bug?", "back": "In the **front end**: how the response is read or displayed.", "note": "debugging-web-apps" },
-  { "front": "How do you test an API without the front end?", "back": "Call it directly with `curl -i <url>` (shows status and headers), a REST client or Postman.", "note": "debugging-web-apps" }
+  { "front": "How do you test an API without the front end?", "back": "Call it directly with `curl -i <url>` (shows status and headers), a REST client or Postman.", "note": "debugging-web-apps" },
+  { "front": "Why might `stock.get(item_id)` return `None` when the item exists?", "back": "The key is the wrong type: `item_id` is the text `\"1\"` (from a URL or form) but the keys are numbers. Convert input where it comes in.", "note": "common-errors-by-language" },
+  { "front": "Why does `name.Trim();` on its own line do nothing?", "back": "Strings can't change, so `Trim()` returns a **new** string, which is thrown away. Write `name = name.Trim();`.", "note": "common-errors-by-language" },
+  { "front": "What does `Unexpected token '<' … is not valid JSON` from `res.json()` mean?", "back": "The server sent back an **HTML page** (a 404, an error page or a login page) instead of JSON. Check the request's response and status in the Network tab.", "note": "debugging-web-apps" },
+  { "front": "How do you make a bug that depends on today's date easy to reproduce?", "back": "Pass the date in as a **parameter** instead of reading the clock inside the function, so you (or a test) can choose it.", "note": "narrowing-it-down" }
 ]

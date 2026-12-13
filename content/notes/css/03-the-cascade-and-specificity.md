@@ -45,6 +45,21 @@ Some properties are **inherited** by children (mostly text-related): `color`, `f
 
 Keywords: `inherit`, `initial` (spec default), `unset` (inherit if inheritable, else initial), `revert` (browser default).
 
+### Inherited values lose to direct rules
+
+Specificity only compares rules that **target the element itself**. An inherited value has no specificity at all, so **any** rule that matches the element beats it, however weak its selector.
+
+```css
+#main { color: red; }   /* targets the div */
+p     { color: blue; }  /* targets the p */
+```
+
+```html
+<div id="main"><p>Hello</p></div>
+```
+
+The paragraph is **blue**. `#main` is far more specific, but it only sets the `<div>`'s colour; the `<p>` would only inherit red if no rule set its colour directly. This is often why "my ID selector isn't working": a rule for the child itself (sometimes the browser's own styles, as with link colours) wins.
+
 ## Cascade layers
 
 `@layer` lets you control which groups of styles win, **regardless of specificity**:
@@ -64,4 +79,5 @@ Unlayered styles beat all layered styles.
 - Specificity: inline > ID > class/attribute/pseudo-class > element; compare (IDs, classes, elements).
 - `:where()` adds zero specificity; `:is()`/`:not()`/`:has()` take their argument's.
 - Text properties inherit; box properties don't; `inherit`/`initial`/`unset`/`revert`.
+- Any rule that targets an element beats a value it inherits, whatever the specificity.
 - Keep specificity low; avoid `!important`.

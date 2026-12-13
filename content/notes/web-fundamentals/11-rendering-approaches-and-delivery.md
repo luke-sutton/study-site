@@ -13,6 +13,16 @@
 
 > **Note:** This study site is a CSR single-page app built by Vite — Netlify just serves static files.
 
+### What hydration means
+
+With SSR or SSG the browser receives finished HTML, so the page **appears** quickly, but nothing is interactive yet: buttons have no click handlers. **Hydration** is the step where the framework's JavaScript loads in the browser, runs the same components again, and **attaches** itself to the HTML that's already there (event listeners and state) instead of building the page from scratch.
+
+1. The server sends HTML: the user sees the page.
+2. The JavaScript bundle downloads and runs.
+3. The framework matches its components to the existing HTML and wires up events: the page now responds to clicks.
+
+Until step 3 finishes, the page looks ready but clicks do nothing. If the HTML the browser renders differs from what the server sent (for example, the server printed a date in a different time zone), the framework reports a **hydration mismatch** and may re-render that part. Nuxt (Vue) and Next.js (React) hydrate their SSR pages this way.
+
 ### Which to choose?
 
 | Site | Good fit |
@@ -38,6 +48,6 @@ A **Content Delivery Network** caches your static files on servers around the wo
 ## Quick recap
 
 - SSR = HTML per request; CSR = JavaScript renders in the browser; SSG = HTML at build time.
-- Hydration makes server-rendered HTML interactive.
+- Hydration: the framework's JavaScript takes over server-rendered HTML and attaches events, making it interactive.
 - CDNs cache static files close to users.
 - HTTP/2 multiplexes; HTTP/3 uses QUIC over UDP.

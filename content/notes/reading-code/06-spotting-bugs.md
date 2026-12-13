@@ -55,6 +55,17 @@ print(f"[{name}]")        # [  Ada  ]
 
 **Fix:** `name = name.strip()`. The same applies to `toUpperCase()` in JavaScript, `ToUpper()` in C#, and to non-mutating array methods such as `map` and `filter`.
 
+## Sorting numbers as text
+
+JavaScript's `sort()` with no arguments compares items **as text**, so numbers come out in dictionary order: `"10"` comes before `"9"` because `"1"` comes before `"9"`.
+
+```js
+console.log([10, 9, 1, 25].sort())                  // [ 1, 10, 25, 9 ]
+console.log([10, 9, 1, 25].sort((a, b) => a - b))   // [ 1, 9, 10, 25 ]
+```
+
+**Fix:** pass a compare function: `(a, b) => a - b` for smallest first, `(a, b) => b - a` for biggest first. Python's `sorted()` and C#'s `OrderBy` compare numbers as numbers, so they don't have this bug. Also note that JavaScript's `sort()` changes the original array as well as returning it.
+
 ## Shared references
 
 Two names can point at the **same** object, so changing it through one name changes it for the other. A classic Python example builds a grid by repeating a list:
@@ -120,4 +131,5 @@ pears = stock["pears"]   # KeyError: 'pears'
 - Most bugs are at the edges: off by one, empty input, missing values.
 - Check every comparison and every division.
 - Watch for shared references and ignored return values.
+- JavaScript's plain `sort()` sorts numbers as text: pass `(a, b) => a - b`.
 - Don't change a list while you're looping over it.

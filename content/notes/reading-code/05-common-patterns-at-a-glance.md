@@ -187,6 +187,26 @@ Console.WriteLine(total);     // 80
 
 > **Tip:** Read a Python comprehension starting from the `for`: `[p * 2 for p in prices if p >= 8]` means "**for** each `p` in `prices`, **if** `p >= 8`, give `p * 2`".
 
+## Lazy chains run when you use them
+
+JavaScript's `filter` and `map` run straight away and give you a new array. A C# LINQ chain (and a Python **generator expression** in round brackets) is different: it's **lazy**. It's only a recipe, and the work happens when something reads the result, such as `Count()`, `ToList()`, a `foreach` or `list(...)`. If the source list changes in between, the result sees the change:
+
+```csharp
+var list = new List<int> { 5, 10 };
+var big = list.Where(n => n > 4);   // nothing has run yet
+list.Add(20);
+Console.WriteLine(big.Count());     // 3: the filter runs now, and sees 20
+```
+
+```python
+nums = [5, 10]
+big = (n for n in nums if n > 4)    # a generator: nothing has run yet
+nums.append(20)
+print(len(list(big)))               # 3
+```
+
+**Fix** (when you want a snapshot): call `.ToList()` in C#, or use square brackets for a list comprehension in Python. A lazy chain is also run **again** every time it's read in C#, and a Python generator can only be read **once**.
+
 ## Quick recap
 
 - Starting value before a loop + update inside = accumulator.
@@ -194,3 +214,4 @@ Console.WriteLine(total);     // 80
 - "Replace it if this one's better" = best so far.
 - `return` inside an `if` inside a loop = search that stops at the first match.
 - Method chains: write down the list after each step.
+- LINQ chains and Python generators are lazy: they run when the result is read, and see later changes.

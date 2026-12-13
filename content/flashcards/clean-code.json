@@ -34,5 +34,8 @@
   { "front": "What does \"extract function\" mean?", "back": "Moving a chunk of code into its own well-named function, replacing it with a call.", "note": "common-refactorings" },
   { "front": "When should an `if`/`else if` chain become a lookup?", "back": "When it only maps one value to another, e.g. `SHIPPING_DAYS[method] ?? 7`.", "note": "common-refactorings" },
   { "front": "What is a parameter object?", "back": "A single object grouping parameters that always travel together, e.g. a `Stay` with city, dates and guests.", "note": "common-refactorings" },
-  { "front": "When should you inline a variable or function?", "back": "When its name says no more than its body, e.g. `const result = isAdult(age); return result`.", "note": "common-refactorings" }
+  { "front": "When should you inline a variable or function?", "back": "When its name says no more than its body, e.g. `const result = isAdult(age); return result`.", "note": "common-refactorings" },
+  { "front": "Why is `list = [3, 1, 2]` a poor variable name in Python?", "back": "It hides (shadows) the built-in `list`, so a later `list(\"abc\")` fails with `TypeError: 'list' object is not callable`. Name it after what it holds.", "note": "naming" },
+  { "front": "What does `for (const p in [10, 20, 30])` give `p`?", "back": "The **indexes** as strings: `'0'`, `'1'`, `'2'`. Use `for…of` for the values.", "note": "refactoring-step-by-step" },
+  { "front": "Why is `DAYS[method] || 7` riskier than `DAYS[method] ?? 7`?", "back": "`||` falls back for any falsy value, so a real `0` becomes 7. `??` only falls back for `null` and `undefined`.", "note": "refactoring-step-by-step" }
 ]

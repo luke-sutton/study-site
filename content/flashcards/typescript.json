@@ -48,5 +48,7 @@
   { "front": "What is the difference between `private x` and `#x`?", "back": "`private` is a compile-time check only. `#x` is JavaScript's private field, enforced at runtime.", "note": "classes-and-objects" },
   { "front": "What is an `abstract` class?", "back": "A base class you can't create with `new`. Its `abstract` methods must be implemented by subclasses.", "note": "classes-and-objects" },
   { "front": "What is structural typing?", "back": "Types are compatible if their shapes match, whatever they're called. A value with at least the required properties fits.", "note": "interfaces-and-type-aliases" },
-  { "front": "What is excess property checking?", "back": "An object literal written directly where a type is expected can't have extra properties: `const n: Named = { name: 'Ann', age: 30 }` is an error.", "note": "interfaces-and-type-aliases" }
+  { "front": "What is excess property checking?", "back": "An object literal written directly where a type is expected can't have extra properties: `const n: Named = { name: 'Ann', age: 30 }` is an error.", "note": "interfaces-and-type-aliases" },
+  { "front": "Can a callback have fewer parameters than its type says are passed?", "back": "Yes. Extra arguments are just ignored, so `arr.map(n => n * 2)` is fine even though `map` passes `(value, index, array)`. Needing more parameters is an error.", "note": "functions" },
+  { "front": "Why can merging `{ ...current, ...changes }` with a `Partial` leave a required property `undefined`?", "back": "Optional properties accept `undefined`, and spread copies it over the existing value. Leave the key out instead of setting it to `undefined`.", "note": "utility-and-advanced-types" }
 ]

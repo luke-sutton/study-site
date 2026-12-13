@@ -133,6 +133,24 @@ lengths = {name: len(name) for name in names}    # dict comprehension
 
 (More on the *Comprehensions & Generators* page.)
 
+## Removing items while looping
+
+Removing from a **list** while looping over it doesn't raise an error like a dict does, but it quietly **skips items**: the rest of the list shifts left, and the loop moves on to the next position.
+
+```python
+nums = [1, 2, 2, 3]
+for n in nums:
+    if n == 2:
+        nums.remove(n)
+print(nums)    # [1, 2, 3]  the second 2 was never checked
+
+nums = [1, 2, 2, 3]
+nums = [n for n in nums if n != 2]   # build a new list instead
+print(nums)    # [1, 3]
+```
+
+> **Tip:** To drop items, build a new list with a comprehension (or loop over a copy: `for n in nums[:]:`).
+
 ## Useful helpers for loops
 
 ```python
@@ -150,3 +168,4 @@ all(n > 0 for n in numbers)
 - `enumerate` for index + item; `.items()` for dicts; `zip` for pairs.
 - `while` / `while True` + `break`; `continue` skips.
 - `for ... else` runs only if the loop didn't `break`.
+- Don't remove items from a list while looping over it; build a new list instead.

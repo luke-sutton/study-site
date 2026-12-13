@@ -88,7 +88,19 @@ List<Animal> pets = [new Dog { Name = "Rex" }, new Animal()];
 foreach (var p in pets) Console.WriteLine(p.Speak());   // polymorphism: "Woof", "..."
 ```
 
-C# has **single class inheritance** but a class can implement **many interfaces**. Call the parent with `base.Speak()` or `: base(args)` in a constructor.
+A class can inherit directly from **only one class** (C# has *single inheritance*), but it can implement **many interfaces** (see the next section). It still gets everything further up the chain: `Puppy` inherits from `Dog`, which inherits from `Animal`.
+
+```csharp
+public class Cat : Animal { }
+public class Robot { }
+public class RoboCat : Cat, Robot { }       // ❌ error: only one base class allowed
+public class Pet : Animal, IComparable<Pet> // ✅ one class plus any number of interfaces
+{
+    public int CompareTo(Pet? other) => string.Compare(Name, other?.Name);
+}
+```
+
+Call the parent with `base.Speak()` or `: base(args)` in a constructor.
 
 ## Interfaces and abstract classes
 

@@ -64,6 +64,19 @@ Use E2E tests for the **few journeys that must never break**: signing up, loggin
 
 > **Tip:** Find elements the way a user would: by role and visible text (`getByRole('button', { name: 'Save' })`) or a dedicated `data-testid`. Tests that use CSS classes (`.btn-primary-2`) break whenever someone restyles the page.
 
+## Smoke tests
+
+A **smoke test** is a quick, shallow check that the app **starts and its most important parts respond**, without testing any detail. The name comes from switching on new hardware: if smoke comes out, there's no point testing further.
+
+- Run them **straight after a deployment** (or against a build with production-like settings): does the app start, does the home page load, does `/health` return `200`, can you log in?
+- They catch what unit tests can't: a missing setting or secret, a database the app can't reach, a broken build.
+
+```bash
+curl --fail https://staging.example.com/health   # fails the pipeline unless it gets a 2xx
+```
+
+If a smoke test fails, stop: the release is broken, and the deeper tests would only fail too.
+
 ## Flaky tests
 
 A **flaky** test passes sometimes and fails other times without any code change. E2E and integration tests are the usual culprits:
@@ -86,5 +99,6 @@ Tests are most useful when they run on **every** change. A **CI** (continuous in
 - Integration tests check real parts together; E2E tests drive the real app in a browser.
 - Keep each test's data separate so order never matters.
 - Use E2E tests for the few critical journeys; select elements by role, text or test ID.
+- A smoke test is a quick check that the deployed app starts and its key parts respond.
 - Flaky tests are bugs: fix the cause, don't add delays.
 - Run everything in CI on every push.

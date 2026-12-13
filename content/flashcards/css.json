@@ -50,5 +50,8 @@
   {"front": "What does `&` mean in native CSS nesting?", "back": "The parent selector: inside `.card { &:hover {} }` it becomes `.card:hover`, and `.dark &` becomes `.dark .card`.", "note": "modern-css"},
   {"front": "What does `@supports` do?", "back": "Applies rules only if the browser supports a feature, e.g. `@supports (display: grid) { … }`.", "note": "modern-css"},
   {"front": "What is utility-first CSS?", "back": "Styling with many small single-purpose classes in the HTML (`p-4 flex gap-2`), as in Tailwind. Fast to build, but long class lists.", "note": "css-architecture-and-tooling"},
-  {"front": "Do media queries add specificity?", "back": "No. Rules inside `@media` compete on specificity and source order like any other rule.", "note": "responsive-design"}
+  {"front": "Do media queries add specificity?", "back": "No. Rules inside `@media` compete on specificity and source order like any other rule.", "note": "responsive-design"},
+  {"front": "`#main { color: red }` and `p { color: blue }`. What colour is a `<p>` inside `#main`?", "back": "Blue. A rule that targets the element directly always beats an inherited value, whatever the specificity.", "note": "the-cascade-and-specificity"},
+  {"front": "Why is there a small gap under an `<img>` in a `<div>`?", "back": "Images are inline and sit on the text baseline, above space kept for descenders. `display: block` (or `vertical-align: middle`) removes it.", "note": "display-and-positioning"},
+  {"front": "What's the risk of reordering flex items with `order`?", "back": "It changes only the visual order. Keyboard focus and screen readers follow the DOM order, so the two no longer match.", "note": "flexbox"}
 ]

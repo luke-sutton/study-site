@@ -1,4 +1,6 @@
-// Loads all study content at build time.
+// Study content. Topics, groups, the build guide and coding challenges are bundled; notes pages, quiz
+// questions and flashcards are loaded on demand (one file per notes page / topic), using the small
+// `virtual:content-index` summary (titles and counts, built in vite.config.ts) until they're needed.
 // - Topics:    content/topics.json (each topic has a `group` from content/topic-groups.json)
 // - Notes:     content/notes/<topic-id>/<NN-slug>.md   (NN controls ordering)
 // - Questions: content/questions/<topic-id>.json
@@ -9,6 +11,7 @@
 import topicsJson from '@content/topics.json'
 import groupsJson from '@content/topic-groups.json'
 import buildGuideRaw from '@content/build-a-web-app.md?raw'
+import contentIndex from 'virtual:content-index'
 import { slugify } from './markdown'
 
 export interface Topic {
@@ -20,12 +23,12 @@ export interface Topic {
   description: string
 }
 
+/** A notes page's details, without its text (load that with loadNoteBody). */
 export interface NotePage {
   topic: string
   slug: string
   order: number
   title: string
-  body: string
 }
 
 export type Difficulty = 1 | 2 | 3
@@ -38,6 +41,8 @@ interface QuestionBase {
   code?: string
   lang?: string
   explain?: string
+  /** The notes page (and section) that teaches this: "loops" or "loops#which-loop-should-i-use" */
+  note?: string
 }
 
 export interface ChoiceQuestion extends QuestionBase {
@@ -88,52 +93,107 @@ export function topicById(id: string): Topic | undefined {
 
 // ---------- Notes ----------
 
-const noteFiles = import.meta.glob('/content/notes/*/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
+const noteLoaders = import.meta.glob('/content/notes/*/*.md', { query: '?raw', import: 'default' }) as Record<
+  string,
+  () => Promise<string>
+>
+const notePaths = new Map(contentIndex.notes.map((n) => [`${n.topic}/${n.slug}`, n.path]))
 
-function parseNote(path: string, raw: string): NotePage {
-  const parts = path.split('/')
-  const file = parts[parts.length - 1] ?? ''
-  const topic = parts[parts.length - 2] ?? ''
-  const m = file.replace(/\.md$/, '').match(/^(\d+)[-_ ]?(.*)$/)
-  const order = m ? Number(m[1]) : 999
-  const slug = (m ? m[2] : file.replace(/\.md$/, '')) || file
-  const h1 = raw.match(/^#\s+(.+)$/m)
-  // Titles are shown as plain text, so drop Markdown code backticks (e.g. "Scope, Closures & `this`")
-  const title = (h1?.[1]?.trim() ?? slug.replace(/-/g, ' ')).replace(/`/g, '')
-  // Strip the first H1 from the body; the page renders the title itself.
-  const body = h1 ? raw.replace(h1[0], '') : raw
-  return { topic, slug, order, title, body }
-}
-
-export const notes: NotePage[] = Object.entries(noteFiles)
-  .map(([path, raw]) => parseNote(path, raw))
-  .sort((a, b) => a.topic.localeCompare(b.topic) || a.order - b.order)
+/** Every notes page (titles only), by topic, in page order. */
+export const notes: NotePage[] = contentIndex.notes.map(({ topic, slug, order, title }) => ({ topic, slug, order, title }))
 
 export function notesForTopic(topicId: string): NotePage[] {
   return notes.filter((n) => n.topic === topicId)
+}
+
+const bodyCache = new Map<string, Promise<string>>()
+/** A notes page's Markdown, without its `# Title` line (the page renders the title itself). */
+export function loadNoteBody(n: NotePage): Promise<string> {
+  const key = `${n.topic}/${n.slug}`
+  let body = bodyCache.get(key)
+  if (!body) {
+    const load = noteLoaders[notePaths.get(key) ?? '']
+    body = load ? load().then((raw) => raw.replace(/^#\s+.+$/m, '')) : Promise.resolve('')
+    bodyCache.set(key, body)
+  }
+  return body
+}
+
+/** Every notes page with its text (used by search; loads them all on first use). */
+export function loadAllNotes(): Promise<{ note: NotePage; body: string }[]> {
+  return Promise.all(notes.map(async (note) => ({ note, body: await loadNoteBody(note) })))
+}
+
+/**
+ * A one-page summary of a topic: for each notes page (except Interview Questions), its title (linking to
+ * the page), its "Remember" line and its "Quick recap", as Markdown. Downloads the topic's pages.
+ */
+export async function loadTopicSummary(topicId: string): Promise<string> {
+  const pages = notesForTopic(topicId).filter((n) => n.slug !== 'interview-questions')
+  const parts = await Promise.all(
+    pages.map(async (n) => {
+      const body = await loadNoteBody(n)
+      const remember = body.match(/^>\s*\*\*Remember:\*\*.*$/m)?.[0] ?? ''
+      const recap = body.split(/^## Quick recap\s*$/m)[1]?.split(/^## /m)[0]?.trim() ?? ''
+      return [`## [${n.title}](/notes/${n.topic}/${n.slug})`, remember, recap].filter(Boolean).join('\n\n')
+    }),
+  )
+  return parts.join('\n\n')
 }
 
 // ---------- Questions ----------
 
 type RawQuestion = Omit<ChoiceQuestion, 'id' | 'topic'> | Omit<TextQuestion, 'id' | 'topic'>
 
-const questionFiles = import.meta.glob('/content/questions/*.json', {
-  import: 'default',
-  eager: true,
-}) as Record<string, RawQuestion[]>
+const questionLoaders = import.meta.glob('/content/questions/*.json', { import: 'default' }) as Record<
+  string,
+  () => Promise<RawQuestion[]>
+>
+const questionCache = new Map<string, Promise<Question[]>>()
 
-export const questions: Question[] = Object.entries(questionFiles).flatMap(([path, list]) => {
-  const topic = path.split('/').pop()!.replace(/\.json$/, '')
-  return list.map((q, i) => ({ ...q, topic, id: `${topic}-${i}` }) as Question)
-})
+/** The quiz questions for these topics (each topic's file is downloaded once). */
+export async function loadQuestions(topicIds: string[]): Promise<Question[]> {
+  const lists = await Promise.all(
+    topicIds.map((topic) => {
+      let list = questionCache.get(topic)
+      if (!list) {
+        const load = questionLoaders[`/content/questions/${topic}.json`]
+        list = load ? load().then((raw) => raw.map((q, i) => ({ ...q, topic, id: `${topic}-${i}` }) as Question)) : Promise.resolve([])
+        questionCache.set(topic, list)
+      }
+      return list
+    }),
+  )
+  return lists.flat()
+}
+
+/** How many of a topic's questions match a difficulty and type filter, without downloading them. */
+export function countQuestions(
+  topicId: string,
+  filter: { difficulty: Difficulty; includeEasier: boolean; choice: boolean; text: boolean } = {
+    difficulty: 3,
+    includeEasier: true,
+    choice: true,
+    text: true,
+  },
+): number {
+  const c = contentIndex.questions[topicId]
+  if (!c) return 0
+  let n = 0
+  for (const d of [1, 2, 3] as const) {
+    if (filter.includeEasier ? d > filter.difficulty : d !== filter.difficulty) continue
+    if (filter.choice) n += c.choice[d - 1] ?? 0
+    if (filter.text) n += c.text[d - 1] ?? 0
+  }
+  return n
+}
 
 export function questionCount(topicId: string): number {
-  return questions.filter((q) => q.topic === topicId).length
+  return countQuestions(topicId)
 }
+
+/** Total questions across every topic */
+export const totalQuestions = Object.keys(contentIndex.questions).reduce((n, t) => n + questionCount(t), 0)
 
 /** Topics that have quiz questions (topics without a questions file are notes-only). */
 export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
@@ -452,22 +512,27 @@ export interface Flashcard {
   note?: string
 }
 
-const flashcardFiles = import.meta.glob('/content/flashcards/*.json', {
-  import: 'default',
-  eager: true,
-}) as Record<string, Omit<Flashcard, 'id' | 'topic'>[]>
+const flashcardLoaders = import.meta.glob('/content/flashcards/*.json', { import: 'default' }) as Record<
+  string,
+  () => Promise<Omit<Flashcard, 'id' | 'topic'>[]>
+>
 
-export const flashcards: Flashcard[] = Object.entries(flashcardFiles).flatMap(([path, list]) => {
-  const topic = path.split('/').pop()!.replace(/\.json$/, '')
-  return list.map((c, i) => ({ ...c, topic, id: `${topic}-${i}` }))
-})
-
-export function flashcardsForTopic(topicId: string): Flashcard[] {
-  return flashcards.filter((c) => c.topic === topicId)
+/** A topic's flashcards (downloaded on first use). */
+export async function loadFlashcards(topicId: string): Promise<Flashcard[]> {
+  const load = flashcardLoaders[`/content/flashcards/${topicId}.json`]
+  const list = load ? await load() : []
+  return list.map((c, i) => ({ ...c, topic: topicId, id: `${topicId}-${i}` }))
 }
 
+export function flashcardCount(topicId: string): number {
+  return contentIndex.flashcards[topicId] ?? 0
+}
+
+/** Total flashcards across every topic */
+export const totalFlashcards = Object.values(contentIndex.flashcards).reduce((n, c) => n + c, 0)
+
 /** Topics that have flashcards, in topics.json order. */
-export const flashcardTopics: Topic[] = topics.filter((t) => flashcardsForTopic(t.id).length > 0)
+export const flashcardTopics: Topic[] = topics.filter((t) => flashcardCount(t.id) > 0)
 
 /** Default highlight.js language for code snippets in each topic's quiz questions and flashcards. */
 export const codeLangByTopic: Record<string, string> = {

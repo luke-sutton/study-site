@@ -47,5 +47,9 @@
   { "front": "How do you run a command once for each `.log` file?", "back": "A `for` loop over a wildcard.", "code": "for file in *.log; do\n  echo \"Archiving $file\"\ndone", "lang": "bash", "note": "scripts-permissions-and-shortcuts" },
   { "front": "Why must SSH private keys be `chmod 600`?", "back": "Only the owner may read them; SSH refuses keys that other users can read.", "note": "scripts-permissions-and-shortcuts" },
   { "front": "Which SSH key do you share, and which do you keep?", "back": "Share the **public** key (`id_ed25519.pub`) with servers and GitHub; the **private** key never leaves your machine.", "note": "scripts-permissions-and-shortcuts" },
-  { "front": "Why avoid `sudo npm install`?", "back": "It creates files owned by the administrator, which cause permission errors later. Fix the cause instead.", "note": "scripts-permissions-and-shortcuts" }
+  { "front": "Why avoid `sudo npm install`?", "back": "It creates files owned by the administrator, which cause permission errors later. Fix the cause instead.", "note": "scripts-permissions-and-shortcuts" },
+  { "front": "Why doesn't a script's `cd` change your terminal's folder?", "back": "`./script.sh` and `bash script.sh` run in a separate process; its `cd` and variables vanish when it ends. `source script.sh` runs it in your own shell.", "note": "scripts-permissions-and-shortcuts" },
+  { "front": "How do you run a script that isn't executable?", "back": "`bash setup.sh`: you start `bash` and it reads the file, so `chmod +x` isn't needed.", "note": "scripts-permissions-and-shortcuts" },
+  { "front": "What does `echo \"~/app\"` print?", "back": "`~/app`: `~` isn't expanded inside quotes. Use `\"$HOME/app\"` instead.", "note": "scripts-permissions-and-shortcuts" },
+  { "front": "Where do errors go in `ls missing.txt 2>&1 > out.txt`?", "back": "To the screen. Redirections apply left to right, so `2>&1` copies stdout's target **before** it moves to the file. Write `> out.txt 2>&1`.", "note": "pipes-and-redirection" }
 ]

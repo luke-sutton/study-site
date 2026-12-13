@@ -50,5 +50,6 @@
   { "front": "Why make database changes backwards-compatible?", "back": "So the previous app version still works if you roll back: add the new column, then drop the old one in a later release.", "note": "monitoring-and-rollbacks" },
   { "front": "Full vs differential vs log backups?", "back": "Full: everything. Differential: changes since the last full. Log/WAL: every change, for point-in-time restore.", "note": "backups-and-disaster-recovery" },
   { "front": "Does a database replica replace backups?", "back": "No. A mistake such as a bad `DELETE` is copied to the replica instantly; only backups go back in time.", "note": "backups-and-disaster-recovery" },
-  { "front": "Backup and restore vs warm standby vs active-active?", "back": "Recovery in hours (cheap), minutes to an hour (medium), seconds (expensive). Pick the cheapest that meets the RTO.", "note": "backups-and-disaster-recovery" }
+  { "front": "Backup and restore vs warm standby vs active-active?", "back": "Recovery in hours (cheap), minutes to an hour (medium), seconds (expensive). Pick the cheapest that meets the RTO.", "note": "backups-and-disaster-recovery" },
+  { "front": "Why shouldn't a secret go in a Dockerfile's `ENV` or `ARG`?", "back": "It's saved in the image (settings, history or a layer), and images are shared. Pass secrets when the container runs, e.g. from the platform's secret store.", "note": "docker-and-containers" }
 ]

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { codeLangByTopic, groupTopics, questions, quizTopics as topics, topicById, type Difficulty, type Question, type Topic } from '@/lib/content'
+import { codeLangByTopic, countQuestions, groupTopics, loadQuestions, quizTopics as topics, topicById, type Difficulty, type Question, type Topic } from '@/lib/content'
 import { checkText, difficultyLabels, filterQuestions, pickQuestions, shuffle, type QuizSettings } from '@/lib/quiz'
 import { highlight, renderInline } from '@/lib/markdown'
 
@@ -41,12 +41,14 @@ function selectAll() {
   settings.topics = allSelected.value ? [] : topics.map((t) => t.id)
 }
 
-const pool = computed(() => filterQuestions(questions, settings))
+// Counts come from the content index; the questions themselves are downloaded when the quiz starts
 function poolFor(topicId: string) {
-  return filterQuestions(questions, { ...settings, topics: [topicId] }).length
+  return countQuestions(topicId, settings)
 }
+const poolSize = computed(() => settings.topics.reduce((n, id) => n + poolFor(id), 0))
 const countOptions = [10, 20, 30, 50, 0]
-const plannedCount = computed(() => (settings.count === 0 ? pool.value.length : Math.min(settings.count, pool.value.length)))
+const plannedCount = computed(() => (settings.count === 0 ? poolSize.value : Math.min(settings.count, poolSize.value)))
+const loading = ref(false)
 
 const difficultyHelp = computed(() => {
   const d = settings.difficulty
@@ -95,8 +97,16 @@ function prepareQuestion() {
   }
 }
 
-function start(list?: Question[]) {
-  run.value = list ?? pickQuestions(pool.value, settings.count)
+async function start(list?: Question[]) {
+  if (!list) {
+    loading.value = true
+    try {
+      list = pickQuestions(filterQuestions(await loadQuestions(settings.topics), settings), settings.count)
+    } finally {
+      loading.value = false
+    }
+  }
+  run.value = list
   if (!run.value.length) return
   current.value = 0
   history.value = []
@@ -145,6 +155,15 @@ function quit() {
 const score = computed(() => history.value.filter((h) => h.correct).length)
 const percent = computed(() => (history.value.length ? Math.round((score.value / history.value.length) * 100) : 0))
 const missed = computed(() => history.value.filter((h) => !h.correct))
+
+/** Link to the notes section that teaches a question. Opens in a new tab so the quiz isn't lost. */
+function noteUrl(question: Question): string {
+  if (!question.note) return ''
+  const i = question.note.indexOf('#')
+  const page = i < 0 ? question.note : question.note.slice(0, i)
+  const section = i < 0 ? '' : `#${encodeURIComponent(question.note.slice(i + 1))}`
+  return `/notes/${question.topic}/${page}${section}`
+}
 const byTopic = computed(() => {
   const map = new Map<string, { right: number; total: number }>()
   for (const h of history.value) {
@@ -290,11 +309,12 @@ function setDifficulty(e: Event) {
       </div>
 
       <div class="start-row">
-        <button type="button" class="btn btn-primary btn-lg" :disabled="!pool.length" @click="start()">
+        <button type="button" class="btn btn-primary btn-lg" :disabled="!poolSize || loading" @click="start()">
           <template v-if="!settings.topics.length">Pick at least one topic</template>
+          <template v-else-if="loading">Loading questions…</template>
           <template v-else>Start {{ plannedCount }} question{{ plannedCount === 1 ? '' : 's' }}</template>
         </button>
-        <span v-if="settings.topics.length" class="muted small">{{ pool.length }} questions match your settings</span>
+        <span v-if="settings.topics.length" class="muted small">{{ poolSize }} questions match your settings</span>
       </div>
     </section>
 
@@ -355,6 +375,7 @@ function setDifficulty(e: Event) {
             <span v-for="(a, i) in q.answers" :key="i"><code>{{ a }}</code><span v-if="i < q.answers.length - 1">, </span></span>
           </span>
           <p v-if="q.explain" class="explain" v-html="renderInline(q.explain)"></p>
+          <a v-if="q.note" :href="noteUrl(q)" target="_blank" rel="noopener" class="read-more">Read about this in the notes ↗</a>
           <button v-if="q.type === 'text' && !wasCorrect" type="button" class="link-btn" @click="overrideCorrect">
             I meant that — mark me correct
           </button>
@@ -426,6 +447,7 @@ function setDifficulty(e: Event) {
             <span v-html="renderInline(m.question.type === 'choice' ? m.question.answer : (m.question.answers[0] ?? ''))"></span>
           </p>
           <p v-if="m.question.explain" class="muted small" v-html="renderInline(m.question.explain)"></p>
+          <a v-if="m.question.note" :href="noteUrl(m.question)" target="_blank" rel="noopener" class="read-more">Read about this in the notes ↗</a>
         </div>
       </div>
     </section>

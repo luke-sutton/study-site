@@ -38,6 +38,12 @@ During a **network partition**, a distributed data store must choose between:
 - **Graceful degradation** — show cached/partial content when a dependency is down.
 - **Rate limiting** — token bucket / sliding window.
 
+### Availability across a chain of services
+
+When a request has to pass through several services **synchronously**, it only succeeds if **all** of them are up, so their availabilities **multiply**. Three services at 99.9% each give 0.999 × 0.999 × 0.999 ≈ **99.7%**: roughly three times the downtime of any one of them (about 26 hours a year instead of 9). The longer the chain, the worse it gets.
+
+To keep availability up, keep synchronous chains short, use messages for work that can happen later (see [Communication between services](/notes/architecture/monoliths-and-microservices#communication-between-services)), and degrade gracefully when a non-essential service is down.
+
 ## Observability
 
 The three pillars:
@@ -64,5 +70,6 @@ SLI (indicator) → SLO (objective, e.g. 99.9% success) → SLA (contract with p
 - Strong vs eventual consistency; ACID vs BASE.
 - Pick SQL or NoSQL by data shape and access pattern.
 - Timeouts, retries with backoff and jitter, circuit breakers, idempotency keys.
+- Availability multiplies along a synchronous chain: 3 × 99.9% ≈ 99.7%.
 - Logs, metrics, traces; SLIs → SLOs → SLAs.
 - Blue-green, canary, rolling deploys and feature flags.

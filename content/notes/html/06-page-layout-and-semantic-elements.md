@@ -70,9 +70,27 @@
 
 `data-*` attributes are readable in JavaScript via `element.dataset.userId`.
 
+### Ids must be unique
+
+An `id` must appear **once** per page; a `class` can be shared by any number of elements. The browser won't complain about a repeated `id`, but things quietly break:
+
+- `document.getElementById('total')` returns only the **first** match.
+- `<label for="…">`, `#fragment` links and `aria-describedby` point at the first match only.
+
+```html
+<span id="total">£10</span>
+<span id="total">£25</span>
+<script>
+  document.getElementById('total').textContent // "£10"
+</script>
+```
+
+Use a `class` (or a `data-*` attribute) when several elements need the same hook.
+
 ## Quick recap
 
 - Landmarks: `header`, `nav`, `main` (one), `aside`, `footer`.
 - `article` stands alone; `section` is a themed part with a heading; `div` is just a box.
 - `figure`/`figcaption`, `time datetime`, `address` add meaning.
 - Global attributes: `id`, `class`, `data-*` (read via `dataset`), `hidden`, `lang`, `title`.
+- An `id` must be unique; `getElementById` returns only the first match.

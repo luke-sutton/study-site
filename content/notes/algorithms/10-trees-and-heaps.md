@@ -12,6 +12,7 @@
     1   6    14
 ```
 
+- **Root** — the top node (8). A **leaf** is a node with **no children** (1, 6 and 14). Every other node has a parent and at least one child.
 - **Binary tree** — each node has ≤ 2 children.
 - **Binary search tree (BST)** — left < node < right. In-order traversal gives sorted output.
 - **Balanced** trees (AVL, Red-Black) keep height O(log n). Database indexes use **B-trees** (many children per node).
@@ -51,6 +52,10 @@ function contains(node, target) {
 
 A **min-heap** keeps the smallest item at the top (each parent ≤ its children). Stored in an array: children of index `i` are at `2i + 1` and `2i + 2`. Used for **priority queues**, "top K" problems, Dijkstra.
 
+### Building a heap with heapify
+
+Inserting n items one at a time costs O(n log n). **Heapify** builds a heap from an existing array in **O(n)**: it works backwards from the last parent to the root, moving each item down until it's no bigger than its children. Most items sit near the bottom and only move a step or two, so the total work adds up to O(n), not O(n log n). Python's `heapq.heapify(list)` does exactly this.
+
 ## Tries
 
 A **trie** (prefix tree) stores words letter by letter, so all words sharing a prefix share a path. Looking up a word or prefix takes O(length of the word), which makes tries ideal for autocomplete and spell checking.
@@ -60,5 +65,5 @@ A **trie** (prefix tree) stores words letter by letter, so all words sharing a p
 - Binary tree: up to two children; BST: left < node < right.
 - Balanced trees keep height O(log n); unbalanced ones can degrade to O(n).
 - Traversals: in-order (sorted for a BST), pre-order, post-order, level-order (BFS).
-- Heaps give O(1) min/max and O(log n) insert/remove; used for priority queues and "top K".
+- Heaps give O(1) min/max and O(log n) insert/remove; used for priority queues and "top K". Heapify builds one in O(n).
 - Tries for prefix search.

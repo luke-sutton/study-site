@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { topics, groupTopics, notesForTopic, questionCount, notes, questions, challengeCount, flashcards, flashcardsForTopic } from '@/lib/content'
+import { topics, groupTopics, notesForTopic, questionCount, notes, totalQuestions, challengeCount, totalFlashcards, flashcardCount } from '@/lib/content'
 </script>
 
 <template>
@@ -18,7 +18,7 @@ import { topics, groupTopics, notesForTopic, questionCount, notes, questions, ch
         <RouterLink to="/challenges" class="btn">Solve a challenge</RouterLink>
         <RouterLink to="/build" class="btn">Build an app</RouterLink>
       </div>
-      <p class="muted small">{{ topics.length }} topics · {{ notes.length }} note pages · {{ questions.length }} questions · {{ flashcards.length }} flashcards · {{ challengeCount }} coding challenges</p>
+      <p class="muted small">{{ topics.length }} topics · {{ notes.length }} note pages · {{ totalQuestions }} questions · {{ totalFlashcards }} flashcards · {{ challengeCount }} coding challenges</p>
     </section>
 
     <section v-for="g in groupTopics(topics)" :key="g.group.id" class="topic-section" :aria-labelledby="`group-${g.group.id}`">
@@ -40,7 +40,7 @@ import { topics, groupTopics, notesForTopic, questionCount, notes, questions, ch
           <div class="topic-card-meta">
             <span>{{ notesForTopic(t.id).length }} notes</span>
             <span v-if="questionCount(t.id)">{{ questionCount(t.id) }} questions</span>
-            <span v-if="flashcardsForTopic(t.id).length">{{ flashcardsForTopic(t.id).length }} cards</span>
+            <span v-if="flashcardCount(t.id)">{{ flashcardCount(t.id) }} cards</span>
           </div>
         </RouterLink>
       </div>

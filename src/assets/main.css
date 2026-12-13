@@ -695,6 +695,18 @@ nav > .side-heading:first-child {
   padding-left: 1.3rem;
   font-size: 0.8rem;
 }
+.read-more {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
 .page-list {
   padding-left: 1.4rem;
   margin: 1.5rem 0 2rem;

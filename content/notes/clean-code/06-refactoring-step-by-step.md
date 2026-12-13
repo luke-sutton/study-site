@@ -151,6 +151,36 @@ string PaidOrdersSummary(List<Order> orders)
 
 Each piece now has a name that says what it does, `isPaid` and `average` can be tested and reused on their own, and the empty-list guard is obvious. Five small, boring steps, each one safe.
 
+## Tidy-ups that quietly change behaviour
+
+Some "simplifications" look the same but aren't. They're exactly why you run the tests after every step. Two JavaScript ones catch people out:
+
+**`for…in` instead of `for…of` over an array.** `for…in` loops over an array's **indexes**, and gives them as **strings**, not the values:
+
+```js
+const prices = [10, 20, 30]
+let total = 0
+for (const p in prices) total += p    // p is '0', '1', '2'
+console.log(total)                    // 0012: text joined, not numbers added
+
+total = 0
+for (const p of prices) total += p    // p is 10, 20, 30
+console.log(total)                    // 60
+```
+
+Use `for…of` for the values of an array; keep `for…in` for the keys of a plain object (or use `Object.keys`).
+
+**`||` instead of `??` for a default.** `||` falls back for **any** falsy value, including `0` and `''`; `??` only falls back for `null` and `undefined`:
+
+```js
+const DAYS = { standard: 5, collect: 0 }
+
+console.log(DAYS.collect ?? 7)   // 0: collect really is 0 days
+console.log(DAYS.collect || 7)   // 7: 0 is treated as "missing"
+```
+
+Python's `or` has the same trap: `stock.get(item) or 7` gives 7 when the stock is 0. Use `stock.get(item, 7)` instead. If 0, `false` or an empty string can be a real value, a default must use `??` (or an explicit check), not `||`.
+
 ## When to refactor
 
 - **Before a change:** "make the change easy, then make the easy change". Tidy the area you're about to work in.
@@ -164,4 +194,5 @@ When **not** to: code that works and nobody needs to touch, or right before a de
 - Refactoring changes structure, never behaviour.
 - Tests first (characterisation tests if needed), tiny steps, run tests each time, commit often.
 - Use the editor's refactoring tools.
+- Watch for "simplifications" that change behaviour: `for…in` gives array indexes as strings, and `||` treats `0` as missing (use `??`).
 - Refactor before making a change; keep refactors and behaviour changes in separate commits.

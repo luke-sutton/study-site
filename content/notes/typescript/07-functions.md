@@ -72,6 +72,21 @@ interface Api {
 }
 ```
 
+### Callbacks can take fewer parameters
+
+A function with **fewer** parameters can be used where a type says more are passed. The extra arguments are simply ignored, which is normal in JavaScript:
+
+```ts
+type Handler = (value: number, index: number) => void
+
+const logValue: Handler = (value) => console.log(value)   // ✅ ignores index
+const bad: Handler = (value, index, extra: string) => {}  // ❌ needs more than is passed
+
+[1, 2].map(n => n * 2)   // ✅ map passes (value, index, array); we only use value
+```
+
+That's why you don't have to list `index` and `array` in every `map` or `filter` callback.
+
 ## Overloads
 
 Different call signatures, one implementation:
@@ -120,5 +135,5 @@ A callback typed as returning `void` may return anything — its result is just 
 
 - Annotate parameters; annotate return types on exported/public functions.
 - `?` for optional params, `= value` for defaults, `...rest: T[]`.
-- Function types: `(a: A) => R`.
+- Function types: `(a: A) => R`; a callback may take fewer parameters than are passed.
 - Overloads when the return type depends on the argument type.

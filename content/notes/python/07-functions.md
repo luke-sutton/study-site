@@ -91,6 +91,20 @@ square = lambda x: x * x
 sorted(users, key=lambda u: u.age)
 ```
 
+### Late binding in loops
+
+A function looks up the variables it uses from outside **when it is called**, not when it is made. So functions created in a loop all see the loop variable's **last** value:
+
+```python
+funcs = [lambda: i for i in range(3)]
+print([f() for f in funcs])   # [2, 2, 2]
+
+funcs = [lambda i=i: i for i in range(3)]   # fix: a default captures the value now
+print([f() for f in funcs])   # [0, 1, 2]
+```
+
+The same happens with `def` inside a loop. Default values are worked out once, when the function is made, which is why `i=i` fixes it.
+
 ## Functions as values
 
 ```python
@@ -141,3 +155,4 @@ help(area)    # shows the docstring
 - Use `None` for mutable defaults.
 - LEGB scope; `global` / `nonlocal` only to assign.
 - Lambdas for tiny functions; functions can be passed and returned.
+- Functions made in a loop see the variable's last value (late binding); fix with `i=i`.

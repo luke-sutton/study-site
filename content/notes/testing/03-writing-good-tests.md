@@ -28,6 +28,63 @@ When it fails, a good name tells you what broke before you've read a line of cod
 
 Test **what goes in and what comes out**, not which private helpers were called or which loop was used. If you rewrite the inside of a function and it still gives the right answers, the tests should still pass. Tests that break whenever you tidy up code (but the behaviour hasn't changed) are called **brittle**, and they make people stop trusting the tests.
 
+## Assert the exact result
+
+A test only catches the bugs its assertions can see. **Weak** assertions pass for wrong answers too:
+
+| Weak | Passes when the code is wrong because… | Stronger |
+|---|---|---|
+| `expect(total).toBeTruthy()` / `assert total` | 41 (or any non-zero number) is truthy | `expect(total).toBe(42)` / `assert total == 42` |
+| `expect(list).toBeDefined()` / `Assert.NotNull(list)` | any list at all passes, even the wrong one | `expect(list).toEqual(['tea', 'cake'])` |
+| `expect(repo.save).toHaveBeenCalled()` | the **wrong data** could have been saved | `toHaveBeenCalledWith({ id: 7, total: 30 })` |
+| no assertion at all | nothing can ever fail | assert on the result |
+
+Check the **exact** value you expect whenever you know it. "Is it truthy?" is only the right question when the code's job really is to return true or false.
+
+## Check what shouldn't change
+
+Some bugs are about what the code **changes by accident**. If a function promises to return a new list and leave its input alone, test that too: keep the input, call the function, and assert the input is still the same.
+
+```js
+function addTag(tags, tag) {
+  return [...tags, tag]            // a new array; tags is untouched
+}
+
+it('leaves the original tags alone', () => {
+  const tags = ['new']
+  const result = addTag(tags, 'sale')
+  expect(result).toEqual(['new', 'sale'])
+  expect(tags).toEqual(['new'])     // catches a version that used tags.push
+})
+```
+
+```python
+def add_tag(tags, tag):
+    return [*tags, tag]              # a new list; tags is untouched
+
+def test_leaves_the_original_tags_alone():
+    tags = ["new"]
+    result = add_tag(tags, "sale")
+    assert result == ["new", "sale"]
+    assert tags == ["new"]           # catches a version that used tags.append
+```
+
+```csharp
+List<string> AddTag(List<string> tags, string tag) =>
+    new List<string>(tags) { tag };   // a new list; tags is untouched
+
+[Fact]
+public void LeavesTheOriginalTagsAlone()
+{
+    var tags = new List<string> { "new" };
+    var result = AddTag(tags, "sale");
+    Assert.Equal(new[] { "new", "sale" }, result);
+    Assert.Equal(new[] { "new" }, tags);    // catches a version that used tags.Add
+}
+```
+
+Checking only `result` would miss the bug: a version that does `tags.push(tag); return tags` returns the right list, but has quietly changed the caller's list as well.
+
 ## One behaviour per test
 
 A test with ten assertions about different things stops at the first failure and hides the rest. Prefer several small tests. (Several assertions about **one** result are fine, like checking the status and the total of the same order.)
@@ -115,5 +172,6 @@ Anything that changes between runs makes tests **flaky** (passing sometimes, fai
 
 - FIRST: fast, independent, repeatable, self-checking, timely.
 - Name tests after behaviour; test inputs and outputs, not internals.
+- Assert the exact value (`toBe(42)`), not just "truthy"; check inputs that shouldn't change are unchanged.
 - Use parameterised tests for many input/output pairs.
 - Test the edges, and control time, randomness and shared state.

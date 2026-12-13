@@ -101,6 +101,22 @@ A dev server or `tail -f` keeps running and holds on to your terminal:
 
 > **Gotcha:** "Port 3000 is already in use" (`EADDRINUSE`) usually means an old copy of your server is still running in another terminal or in the background. Find it with `lsof -i :3000` and stop it.
 
+### Pausing a program with Ctrl + Z
+
+**Ctrl + Z** doesn't stop a program, it **pauses** (suspends) it and gives you the prompt back. The paused program is still there, holding its memory and any port it opened, so a paused dev server is a common cause of "port already in use".
+
+```bash
+$ npm run dev
+^Z
+[1]+  Stopped                 npm run dev
+$ jobs          # list this terminal's background and paused jobs
+[1]+  Stopped                 npm run dev
+$ fg            # bring it back to the front (then Ctrl + C stops it)
+$ bg            # or: let it carry on running in the background
+```
+
+`fg` and `bg` work on the most recent job; add `%1`, `%2` for another one from the `jobs` list. When in doubt, bring it back with `fg` and press **Ctrl + C**.
+
 ## Quick recap
 
 - npm, pip + venv and dotnet install dependencies and run tasks.
@@ -109,3 +125,4 @@ A dev server or `tail -f` keeps running and holds on to your terminal:
 - `curl` calls a URL: `-i` for headers, `-X`, `-H` and `-d` to send data.
 - Activate a Python virtual environment before installing or running.
 - Ctrl + C stops a program; `lsof -i :PORT` finds what's using a port; `kill` stops it.
+- Ctrl + Z only pauses a program (it still holds its port): `fg` brings it back, `bg` runs it in the background.

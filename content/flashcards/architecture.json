@@ -57,5 +57,7 @@
   {"front": "Why add jitter to exponential backoff?", "back": "So many clients don't all retry at the same moments and overload the service again.", "note": "distributed-systems"},
   {"front": "What are the three pillars of observability?", "back": "Logs (what happened), metrics (numbers over time) and traces (one request's path across services).", "note": "distributed-systems"},
   {"front": "What's the difference between blue-green, canary and rolling deployments?", "back": "Blue-green switches all traffic to a new environment at once; canary sends a small percentage first; rolling replaces instances gradually.", "note": "distributed-systems"},
-  {"front": "What is an anti-pattern? Give two examples.", "back": "A common but harmful design, e.g. a God object (one class does everything) or Service Locator (hidden dependencies).", "note": "design-patterns"}
+  {"front": "What is an anti-pattern? Give two examples.", "back": "A common but harmful design, e.g. a God object (one class does everything) or Service Locator (hidden dependencies).", "note": "design-patterns"},
+  {"front": "Why is signup date a bad shard key?", "back": "Every new row goes to the newest shard, making it a hot spot while the others sit idle. A hashed customer ID spreads writes evenly.", "note": "scalability"},
+  {"front": "Three services in a synchronous chain are each 99.9% available. How available is the whole request?", "back": "About 99.7%: availabilities multiply (0.999³), so a longer chain means more downtime.", "note": "distributed-systems"}
 ]

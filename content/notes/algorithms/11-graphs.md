@@ -60,6 +60,19 @@ function dfs(graph, node, visited = new Set()) {
 
 > **Gotcha:** Always track **visited** nodes, or cycles will loop forever.
 
+### Keeping BFS fast on big graphs
+
+`queue.shift()` is **O(n)** in JavaScript: it moves every remaining item down one place. On a huge graph that makes BFS slow down towards O(V²) instead of O(V + E). Keep an index of the next item to take instead (or use a real queue class, like `collections.deque` in Python or `Queue<T>` in C#):
+
+```js
+const queue = [start]
+let head = 0                     // index of the next item to take
+while (head < queue.length) {
+  const node = queue[head++]     // O(1), unlike queue.shift()
+  // …visit node and push its unvisited neighbours, as above
+}
+```
+
 ## Other graph algorithms
 
 | Algorithm | Solves | Complexity |

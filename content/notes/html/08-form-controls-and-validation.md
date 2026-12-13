@@ -43,6 +43,16 @@
 <meter value="0.6" min="0" max="1">60%</meter>
 ```
 
+### What a select and a textarea submit
+
+- An `<option>` with a `value` submits that value (`country=gb`). With **no `value`**, it submits its **text**: `<option>United Kingdom</option>` sends `country=United+Kingdom`.
+- A `<textarea>` has **no `value` attribute**. Its starting text goes between the tags; `value="…"` is ignored and the box starts empty.
+
+```html
+<textarea name="bio" value="Hi there"></textarea> <!-- empty -->
+<textarea name="bio">Hi there</textarea>          <!-- shows "Hi there" -->
+```
+
 ## Useful input attributes
 
 | Attribute | Purpose |
@@ -63,8 +73,12 @@
 | `required` | Must have a value |
 | `minlength` / `maxlength` | Text length |
 | `min` / `max` / `step` | Numbers and dates |
-| `pattern="[A-Z]{3}"` | Must match a regular expression |
+| `pattern="[A-Z]{3}"` | Must match a regular expression (the **whole** value) |
 | `type="email"` / `url` | Format check |
+
+### How `pattern` matches
+
+`pattern` must match the **whole** value, as if it were wrapped in `^(?:…)$`. With `pattern="[0-9]{3}"`, `123` is valid but `1234` is invalid, even though it starts with three digits. An empty field isn't checked against `pattern` at all; add `required` if it must be filled in.
 
 CSS hooks: `:valid`, `:invalid`, `:required`, `:user-invalid` (only after the user has interacted).
 
@@ -81,5 +95,6 @@ JavaScript: `input.checkValidity()`, `input.setCustomValidity('Message')`, `form
 - `email`, `tel`, `url`, `number`, `date`, `checkbox`, `radio`, `file`… each brings keyboards and checks.
 - Use `inputmode` + `type="text"` for card numbers and postcodes.
 - `disabled` fields aren't submitted; `readonly` ones are.
-- `required`, `minlength`, `min`/`max`, `pattern`; `:user-invalid` for styling.
+- `required`, `minlength`, `min`/`max`, `pattern` (matches the whole value); `:user-invalid` for styling.
+- An `<option>` without `value` submits its text; a `<textarea>`'s text goes between its tags.
 - Errors as text with `aria-describedby` and `aria-invalid`; validate on the server too.

@@ -73,6 +73,40 @@ Bugs that come and go ("flaky" or "intermittent") usually depend on something th
 
 Log enough detail to see what was different about the failing runs, then make that condition happen on purpose.
 
+### Pass the date in
+
+Code that reads the clock **inside** itself (`new Date()`, `datetime.now()`, `DateTime.Now`) gives a different answer depending on when it runs, so you can't make a "weekend only" or "after midnight" bug happen on demand. Pass the date (or time) in as a **parameter** instead; the caller supplies the real time, and a test or a debugging session can pass any date it likes:
+
+```js
+function isWeekend(date) {
+  const day = date.getDay()        // 0 = Sunday, 6 = Saturday
+  return day === 0 || day === 6
+}
+
+console.log(isWeekend(new Date(2024, 5, 15)))   // true: 15 June 2024 was a Saturday
+console.log(isWeekend(new Date()))              // the real answer for today
+```
+
+```python
+from datetime import date
+
+def is_weekend(d):
+    return d.weekday() >= 5        # 5 = Saturday, 6 = Sunday
+
+print(is_weekend(date(2024, 6, 15)))   # True
+print(is_weekend(date.today()))        # the real answer for today
+```
+
+```csharp
+bool IsWeekend(DateTime date) =>
+    date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+
+Console.WriteLine(IsWeekend(new DateTime(2024, 6, 15)));   // True
+Console.WriteLine(IsWeekend(DateTime.Now));                // the real answer for today
+```
+
+The same idea makes the code easy to test: see [Faking time](/notes/testing/mocks-stubs-and-fakes#faking-time).
+
 ## Quick recap
 
 - Check the middle of the code path and halve the search.
@@ -80,3 +114,4 @@ Log enough detail to see what was different about the failing runs, then make th
 - Build a minimal reproduction; it often reveals the bug.
 - "It used to work": check recent changes, dependencies, the environment, or use `git bisect`.
 - Change one thing at a time.
+- For bugs that depend on the date or time, pass the date in as a parameter so you can choose it.

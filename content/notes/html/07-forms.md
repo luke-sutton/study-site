@@ -36,6 +36,8 @@
 | `novalidate` | Turn off built-in browser validation (e.g. when using custom JS validation) |
 | `autocomplete="off"` | Hint to disable autofill |
 
+> **Gotcha:** A form with **no `method`** sends **GET**, so every field ends up in the URL. Always write `method="post"` for logins and anything that changes data.
+
 ## Labels
 
 ```html
@@ -78,6 +80,7 @@ email=ann%40example.com&password=hunter22&plan=free&terms=on
 ## Quick recap
 
 - `<form action method>`; GET for searches, POST for changes; `multipart/form-data` for files.
+- No `method` means GET.
 - Every field: `<label for>` + `id`, a `name`, the right `type`.
 - Placeholders aren't labels.
 - Buttons default to `submit`; use `type="button"` otherwise.

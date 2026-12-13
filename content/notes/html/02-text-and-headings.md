@@ -49,6 +49,20 @@ Browsers collapse runs of whitespace. For a new paragraph use a new `<p>`; for a
 
 (This is really the default **CSS `display`** value — CSS can change it.)
 
+### The browser fixes invalid nesting
+
+A `<p>` can only contain inline content. If you put a block such as a `<div>` inside one, the browser doesn't show an error: it quietly **closes the paragraph before the `<div>`** and leaves you with a different structure from the one you wrote.
+
+```html
+<!-- You write -->
+<p>One<div>Two</div>Three</p>
+
+<!-- The browser builds -->
+<p>One</p><div>Two</div>Three<p></p>
+```
+
+That's two `<p>` elements, and `Three` isn't in a paragraph at all, so CSS such as `p { … }` won't style it as you expect. Use a `<div>` as the outer box when it needs to hold blocks, and check the **Elements** panel in DevTools to see what the browser actually built.
+
 ## Character entities
 
 Some characters must be escaped in HTML text:
@@ -68,4 +82,5 @@ Some characters must be escaped in HTML text:
 - `<p>` for paragraphs; whitespace collapses; `<br>` only for meaningful breaks.
 - `<strong>`/`<em>` carry meaning; `<b>`/`<i>` are stylistic.
 - Block elements stack; inline elements flow in text.
+- A `<div>` inside a `<p>` makes the browser close the paragraph early.
 - Escape `<`, `>` and `&` as `&lt;`, `&gt;`, `&amp;`.

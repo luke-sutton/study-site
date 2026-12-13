@@ -35,6 +35,17 @@ Chasing 100% leads to tests like that, written to please the number. A healthy a
 - Pay attention to coverage going **down** in a pull request: new code arrived without tests.
 - Many teams aim for roughly 70–90% on business logic, and don't worry about the rest.
 
+## Break the code to test your tests
+
+A better question than "did this line run?" is "**would a test fail if this line were wrong?**" You can check by breaking the code on purpose:
+
+1. Make a small, deliberate mistake: change `>=` to `>`, `+` to `-`, or delete a line.
+2. Run the tests.
+3. If **a test fails**, good: your tests guard that code. Undo the change.
+4. If **every test still passes**, your tests ran that code but don't really check what it does. Add or strengthen a test, and undo the change.
+
+This is the idea behind **mutation testing**: tools such as **Stryker** (JavaScript and C#) and **mutmut** (Python) make hundreds of these small changes automatically and report every "mutant" your tests failed to catch. Doing it by hand on the one function you've just written is quick, and catches tests that can never fail.
+
 ## What to test
 
 | Test it | Why |
@@ -63,5 +74,6 @@ When you fix a bug, first write a test that **reproduces** it (and watch it fail
 
 - Coverage shows which code ran, not whether it was checked properly.
 - Use it to find untested code that matters; prefer branch coverage.
+- Break the code on purpose: if no test fails, the tests aren't really checking it (the idea behind mutation testing).
 - Test business rules, edge cases, error handling and every fixed bug.
 - Don't test frameworks, trivial code or private details.

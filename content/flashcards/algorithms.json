@@ -36,5 +36,11 @@
   {"front": "How much extra space does a recursive function use?", "back": "O(depth): every call that is still waiting for its result keeps a stack frame. A loop doing the same work can use O(1).", "note": "recursion"},
   {"front": "What is the classic bug in binary search?", "back": "Off-by-one loop bounds: mixing up `lo <= hi` and `lo < hi`, or writing `lo = mid` so the range stops shrinking.", "note": "searching"},
   {"front": "Why use a dummy head node in linked-list problems?", "back": "It sits before the real head, so code that might change the first node needs no special case. Return `dummy.next` at the end.", "note": "linked-lists"},
-  {"front": "What steps should you follow for an interview coding problem?", "back": "Clarify inputs and edge cases, work an example, state the brute force and its Big O, optimise, code it, test it, then state the final complexity.", "note": "problem-solving-patterns"}
+  {"front": "What steps should you follow for an interview coding problem?", "back": "Clarify inputs and edge cases, work an example, state the brute force and its Big O, optimise, code it, test it, then state the final complexity.", "note": "problem-solving-patterns"},
+  {"front": "What is a leaf in a tree?", "back": "A node with no children. The root is the top node.", "note": "trees-and-heaps"},
+  {"front": "How long does heapify take to build a heap from n items?", "back": "O(n): most items sit near the bottom and only move a step or two. Inserting them one by one would be O(n log n).", "note": "trees-and-heaps"},
+  {"front": "Which comparator sorts numbers in descending order in JavaScript?", "back": "`(a, b) => b - a`. A negative result puts `a` first; `(a, b) => a - b` is ascending.", "note": "sorting"},
+  {"front": "Why is a sliding window with an inner `while` loop still O(n)?", "back": "The left edge only moves forwards, so each item enters and leaves the window at most once: at most 2n moves.", "note": "problem-solving-patterns"},
+  {"front": "Why can `queue.shift()` make BFS slow in JavaScript?", "back": "`shift()` is O(n), so BFS slows towards O(V²). Keep a head index (`queue[head++]`) or use a real queue.", "note": "graphs"},
+  {"front": "How many paths reach cell `(r, c)` of a grid if you can only move right or down?", "back": "`dp[r][c] = dp[r - 1][c] + dp[r][c - 1]` (from above plus from the left), with 1 for every cell in the first row and column.", "note": "dynamic-programming"}
 ]

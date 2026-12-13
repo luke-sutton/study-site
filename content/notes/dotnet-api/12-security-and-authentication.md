@@ -257,6 +257,8 @@ app.UseRateLimiter();
 app.MapPost("/login", Login).RequireRateLimiting("login");
 ```
 
+> **Gotcha:** Without the `RejectionStatusCode` line, rejected requests get **503 Service Unavailable**, the rate limiter's default. That tells clients your server is broken rather than "slow down", so always set it to 429.
+
 - **Validate all input** and use parameterised queries (EF Core does): [Input Validation](/notes/dotnet-api/input-validation).
 - **Safe errors:** Problem Details without stack traces in production ([Dependency Injection & Middleware](/notes/dotnet-api/dependency-injection-and-middleware)).
 - **Secrets** (signing keys, client secrets, connection strings) in User Secrets locally and environment variables or a vault in production, never in Git.
@@ -270,4 +272,4 @@ app.MapPost("/login", Login).RequireRateLimiting("login");
 - `RequireAuthorization()`, `[Authorize]`, `AllowAnonymous()`; roles and named policies; a fallback policy to secure by default.
 - `sub` arrives as `ClaimTypes.NameIdentifier`; check ownership in code and return 404 for other people's data.
 - Identity API endpoints (`MapIdentityApi`) when you must store users yourself.
-- CORS with exact origins for browser front ends; HTTPS, HSTS, rate limiting (429), safe errors and secrets out of Git.
+- CORS with exact origins for browser front ends; HTTPS, HSTS, rate limiting (set 429: the default is 503), safe errors and secrets out of Git.

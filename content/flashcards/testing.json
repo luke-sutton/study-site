@@ -38,5 +38,11 @@
   { "front": "Line coverage vs branch coverage?", "back": "Line: which lines ran. Branch: whether **both** sides of each `if`/`case` ran. Branch coverage is more telling.", "note": "coverage-and-what-to-test" },
   { "front": "Why isn't 100% coverage the goal?", "back": "Coverage shows code **ran**, not that it was **checked**. A test with no assertions still adds coverage.", "note": "coverage-and-what-to-test" },
   { "front": "What is a regression test?", "back": "A test written to reproduce a bug before fixing it, so that bug can never come back unnoticed.", "note": "coverage-and-what-to-test" },
-  { "front": "What isn't worth testing directly?", "back": "Framework and library code, trivial code with no logic, private helpers (test them through the public API), exact styling.", "note": "coverage-and-what-to-test" }
+  { "front": "What isn't worth testing directly?", "back": "Framework and library code, trivial code with no logic, private helpers (test them through the public API), exact styling.", "note": "coverage-and-what-to-test" },
+  { "front": "What does calling `vi.fn()` return, and how do you make it return 5?", "back": "`undefined` by default. Use `vi.fn().mockReturnValue(5)` (or `mockResolvedValue` for async code).", "note": "mocks-stubs-and-fakes" },
+  { "front": "Why does `if repo.find_user(42):` take the \"found\" path when `repo` is a Python `Mock()`?", "back": "Calling a `Mock` returns **another `Mock`**, which is truthy. Set `repo.find_user.return_value = None` (or a real user).", "note": "mocks-stubs-and-fakes" },
+  { "front": "Why is `expect(total).toBeTruthy()` a weak assertion?", "back": "It passes for any non-zero number, so a wrong answer like 41 still passes. Assert the exact value: `toBe(42)`.", "note": "writing-good-tests" },
+  { "front": "A function should return a new list and leave its input alone. What should the test check?", "back": "The result **and** that the input list is unchanged after the call, which catches a version that pushes onto the input.", "note": "writing-good-tests" },
+  { "front": "What is a smoke test?", "back": "A quick, shallow check that the app starts and its key parts respond (home page, `/health`, log in), usually run straight after a deployment.", "note": "integration-and-end-to-end-tests" },
+  { "front": "You break the code on purpose and every test still passes. What does that tell you?", "back": "The tests run that code but don't really check it. Strengthen them. (Mutation testing tools automate this idea.)", "note": "coverage-and-what-to-test" }
 ]

@@ -53,5 +53,6 @@
   {"front": "Are table variables (`@t`) undone by `ROLLBACK`?", "back": "No. `#temp` table changes are rolled back, but table variable changes survive.", "note": "t-sql-programming"},
   {"front": "What does `AVG` of an `INT` column return in SQL Server?", "back": "An `INT` (the average truncated). Cast first: `AVG(CAST(Qty AS DECIMAL(10, 2)))`.", "note": "aggregates-and-grouping"},
   {"front": "How many NULLs does a `UNIQUE` constraint allow in SQL Server?", "back": "One. Use a filtered unique index (`WHERE Col IS NOT NULL`) to allow many.", "note": "keys-relationships-normalisation"},
-  {"front": "What should an app do when its transaction is a deadlock victim?", "back": "Retry it: SQL Server has already rolled the victim back so the other transaction could finish.", "note": "transactions-and-concurrency"}
+  {"front": "What should an app do when its transaction is a deadlock victim?", "back": "Retry it: SQL Server has already rolled the victim back so the other transaction could finish.", "note": "transactions-and-concurrency"},
+  {"front": "Why might SQL Server scan a table even though the filtered column has an index?", "back": "Most rows match, so one scan is cheaper than an index seek plus a key lookup for every matching row.", "note": "indexes"}
 ]

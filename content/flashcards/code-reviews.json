@@ -36,5 +36,11 @@
   { "front": "What does a `thought:` label mean?", "back": "An idea for later, not something to change in this PR.", "note": "giving-and-receiving-feedback" },
   { "front": "Approve vs Comment vs Request changes?", "back": "**Approve**: good to merge. **Comment**: feedback, no verdict yet. **Request changes**: something must change first.", "note": "giving-and-receiving-feedback" },
   { "front": "When should you choose \"Request changes\"?", "back": "For real problems (bugs, security, missing important tests, harmful design), not personal preference.", "note": "a-review-checklist-and-worked-example" },
-  { "front": "What are the main areas of a review checklist?", "back": "Purpose, correctness, security, design, readability, tests and operations.", "note": "a-review-checklist-and-worked-example" }
+  { "front": "What are the main areas of a review checklist?", "back": "Purpose, correctness, security, design, readability, tests and operations.", "note": "a-review-checklist-and-worked-example" },
+  { "front": "How do you review a big PR that genuinely can't be split?", "back": "Big picture first (description, list of files), ask the author for a walkthrough, then go file by file, focusing on the logic rather than mechanical changes.", "note": "getting-started" },
+  { "front": "Should a senior developer's PR get a lighter review?", "back": "No. Seniors make mistakes too, and a rubber-stamp approval means nobody checked the change.", "note": "getting-started" },
+  { "front": "Why does `double percent = done / total * 100;` give 0 in C# when `done` is 3 and `total` is 4?", "back": "`done / total` is whole-number division (3 / 4 = 0) before anything becomes a `double`. Write `100.0 * done / total`.", "note": "spotting-poor-code" },
+  { "front": "A £100 basket, 20% VAT and a £5 voucher: what are the totals with the voucher before and after VAT?", "back": "£114 before VAT, £115 after. Only the business rule says which is right, so check it (and ask for a test that pins it down).", "note": "spotting-poor-code" },
+  { "front": "How do you fix an N+1 query?", "back": "Load the related rows in one go: a join, or one `WHERE id IN (…)` query for all the ids (EF Core `Include`, Django `select_related`).", "note": "evaluating-architecture" },
+  { "front": "How do you rename a database column without breaking the running app?", "back": "In steps (expand and contract): add the new column and copy the data, deploy code that uses it, then drop the old column in a later deployment.", "note": "evaluating-architecture" }
 ]

@@ -55,6 +55,74 @@ Hello, Sam!
 
 For anything longer than a screen, consider writing the script in Python or JavaScript instead: they're easier to read and test.
 
+### Script arguments
+
+Words typed after the script's name become its **arguments**:
+
+```bash
+#!/usr/bin/env bash
+# args.sh
+echo "Script: $0"
+echo "Count:  $#"
+echo "First:  $1"
+for arg in "$@"; do
+  echo "Arg:    $arg"
+done
+```
+
+```bash
+$ ./args.sh one "two three" four
+Script: ./args.sh
+Count:  3
+First:  one
+Arg:    one
+Arg:    two three
+Arg:    four
+```
+
+| Variable | Holds |
+|---|---|
+| `$1`, `$2`, … | the first, second, … argument |
+| `$#` | **how many** arguments there are |
+| `"$@"` | all the arguments, each kept separate (quote it) |
+| `$0` | the script's own name, as it was run |
+
+Quotes group words when you **call** the script too: `"two three"` is one argument, so `$#` is 3, not 4.
+
+### Ways to run a script
+
+| Command | Needs `chmod +x`? | What happens |
+|---|---|---|
+| `./setup.sh` | yes ("permission denied" without it) | the shebang picks the program that runs it |
+| `bash setup.sh` | no | you start `bash` yourself and it reads the file |
+| `source setup.sh` (or `. setup.sh`) | no | runs the lines in **your current** shell |
+
+The first two run the script as a **separate process**, a fresh copy of the shell. When it finishes, everything it changed inside itself disappears: a `cd`, a variable it set, an `export`. So a script containing `cd ~/projects/shop` doesn't move **your** terminal; afterwards `pwd` shows wherever you were before.
+
+`source` is the exception: it runs the lines in your own shell, so their `cd` and `export` stay. That's why you `source ~/.zshrc` after editing it, and `source .venv/bin/activate` for a Python virtual environment.
+
+### Stopping a script when something fails
+
+By default a script carries on after a command fails, which can do damage (`cd build` fails, then `rm -rf *` runs in the wrong folder). The line `set -euo pipefail` near the top changes that:
+
+- `-e`: stop the script as soon as a command fails,
+- `-u`: treat an unset variable as an error, instead of quietly using an empty string,
+- `-o pipefail`: make a **pipe** fail if **any** command in it fails.
+
+Without `pipefail`, a pipe's exit code is only that of its **last** command, so an earlier failure is hidden:
+
+```bash
+$ false | true; echo $?
+0
+$ set -o pipefail
+$ false | true; echo $?
+1
+```
+
+In a real script this matters for lines like `curl … | tar -x`: if the download fails, you want the script to stop rather than carry on with nothing.
+
+> **Gotcha:** Some commands use a non-zero exit code for "nothing found", not just for errors: `grep` exits with `1` when nothing matches. Under `set -e`, `count=$(grep -c TODO notes.txt)` stops the script when there are no TODOs. Add `|| true` when "no matches" is fine: `count=$(grep -c TODO notes.txt || true)`.
+
 ## Quotes and command substitution
 
 The kind of quotes decides whether the shell changes the text before using it:
@@ -76,6 +144,19 @@ Found 2 TODOs
 | `'…'` | text exactly as typed: nothing is replaced (handy for JSON and patterns) |
 | `$name` or `${name}` | the variable's value |
 | `$(command)` | the command's output, inserted in place |
+
+### The home folder shortcut inside quotes
+
+`~` is only turned into your home folder when it's **unquoted** at the start of a word. Inside quotes it's just a `~` character:
+
+```bash
+$ echo ~/app
+/Users/sam/app
+$ echo "~/app"
+~/app
+$ echo "$HOME/app"           # in quotes, use $HOME instead
+/Users/sam/app
+```
 
 ## Conditions and loops in scripts
 
@@ -170,7 +251,10 @@ The **public** key (`.pub`) goes on servers and services such as GitHub; the **p
 ## Quick recap
 
 - Scripts start with a shebang, use `set -euo pipefail`, and need `chmod +x`.
-- Double quotes replace `$variables`; single quotes keep text exactly; `$(command)` inserts a command's output.
+- `$1`, `$2` are the arguments, `$#` how many there are, `"$@"` all of them.
+- `./script.sh` (needs `chmod +x`) and `bash script.sh` run in a separate process, so a script's `cd` doesn't move your shell; `source` runs it in yours.
+- `pipefail` makes a pipe fail when any part fails, not just the last.
+- Double quotes replace `$variables`; single quotes keep text exactly; `$(command)` inserts a command's output. `~` isn't expanded inside quotes: use `"$HOME/…"`.
 - `if [ -f file ]` tests things (spaces required); `for f in *.log; do …; done` loops.
 - Permissions are read/write/execute for owner, group and others (`755`, `644`, `600`).
 - Use `sudo` only for real system changes, never to force project commands.

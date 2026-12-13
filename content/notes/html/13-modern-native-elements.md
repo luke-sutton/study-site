@@ -28,6 +28,17 @@ A disclosure widget with **no JavaScript**:
 </details>
 ```
 
+### Starting open
+
+Add the `open` attribute to show the content **expanded when the page loads**. The user can still close it, and the browser adds or removes `open` as they toggle it, so you can style `details[open]` in CSS.
+
+```html
+<details open>
+  <summary>Delivery</summary>
+  <p>Free over £50.</p>
+</details>
+```
+
 ## Popover API
 
 ```html
@@ -42,6 +53,6 @@ A disclosure widget with **no JavaScript**:
 ## Quick recap
 
 - `<dialog>` + `showModal()` for modals with focus trapping and Esc.
-- `<details>`/`<summary>` for no-JS show/hide.
+- `<details>`/`<summary>` for no-JS show/hide; `open` starts it expanded.
 - `popover` + `popovertarget` for light-dismiss popups.
 - `<template>` holds inert markup for JavaScript and Web Components.

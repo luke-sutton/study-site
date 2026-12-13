@@ -44,5 +44,6 @@
   { "front": "What do `HEAD~1`, `HEAD^` and `HEAD~3` mean?", "back": "`HEAD~1` and `HEAD^` are the parent of HEAD; `HEAD~3` is three commits back.", "note": "undoing-changes" },
   { "front": "Are tags pushed with `git push`?", "back": "No. Push one with `git push origin v1.2.0`, or all with `git push --tags`.", "note": "rebase-and-advanced" },
   { "front": "Which hooks run before a commit and before a push?", "back": "`pre-commit` (e.g. lint) and `pre-push` (e.g. run tests). `commit-msg` checks the message.", "note": "rebase-and-advanced" },
-  { "front": "Blob vs tree vs commit?", "back": "Blob: a file's contents. Tree: a folder listing. Commit: a tree plus parent(s), author and message.", "note": "rebase-and-advanced" }
+  { "front": "Blob vs tree vs commit?", "back": "Blob: a file's contents. Tree: a folder listing. Commit: a tree plus parent(s), author and message.", "note": "rebase-and-advanced" },
+  { "front": "`git status` says your branch and `origin/main` \"have diverged, 1 and 1 different commits each\". What does it mean?", "back": "Both moved on: you have 1 commit the remote doesn't, and it has 1 you don't. Pull (merge or rebase), then push.", "note": "remotes-and-collaboration" }
 ]

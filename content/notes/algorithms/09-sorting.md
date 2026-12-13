@@ -66,11 +66,20 @@ function insertionSort(arr) {
 }
 ```
 
-> **Gotcha:** JavaScript's `[10, 9, 1].sort()` gives `[1, 10, 9]`: it compares as **strings**. Pass a comparator: `.sort((a, b) => a - b)`.
+## Sorting with a comparator
+
+A **comparator** tells a sort how to order two items `a` and `b`: return a **negative** number to put `a` first, a **positive** number to put `b` first, or 0 to keep them as they are. For numbers, subtracting does the job:
+
+```js
+[5, 1, 10].sort((a, b) => a - b)   // [1, 5, 10]: ascending
+[5, 1, 10].sort((a, b) => b - a)   // [10, 5, 1]: descending
+```
+
+> **Gotcha:** JavaScript's `[10, 9, 1].sort()` gives `[1, 10, 9]`: it compares as **strings**. Pass a comparator: `.sort((a, b) => a - b)`. A comparator that returns `true`/`false` (like `(a, b) => a > b`) doesn't work reliably either: it never returns a negative number.
 
 ## Quick recap
 
 - O(n log n) is the target; O(n²) sorts are for teaching or tiny inputs.
 - Merge sort: stable, O(n) extra space. Quick sort: in place, watch the pivot.
 - Stable = equal items keep their order.
-- Use built-in sorts (TimSort in JS/Python, introsort in .NET) with a proper comparator.
+- Use built-in sorts (TimSort in JS/Python, introsort in .NET) with a proper comparator: `(a, b) => a - b` ascending, `(a, b) => b - a` descending.

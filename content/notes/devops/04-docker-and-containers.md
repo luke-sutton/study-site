@@ -98,6 +98,28 @@ docker images                               # list images on this machine
 
 A container's own files are thrown away when the container is removed. Anything that must survive (database files, uploads) goes in a **volume** (storage Docker manages) or a **bind mount** (a folder on your machine, handy in development).
 
+## Keeping secrets out of images
+
+An image is a file that gets **shared**: pushed to a registry, pulled onto servers, copied by anyone with access. Whatever goes into it at build time stays in it, so secrets must be passed in when the container **runs**, not when the image is built.
+
+```dockerfile
+# ✗ 1. ENV: the value is saved in the image
+ENV STRIPE_SECRET_KEY=sk_live_...
+
+# ✗ 2. ARG used by RUN: the value shows in the image history, and .npmrc stays in the layer
+ARG NPM_TOKEN
+RUN echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" > .npmrc
+
+# ✗ 3. Without a .dockerignore, this copies .env into the image too
+COPY . .
+```
+
+- `ENV` values are saved in the image's settings: `docker inspect` shows them.
+- `ARG` values aren't kept as environment variables, but any value a `RUN` step uses shows up in `docker history`, and a file a step writes (such as `.npmrc`) stays in that layer even if a later step deletes it.
+- `COPY . .` copies whatever is in the folder, including `.env`, unless `.dockerignore` lists it.
+
+Instead, give the **running container** its secrets: `docker run --env-file .env`, `environment:` in Compose for local development, or the hosting platform's secret settings in production. If the **build** itself needs a secret (a private package registry), use a BuildKit secret mount, `RUN --mount=type=secret,id=npm_token …`, which makes the secret available to that one step without saving it in a layer.
+
 ## Pushing images to a registry
 
 To deploy an image, push it to a registry that your host can pull from. The **tag** after the colon names the version:
@@ -181,6 +203,7 @@ Inside Compose, services reach each other **by service name**: the API connects 
 - Image = the packaged app; container = a running image; registry = where images are stored.
 - Dockerfile: `FROM`, `WORKDIR`, `COPY` dependencies, `RUN` install, `COPY` code, `CMD`.
 - Copy dependency files first for faster rebuilds; use `.dockerignore`; listen on `0.0.0.0`.
+- Never put secrets in `ENV`, `ARG` or copied files: they stay in the image. Pass them when the container runs.
 - `docker build -t`, `docker run -p`, `docker compose up`.
 - Tag images with a version or commit hash and push them to a registry; don't deploy `latest`.
 - Volumes keep data when containers are removed; health checks (with `condition: service_healthy`) tell Docker and Compose when the app is really ready.

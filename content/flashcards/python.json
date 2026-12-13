@@ -34,5 +34,7 @@
   { "front": "Why can assigning to a global inside a function raise `UnboundLocalError`?", "back": "Assigning makes the name local to the whole function, so reading it first fails. Use `global` (or better, pass the value in and return it).", "note": "functions" },
   { "front": "What goes wrong with a mutable class attribute like `members = []`?", "back": "It's created once and shared by every instance. Create per-object lists in `__init__`: `self.members = []`.", "note": "classes-and-objects" },
   { "front": "When does the body of a generator function run?", "back": "Not when you call it: calling it just returns a generator. Each `next()` (or loop step) runs the body up to the next `yield`.", "note": "comprehensions-and-generators" },
-  { "front": "Why do decorators stacked as `@a` above `@b` apply in that order?", "back": "They apply bottom-up: `f = a(b(f))`. `b` wraps the function first, then `a` wraps the result.", "note": "decorators" }
+  { "front": "Why do decorators stacked as `@a` above `@b` apply in that order?", "back": "They apply bottom-up: `f = a(b(f))`. `b` wraps the function first, then `a` wraps the result.", "note": "decorators" },
+  { "front": "What's wrong with `[[0] * 3] * 2` as a grid?", "back": "`* 2` repeats a reference to the same inner list, so changing one row changes both. Use `[[0] * 3 for _ in range(2)]`.", "note": "collections" },
+  { "front": "What happens if you remove items from a list while looping over it?", "back": "No error, but items get skipped, because the rest of the list shifts left. Build a new list with a comprehension instead.", "note": "loops" }
 ]

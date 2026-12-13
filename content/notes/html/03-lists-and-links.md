@@ -36,7 +36,19 @@ Navigation menus are usually a `<ul>` inside a `<nav>`.
 
 - `target="_blank"` opens a new tab. Modern browsers imply `rel="noopener"`, but adding it is a good habit — it stops the new page accessing `window.opener`.
 - Use **descriptive link text** ("Read the pricing guide"), not "click here" — screen-reader users often list all links out of context.
-- `rel="nofollow"` / `rel="sponsored"` tell search engines not to pass ranking credit.
+
+### Link `rel` values
+
+`rel` describes how the linked page relates to yours. The ones you'll meet most:
+
+| Value | Means |
+|---|---|
+| `noopener` | The new tab can't reach your page through `window.opener` |
+| `noreferrer` | Don't send your page's URL as the `Referer` header (also implies `noopener`) |
+| `nofollow` | Don't pass ranking credit to this page. Used for links you don't vouch for, such as links in user comments |
+| `sponsored` | The link is paid for or an advert (search engines treat it like `nofollow`) |
+
+`nofollow` only affects ranking. It doesn't hide your page or the linked page from search results.
 
 ### Link or button?
 
@@ -52,5 +64,6 @@ A `<div onclick>` is neither focusable nor keyboard-operable without lots of ext
 - `ul` / `ol` / `dl`; navigation menus are lists inside `<nav>`.
 - `href` can be relative, absolute, `#id`, `mailto:` or `tel:`.
 - `target="_blank"` with `rel="noopener noreferrer"`.
+- `rel="nofollow"` / `sponsored`: don't pass ranking credit.
 - Descriptive link text, never "click here".
 - Links navigate; buttons act.

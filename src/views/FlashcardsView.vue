@@ -3,7 +3,7 @@
 // No settings. When the deck runs out it is reshuffled and keeps going until the user exits.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { codeLangByTopic, flashcardTopics, groupTopics, flashcardsForTopic, flashcards, topicById, type Flashcard } from '@/lib/content'
+import { codeLangByTopic, flashcardTopics, groupTopics, flashcardCount, loadFlashcards, totalFlashcards, topicById, type Flashcard } from '@/lib/content'
 import { shuffle } from '@/lib/quiz'
 import { highlight, renderInline } from '@/lib/markdown'
 
@@ -11,7 +11,9 @@ const route = useRoute()
 const router = useRouter()
 
 const topicId = computed(() => (route.params.topic as string) || '')
-const topic = computed(() => (flashcardsForTopic(topicId.value).length ? topicById(topicId.value) : undefined))
+const topic = computed(() => (flashcardCount(topicId.value) ? topicById(topicId.value) : undefined))
+/** The topic's cards, downloaded when it's opened */
+const allCards = ref<Flashcard[]>([])
 
 const deck = ref<Flashcard[]>([])
 const index = ref(0)
@@ -21,19 +23,31 @@ const direction = ref<'next' | 'prev'>('next')
 
 /** Shuffle the topic's cards, making sure the last card seen isn't shown again straight away. */
 function newDeck(avoid?: Flashcard): Flashcard[] {
-  const cards = shuffle(flashcardsForTopic(topicId.value))
+  const cards = shuffle(allCards.value)
   if (avoid && cards.length > 1 && cards[0]?.id === avoid.id) cards.push(cards.shift()!)
   return cards
 }
 
 watch(
   topicId,
-  () => {
-    deck.value = topic.value ? newDeck() : []
+  async (id) => {
+    allCards.value = []
+    deck.value = []
     index.value = 0
     round.value = 1
     flipped.value = false
-    if (topicId.value && !topic.value) router.replace('/flashcards')
+    if (id && !topic.value) {
+      router.replace('/flashcards')
+      return
+    }
+    if (!topic.value) return
+    const cards = await loadFlashcards(id)
+    if (topicId.value !== id) return // the reader has moved on
+    allCards.value = cards
+    deck.value = newDeck()
+    index.value = 0
+    round.value = 1
+    flipped.value = false
   },
   { immediate: true },
 )
@@ -169,6 +183,7 @@ function onCardClick() {
   </main>
 
   <!-- ================= TOPIC PICKER ================= -->
+  <main v-else-if="topic" class="page flashcards-play"><p class="muted">Loading {{ topic.name }} cards…</p></main>
   <main v-else class="page flashcards">
     <section class="hero">
       <h1>Flashcards</h1>
@@ -176,7 +191,7 @@ function onCardClick() {
         Pick a topic and test your memory. Each card shows a question; tap it to flip it over and see the answer. The
         cards come in a random order and keep coming until you stop.
       </p>
-      <p class="muted small">{{ flashcards.length }} cards across {{ flashcardTopics.length }} topics</p>
+      <p class="muted small">{{ totalFlashcards }} cards across {{ flashcardTopics.length }} topics</p>
     </section>
 
     <section
@@ -199,7 +214,7 @@ function onCardClick() {
         >
           <div class="project-card-top">
             <span class="topic-badge">{{ t.short }}</span>
-            <span class="muted small">{{ flashcardsForTopic(t.id).length }} cards</span>
+            <span class="muted small">{{ flashcardCount(t.id) }} cards</span>
           </div>
           <h3>{{ t.name }}</h3>
           <p>{{ t.description }}</p>

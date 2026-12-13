@@ -110,6 +110,34 @@ Console.WriteLine(string.Join(", ", shopping));   // bread, milk
 
 > **Gotcha:** C# `struct`s are different: they're **values**, so a function gets a copy unless the parameter is marked `ref`. Lists, arrays and classes are shared by reference.
 
+## Default lists are shared in Python
+
+Python works out a default value **once**, when the function is defined, not on every call. So a default list (or dictionary) is **one shared object** that keeps everything earlier calls put in it:
+
+```python
+def add(item, bag=[]):
+    bag.append(item)
+    return bag
+
+print(add(1))   # [1]
+print(add(2))   # [1, 2]: the same list as last time
+```
+
+**Fix:** default to `None` and create a fresh list inside the function:
+
+```python
+def add(item, bag=None):
+    if bag is None:
+        bag = []
+    bag.append(item)
+    return bag
+
+print(add(1))   # [1]
+print(add(2))   # [2]
+```
+
+JavaScript and C# don't have this trap: JavaScript re-creates a default like `bag = []` on every call, and C# only allows constant defaults. More in [The mutable default argument trap](/notes/python/functions#the-mutable-default-argument-trap).
+
 ## Following a chain of calls
 
 When one function calls another, the first one **pauses** and waits. Read it like a stack of sticky notes: put a new note on top for each call, and take it off when that call returns.
@@ -128,6 +156,104 @@ print(process(5))   # 11
 ```
 
 `process(5)` pauses to call `double(5)`, which returns 10. Then it calls `add_one(10)`, which returns 11. **Inner calls run first**: in `add_one(double(n))`, `double` runs before `add_one`.
+
+## Scope: which variable does a name mean?
+
+A variable created **inside** a function is **local**: it exists only while that call runs, and code outside can't see it. If a local variable has the same name as one outside, the inner one **shadows** (hides) the outer one inside the function. They're two separate variables.
+
+```js
+let total = 10
+function add(n) {
+  let total = 0      // a new, local total: shadows the outer one
+  total += n
+  return total
+}
+console.log(add(5))  // 5
+console.log(total)   // 10: the outer total never changed
+```
+
+```python
+total = 10
+def add(n):
+    total = 0        # assigning creates a new, local total
+    total += n
+    return total
+
+print(add(5))   # 5
+print(total)    # 10
+```
+
+```csharp
+int total = 10;
+int Add(int n)
+{
+    int total = 0;   // a new, local total: shadows the outer one
+    total += n;
+    return total;
+}
+Console.WriteLine(Add(5));   // 5
+Console.WriteLine(total);    // 10
+```
+
+When you trace, give each scope its **own columns** in the trace table, so the two `total`s can't get mixed up. A function **without** its own variable of that name uses the outer one. JavaScript and C# let it change the outer variable too; Python needs `global` or `nonlocal` for that.
+
+## Closures: functions that remember
+
+A function created inside another function can still use the outer function's variables **after the outer one has returned**. This is a **closure**. Each call of the outer function makes a **fresh** set of variables:
+
+```js
+function makeCounter() {
+  let count = 0
+  return () => ++count
+}
+
+const a = makeCounter()
+const b = makeCounter()
+a(); a()
+console.log(a(), b())   // 3 1: a and b each have their own count
+```
+
+```python
+def make_counter():
+    count = 0
+    def increment():
+        nonlocal count
+        count += 1
+        return count
+    return increment
+
+a = make_counter()
+b = make_counter()
+a(); a()
+print(a(), b())   # 3 1
+```
+
+```csharp
+Func<int> MakeCounter()
+{
+    int count = 0;
+    return () => ++count;
+}
+
+var a = MakeCounter();
+var b = MakeCounter();
+a(); a();
+Console.WriteLine($"{a()} {b()}");   // 3 1
+```
+
+A closure keeps the **variable itself**, not a copy of its value at the time. That matters in loops:
+
+```js
+const fns = []
+for (var i = 0; i < 3; i++) {
+  fns.push(() => i)
+}
+console.log(fns.map(f => f()))   // [ 3, 3, 3 ]
+```
+
+`var` makes **one** `i` shared by the whole loop, and every function reads it after the loop has finished, when it's 3. With `let`, each pass gets its own `i`, and the result is `[ 0, 1, 2 ]`.
+
+> **Gotcha:** Python has the same trap: `[lambda: i for i in range(3)]` gives three functions that all return 2. In C#, `foreach` gives each pass its own variable, but a `for (int i = …)` loop shares one, just like `var`. See [Closures](/notes/javascript/scope-and-closures#closures) for more.
 
 ## Reading recursion
 
@@ -187,4 +313,7 @@ There's more on recursion in [Recursion](/notes/algorithms/recursion).
 - Substitute the arguments into the parameters, then read the body.
 - Only what's **returned** comes back; printing isn't returning.
 - Changing an object or list inside a function is visible to the caller; reassigning the parameter isn't (C# structs are copied).
+- A Python default list is created once and shared between calls: default to `None` instead.
+- A local variable with the same name **shadows** the outer one; they're separate.
+- A closure remembers the outer function's **variables** (not their values at the time); `var` in a loop shares one variable.
 - Inner calls run first. For recursion, go down to the base case, then build the answers back up.

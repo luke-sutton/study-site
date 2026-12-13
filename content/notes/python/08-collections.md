@@ -110,6 +110,20 @@ import copy
 d = copy.deepcopy(a)
 ```
 
+### Making a grid of lists
+
+`*` repeats **references**, not copies. For numbers that doesn't matter, but for lists inside a list every row ends up being the same list:
+
+```python
+rows = [[0] * 3] * 2
+rows[0][0] = 1
+print(rows)    # [[1, 0, 0], [1, 0, 0]]  both rows changed!
+
+rows = [[0] * 3 for _ in range(2)]   # a comprehension makes a new list each time
+rows[0][0] = 1
+print(rows)    # [[1, 0, 0], [0, 0, 0]]
+```
+
 ## Useful built-ins
 
 ```python
@@ -125,3 +139,4 @@ list(map(str, nums)), list(filter(None, values))
 - `.get()` avoids KeyError; `|` merges dicts.
 - `set()` for an empty set; sets give fast membership tests.
 - `defaultdict`, `Counter`, `deque` from `collections`.
+- Build a grid with `[[0] * 3 for _ in range(2)]`, not `[[0] * 3] * 2`.

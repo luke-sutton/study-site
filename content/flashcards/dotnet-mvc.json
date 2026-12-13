@@ -57,5 +57,7 @@
   {"front": "How do you show a page?", "back": "Add an action that returns `View()` and create `Views/<Controller>/<Action>.cshtml`.", "note": "common-tasks"},
   {"front": "How do you show a message on the page after a redirect?", "back": "Set `TempData[\"Message\"]` before `RedirectToAction`, and show it in the target view (or the layout) if it's there.", "note": "common-tasks"},
   {"front": "Why is a drop-down empty when a form is shown again after an error?", "back": "Its options aren't posted back. Load the `SelectList` again in the POST action before `return View(form)`.", "note": "common-tasks"},
-  {"front": "MVC vs Razor Pages?", "back": "Both use Razor. Razor Pages put each page's handler (`PageModel` with `OnGet`/`OnPost`) next to its view; MVC groups actions in controllers shared by many views.", "note": "interview-questions"}
+  {"front": "MVC vs Razor Pages?", "back": "Both use Razor. Razor Pages put each page's handler (`PageModel` with `OnGet`/`OnPost`) next to its view; MVC groups actions in controllers shared by many views.", "note": "interview-questions"},
+  {"front": "What is Kestrel?", "back": "ASP.NET Core's built-in, cross-platform web server. It runs on its own or behind IIS or Nginx.", "note": "getting-started"},
+  {"front": "In Razor Pages, what handles a page's requests?", "back": "A class that inherits from `PageModel`, with handlers named `OnGet` and `OnPost`, next to the page's `.cshtml`.", "note": "getting-started"}
 ]

@@ -29,6 +29,22 @@ function updateUser(id: number, changes: UserUpdate) {}
 updateUser(1, { name: 'New name' })
 ```
 
+### `Partial` and spreading `undefined`
+
+An optional property also accepts `undefined`, so `{ fontSize: undefined }` is a valid `Partial<Settings>`. When you merge with spread, that `undefined` **overwrites** the existing value at runtime:
+
+```ts
+interface Settings { theme: 'light' | 'dark'; fontSize: number }
+
+const current: Settings = { theme: 'light', fontSize: 16 }
+const changes: Partial<Settings> = { theme: 'dark', fontSize: undefined }
+
+const merged: Settings = { ...current, ...changes }
+console.log(merged.fontSize)   // undefined, though the type says number
+```
+
+> **Gotcha:** Spread copies every own property, including ones set to `undefined`. Leave the key out instead of setting it to `undefined`, or filter `undefined` values out before merging. (The `exactOptionalPropertyTypes` compiler option makes TypeScript reject `fontSize: undefined` here.)
+
 ## Mapped types
 
 Build a new type by looping over keys (this is how `Partial` works):
@@ -71,3 +87,4 @@ type ClassName = `${Size}-${Color}`   // 4 combinations
 - `Partial`, `Pick`, `Omit`, `Record`, `ReturnType`, `Awaited` cover most needs.
 - Mapped types loop over keys; `as` remaps key names.
 - Conditional types branch; `infer` extracts; they distribute over unions.
+- Spreading a `Partial` that holds `undefined` overwrites the existing value.

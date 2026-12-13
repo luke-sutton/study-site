@@ -145,9 +145,22 @@ const text = JSON.stringify({ a: 1 })   // '{"a":1}'
 const data = JSON.parse(text)           // { a: 1 }
 ```
 
+JSON only knows strings, numbers, booleans, `null`, arrays and plain objects, so other values change on the way through:
+
+```js
+const data = { when: new Date(0), note: undefined, count: 1 }
+const copy = JSON.parse(JSON.stringify(data))
+
+console.log(copy)          // { when: '1970-01-01T00:00:00.000Z', count: 1 }
+console.log(typeof copy.when)   // 'string'
+```
+
+> **Gotcha:** A `Date` becomes an ISO **string** (it doesn't turn back into a `Date` when parsed), and properties set to `undefined` (or to functions) are **left out**. Convert dates back yourself, e.g. `new Date(copy.when)`.
+
 ## Quick recap
 
 - Know which array methods mutate (`push`, `splice`, `sort`).
 - `map` transforms, `filter` selects, `find` returns one item, `reduce` combines.
 - Spread copies are shallow; use `structuredClone` for deep copies.
 - Map for dynamic keys, Set for uniqueness.
+- `JSON.stringify` turns dates into strings and drops `undefined` properties.

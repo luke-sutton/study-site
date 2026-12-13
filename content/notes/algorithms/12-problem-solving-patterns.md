@@ -36,6 +36,27 @@ function longestUnique(s) {
 longestUnique('abcabcbb')   // 3 ("abc")
 ```
 
+### Why a sliding window is still O(n)
+
+Many sliding windows have an inner `while` loop that shrinks the window from the left. That looks like O(n²), but it isn't: the left edge only ever moves **forwards**, so each item enters the window once (when `end` reaches it) and leaves at most once (when `start` passes it). That's at most 2n moves in total, which is O(n).
+
+```js
+// Shortest subarray with a sum of at least target (positive numbers): O(n)
+function shortestWithSum(nums, target) {
+  let start = 0, sum = 0, best = Infinity
+  for (let end = 0; end < nums.length; end++) {
+    sum += nums[end]
+    while (sum >= target) {            // shrink while the rule still holds
+      best = Math.min(best, end - start + 1)
+      sum -= nums[start++]
+    }
+  }
+  return best === Infinity ? 0 : best
+}
+
+shortestWithSum([2, 3, 1, 2, 4, 3], 7)   // 2 ([4, 3])
+```
+
 ## Strategies
 
 | Strategy | Idea | Example |

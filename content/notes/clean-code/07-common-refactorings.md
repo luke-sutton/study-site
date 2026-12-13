@@ -130,6 +130,8 @@ function shippingDays(method) {
 }
 ```
 
+> **Gotcha:** Use `??` here, not `||`. If one of the values is `0` (say, `collect: 0`), `|| 7` would wrongly give 7. See [Tidy-ups that quietly change behaviour](/notes/clean-code/refactoring-step-by-step#tidy-ups-that-quietly-change-behaviour).
+
 When each case has **different behaviour** (not just a different value), the object-oriented version of this is "replace conditional with polymorphism": give each type its own class with its own method. See [Architecture](/notes/architecture).
 
 ## Introduce parameter object

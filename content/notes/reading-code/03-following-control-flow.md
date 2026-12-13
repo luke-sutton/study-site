@@ -48,6 +48,46 @@ Console.WriteLine(Describe(15));   // cool
 
 30 is also greater than 15 and 5, but only `hot` is returned because that check comes first. And 15 is **not** greater than 15, so it falls through to `cool`. When reading a chain like this, always check the **boundary values** (here 25, 15 and 5) against `>` versus `>=`.
 
+## One-line choices: the ternary operator
+
+The **ternary operator** is an `if`/`else` squeezed into one expression. It gives back one of two values.
+
+```js
+const n = 7
+console.log(n % 2 === 0 ? 'even' : 'odd')   // odd
+```
+
+```python
+n = 7
+print("even" if n % 2 == 0 else "odd")      # odd
+```
+
+```csharp
+int n = 7;
+Console.WriteLine(n % 2 == 0 ? "even" : "odd");   // odd
+```
+
+Read JavaScript and C# as "**condition** `?` value if true `:` value if false". Python puts the condition in the middle: "value **if** condition **else** other value". A chain like `a ? x : b ? y : z` reads exactly like an `else if` chain: the first true condition wins.
+
+## Combining conditions: `and`, `or` and `not`
+
+| Meaning | JavaScript / C# | Python | True when… |
+|---|---|---|---|
+| and | `&&` | `and` | **both** sides are true |
+| or | `\|\|` | `or` | **at least one** side is true |
+| not | `!` | `not` | the value is false |
+
+```python
+age = 16
+has_ticket = True
+print(age >= 18 and has_ticket)   # False: the first side is already false
+print(age >= 18 or has_ticket)    # True: one side is enough
+```
+
+Both operators **short-circuit**: they stop as soon as the answer is known. In `a and b`, if `a` is false, `b` is never even run.
+
+> **Gotcha:** In JavaScript and Python, `||` / `or` and `&&` / `and` give back one of the **values**, not always `true` or `false`. `name || 'guest'` gives `'guest'` when `name` is empty, but `count || 10` also gives 10 when `count` is `0`, because 0 counts as false. Use `??` in JavaScript (or an explicit `is None` check in Python) when 0 is a real value.
+
 ## Early returns and guard clauses
 
 A `return` ends the function **immediately**. Many functions start with **guard clauses**: checks that return early for bad or special input, so the main code below can assume everything is fine.
@@ -190,14 +230,106 @@ This is also how to spot slow code: a loop over n items inside another loop over
 
 > **Gotcha:** `break` only leaves the **innermost** loop it's in. The outer loop carries on.
 
+## How fast does it grow?
+
+Once you know how many times each loop runs, you can say how the work **grows** as the input gets bigger. This is **Big O** notation, and reading code is where you'll use it most:
+
+| Shape of the code | Growth | Example |
+|---|---|---|
+| No loop over the input | **O(1)**: constant | read `items[0]`, look up a key in a dictionary or set |
+| A loop that **halves** (or doubles) its counter each pass | **O(log n)** | `for (let i = 1; i < n; i *= 2)` runs about 10 times for 1,000 and 20 times for 1,000,000 |
+| One loop over the input | **O(n)**: linear | sum a list; check each item against a set |
+| An O(log n) loop inside a loop over n | **O(n log n)** | most built-in sorts |
+| A loop over n inside a loop over n | **O(n²)** | compare every item with every other item |
+
+```python
+count = 0
+i = 1
+while i < 1000:
+    i *= 2
+    count += 1
+print(count)   # 10: i goes 1, 2, 4 … 512, 1024
+```
+
+> **Tip:** Count the **loops over the input**, not the lines. A single loop that does a set or dictionary lookup each pass is still O(n), because each lookup is O(1). A loop that calls `list.includes()` or `x in some_list` each pass is O(n²) in disguise, because that check loops too.
+
+There's much more in [Big O](/notes/algorithms/big-o).
+
 ## Errors jump out
 
 When an error (exception) is thrown, the current line stops and the program **jumps** to the nearest `catch` / `except` block, skipping everything in between. If there isn't one, the program stops. So when reading code inside a `try`, remember that any line might be the last one to run.
 
+## `finally` always runs
+
+A `finally` block runs **whether or not** an error happened: after the `try` finishes normally, after a `catch` handles an error, and even when the `try` block `return`s. It's where clean-up code goes (closing a file, releasing a lock).
+
+```js
+function load() {
+  try {
+    console.log('try')
+    return 'done'
+  } finally {
+    console.log('finally')
+  }
+}
+console.log(load())   // try, finally, done
+```
+
+```python
+def load():
+    try:
+        print("try")
+        return "done"
+    finally:
+        print("finally")
+
+print(load())   # try, finally, done
+```
+
+```csharp
+string Load()
+{
+    try
+    {
+        Console.WriteLine("try");
+        return "done";
+    }
+    finally
+    {
+        Console.WriteLine("finally");
+    }
+}
+Console.WriteLine(Load());   // try, finally, done
+```
+
+The `return` value is worked out first, then `finally` runs, and only then does the function hand the value back. So `finally` prints **before** the caller prints `done`.
+
+## Code that runs later: timers and promises
+
+In JavaScript, a callback passed to `setTimeout` or `.then()` doesn't run where it's written. It's queued, and runs only after the current code has **finished**. Promise callbacks go first, then timers, even a timer with a 0 ms delay:
+
+```js
+console.log('A')
+setTimeout(() => console.log('B'), 0)
+Promise.resolve().then(() => console.log('C'))
+console.log('D')
+// A D C B
+```
+
+1. `A` and `D` print straight away: ordinary code always finishes first.
+2. `C` is next: promise callbacks run as soon as the current code ends.
+3. `B` is last: timers wait until the promise callbacks are done.
+
+This queueing is called the **event loop**. See [The event loop](/notes/javascript/asynchronous-programming#the-event-loop) for more.
+
 ## Quick recap
 
 - In an `if` chain, only the **first** true branch runs; check the boundary values.
+- `c ? a : b` (`a if c else b` in Python) picks one of two values; `and`/`or` stop as soon as the answer is known.
 - Read **guard clauses** first: they handle the special cases.
 - For every loop, work out **how many times** it runs and with which values.
 - `break` leaves the loop, `continue` skips to the next pass.
 - Nested loops multiply: outer × inner passes.
+- Halving loop = O(log n), one loop = O(n), loop inside loop = O(n²).
+- `finally` runs whatever happens, even after a `return`.
+- In JavaScript, ordinary code runs first, then promise callbacks, then timers.

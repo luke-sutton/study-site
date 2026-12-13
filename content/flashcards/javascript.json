@@ -36,5 +36,7 @@
   { "front": "How do `===`, `includes` and `Set` compare objects?", "back": "By reference: two objects are equal only if they are the same object, even if they look identical.", "note": "collections" },
   { "front": "Why doesn't `items.forEach(async item => await save(item))` wait?", "back": "`forEach` ignores the promises its callback returns. Use `for...of` with `await` (one at a time) or `await Promise.all(items.map(save))`.", "note": "asynchronous-programming" },
   { "front": "What does the next `.then` receive if a `.then` callback doesn't return anything?", "back": "`undefined`. Return the value (or promise) you want to pass down the chain.", "note": "asynchronous-programming" },
-  { "front": "Can a `try` block catch an error from an async function you called without `await`?", "back": "No. The error becomes a rejected promise after the `try` has finished. Write `await fn()` inside the `try`, or add `.catch()`.", "note": "error-handling" }
+  { "front": "Can a `try` block catch an error from an async function you called without `await`?", "back": "No. The error becomes a rejected promise after the `try` has finished. Write `await fn()` inside the `try`, or add `.catch()`.", "note": "error-handling" },
+  { "front": "What does `yield` do in a generator function (`function*`)?", "back": "It hands one value back and pauses the function. Each `next()` call (or each pass of `for...of`) resumes it until the next `yield`.", "note": "functions" },
+  { "front": "What happens to a `Date` and an `undefined` property in `JSON.stringify`?", "back": "The `Date` becomes an ISO string (and stays a string after `JSON.parse`); the `undefined` property is left out.", "note": "collections" }
 ]

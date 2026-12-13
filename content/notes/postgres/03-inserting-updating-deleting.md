@@ -56,6 +56,23 @@ WHERE d.product_id = p.id
 
 `psql` prints the number of affected rows, for example `UPDATE 3`.
 
+### When several rows match in `UPDATE … FROM`
+
+Each target row is updated **once**, even if the `FROM` table has several matching rows. Postgres uses just one of them (you can't tell which), so the others are silently ignored. If product 1 has stock 10 and two deliveries of 5 and 3, the update above gives 15 or 13, not 18.
+
+Combine the matches first, so there's one row per target:
+
+```sql
+UPDATE products AS p
+SET stock = p.stock + d.total
+FROM (
+    SELECT product_id, SUM(quantity) AS total
+    FROM deliveries
+    GROUP BY product_id
+) AS d
+WHERE d.product_id = p.id;   -- stock is now 18
+```
+
 ## Removing rows with `DELETE`
 
 ```sql
@@ -119,6 +136,7 @@ ROLLBACK;
 
 - `INSERT INTO t (cols) VALUES (…)`, multi-row `VALUES`, `INSERT … SELECT`; `COPY` for bulk loads.
 - `UPDATE … FROM` and `DELETE … USING` join to other tables.
+- `UPDATE … FROM` applies only one matching row per target: aggregate the source first.
 - `RETURNING` gives back generated IDs and changed rows.
 - `ON CONFLICT … DO UPDATE` / `DO NOTHING` for upserts; `EXCLUDED` = the new row.
 - `TRUNCATE` is instant and, like all DDL in Postgres, can be rolled back.

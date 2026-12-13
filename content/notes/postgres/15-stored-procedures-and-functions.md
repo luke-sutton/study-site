@@ -80,6 +80,17 @@ SELECT apply_discount(10, 15);
 
 > **Warning:** In dynamic SQL, use `format()` with `%I` for identifiers and `%L` for literals, or pass values with `USING`. Never concatenate user input.
 
+### When `SELECT … INTO` finds no row
+
+If the query finds **no row**, `SELECT … INTO` doesn't raise an error: it sets the variable to `NULL` and carries on. Without a check, `NULL` then flows through the rest of the function (`v_total * 0.9` is `NULL` too). Check `FOUND` straight afterwards, as in the example above, or add `STRICT`, which raises an error when there are zero rows (or more than one):
+
+```sql
+SELECT total INTO STRICT v_total FROM orders WHERE id = p_order_id;
+-- no matching order → ERROR: query returned no rows
+```
+
+If the query returns several rows, plain `INTO` quietly keeps the first one.
+
 ## Volatility
 
 Tell the planner how the function behaves:
@@ -138,5 +149,6 @@ Keep functions in migrations in source control, like any schema change.
 - `CREATE OR REPLACE FUNCTION … RETURNS … LANGUAGE sql|plpgsql AS $$ … $$`.
 - `RETURNS TABLE (…)` / `SETOF` for row-returning functions used in `FROM`.
 - PL/pgSQL: `DECLARE`, `IF`, loops, `FOUND`, `RAISE EXCEPTION`, `EXCEPTION WHEN`.
+- `SELECT … INTO` with no row sets the variable to `NULL`: check `FOUND` or use `INTO STRICT`.
 - Mark volatility (`IMMUTABLE`/`STABLE`/`VOLATILE`).
 - Procedures use `CALL` and can `COMMIT` inside; functions can't.

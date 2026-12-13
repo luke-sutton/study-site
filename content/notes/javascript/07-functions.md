@@ -125,9 +125,32 @@ function factorial(n) {
 })()
 ```
 
+## Generator functions
+
+A **generator** is a function written with `function*` that can pause and carry on later. Each `yield` hands one value back and pauses; calling `next()` resumes it until the next `yield`. You rarely call `next()` yourself: `for...of` and spread do it for you.
+
+```js
+function* countTo(n) {
+  for (let i = 1; i <= n; i++) {
+    yield i            // pause here and hand back i
+  }
+}
+
+const it = countTo(3)
+console.log(it.next())     // { value: 1, done: false }
+console.log([...it])       // [ 2, 3 ]  (carries on from where it paused)
+
+for (const n of countTo(2)) console.log(n)   // 1, then 2
+```
+
+Values are only produced when asked for, so a generator can even describe an endless sequence: the caller decides when to stop.
+
+> **Note:** Generators are much less common in everyday JavaScript than `async`/`await`, but they're how custom iterables are built.
+
 ## Quick recap
 
 - Declarations are hoisted; expressions and arrows aren't.
 - Defaults (`b = 1`), rest (`...args`) and destructured options objects.
 - Functions can take and return functions.
 - Arrows have no own `this` — great for callbacks, not for object methods.
+- `function*` makes a generator: `yield` pauses and hands back a value; `for...of` pulls the values.

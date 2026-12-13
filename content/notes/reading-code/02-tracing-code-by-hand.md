@@ -99,6 +99,101 @@ Console.WriteLine(result);   // 24
 
 It prints `24`. Having traced it, you can also say what it **does**: it multiplies 4 × 3 × 2, so it works out the factorial of the starting `n`.
 
+## Indexing and slicing
+
+Tracing questions lean on a handful of everyday operations, so it pays to know them cold. The first is reading items by position.
+
+- Indexes start at **0**, so the last item is at `length - 1`.
+- Python lets you count from the end with **negative** indexes: `s[-1]` is the last item. C# uses `^1`; JavaScript has `.at(-1)`.
+- A **slice** takes a run of items from a start index **up to, but not including**, an end index.
+
+```js
+const s = 'reading'
+console.log(s[0], s[s.length - 1])   // r g
+console.log(s.slice(1, 4))           // ead  (index 4 isn't included)
+console.log(s.slice(-3))             // ing  (the last three)
+
+const nums = [10, 20, 30, 40]
+console.log(nums.slice(1, 3))        // [ 20, 30 ]
+```
+
+```python
+s = "reading"
+print(s[0], s[-1])      # r g
+print(s[1:4])           # ead  (index 4 isn't included)
+print(s[-3:])           # ing  (the last three)
+
+nums = [10, 20, 30, 40]
+print(nums[1:3])        # [20, 30]
+```
+
+```csharp
+string s = "reading";
+Console.WriteLine($"{s[0]} {s[^1]}");    // r g
+Console.WriteLine(s[1..4]);              // ead  (index 4 isn't included)
+Console.WriteLine(s.Substring(1, 3));    // ead  (start at 1, take 3)
+
+int[] nums = { 10, 20, 30, 40 };
+Console.WriteLine(string.Join(", ", nums[1..3]));   // 20, 30
+```
+
+> **Tip:** A slice from `a` to `b` holds `b - a` items: `s[1:4]` is 3 characters. That quick check catches most slicing mistakes.
+
+## Adding and removing items
+
+| What you want | JavaScript | Python | C# (`List<T>`) |
+|---|---|---|---|
+| Add to the end | `push(x)` | `append(x)` | `Add(x)` |
+| Remove the last item (and get it back) | `pop()` | `pop()` | `RemoveAt(list.Count - 1)` |
+| Remove the first matching value | `splice(list.indexOf(x), 1)` | `remove(x)` | `Remove(x)` |
+| Remove at an index | `splice(i, 1)` | `pop(i)` or `del items[i]` | `RemoveAt(i)` |
+
+Adding to the end and taking from the end makes a **stack**: last in, first out. JavaScript and Python use an ordinary list for this; C# has a `Stack<T>` class.
+
+```js
+const stack = []
+stack.push(1); stack.push(2); stack.push(3)   // [1, 2, 3]
+const top = stack.pop()                       // 3
+console.log(top, stack)                       // 3 [ 1, 2 ]
+```
+
+```python
+stack = []
+stack.append(1); stack.append(2); stack.append(3)   # [1, 2, 3]
+top = stack.pop()                                   # 3
+print(top, stack)                                   # 3 [1, 2]
+```
+
+```csharp
+var stack = new Stack<int>();
+stack.Push(1); stack.Push(2); stack.Push(3);
+int top = stack.Pop();                                     // 3
+Console.WriteLine($"{top} {string.Join(",", stack)}");     // 3 2,1
+```
+
+> **Gotcha:** Looping over (or joining) a C# `Stack<T>` gives the items **from the top down**, newest first. That's why the C# version prints `2,1`, not `1,2`.
+
+## Pairing, removing duplicates and sorting
+
+Three Python built-ins turn up in a lot of short tracing questions:
+
+- `zip(a, b)` pairs items up by position, and **stops at the shorter** list. `dict(zip(keys, values))` builds a dictionary from two lists.
+- `set(items)` removes duplicates (a set has no order).
+- `sorted(items)` returns a **new** sorted list and leaves the original alone.
+
+```python
+names = ["ann", "bob", "cy"]
+ages = [31, 27]
+print(list(zip(names, ages)))    # [('ann', 31), ('bob', 27)]: cy has no partner
+print(dict(zip(names, ages)))    # {'ann': 31, 'bob': 27}
+
+data = [3, 1, 4, 1, 5]
+print(sorted(set(data)))         # [1, 3, 4, 5]
+print(sorted(set(data))[-2:])    # [4, 5]: the two biggest
+```
+
+The same ideas in the other languages: JavaScript uses `[...new Set(items)]` to remove duplicates; C# uses LINQ's `Zip`, `Distinct()` and `OrderBy`.
+
 ## Tips for tracing
 
 - **Use small inputs.** Trace with a list of 3 items, not 300. If it works for 3, the pattern usually holds.
@@ -126,4 +221,6 @@ A **debugger** is a trace table that fills itself in. Every editor has one (VS C
 - A trace table has a column per variable and a row per change.
 - Go one line at a time, and record every loop condition check.
 - Small inputs, careful edges, and finish the trace.
+- Indexes start at 0, and a slice stops **before** its end index.
+- `pop()` takes from the end (a stack); `zip` stops at the shorter list; `sorted` returns a new list.
 - A debugger does the same job automatically.

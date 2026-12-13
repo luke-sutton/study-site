@@ -73,5 +73,9 @@
   {"front": "Do Vue component events bubble up to a grandparent?", "back": "No. Only the direct parent hears an emitted event; it must emit it again, or use a Pinia store.", "note": "common-tasks"},
   {"front": "How do you go to another page from code, for example after saving?", "back": "Get the router in setup with `const router = useRouter()`, then `await router.push({ name: 'room', params: { id } })`. Use `<RouterLink>` for links the user clicks.", "note": "common-tasks"},
   {"front": "The user types `5` into `<input v-model=\"x\">`. What type is `x`?", "back": "A string. Add `.number` (Vue converts `type=\"number\"` inputs automatically).", "note": "common-tasks"},
-  {"front": "Where do you start and stop a timer or `window` listener in a component?", "back": "Start it in `onMounted` and stop it in `onUnmounted`, or it keeps running after the user leaves the page.", "note": "common-tasks"}
+  {"front": "Where do you start and stop a timer or `window` listener in a component?", "back": "Start it in `onMounted` and stop it in `onUnmounted`, or it keeps running after the user leaves the page.", "note": "common-tasks"},
+  {"front": "With `watch(src, cb, { immediate: true })`, what is the old value on the first run?", "back": "`undefined`: the callback runs straight away, before anything has changed.", "note": "computed-and-watchers"},
+  {"front": "Does `watch(user, cb)` fire when `user` is a `ref` holding an object and you change `user.value.name`?", "back": "No. It only fires when `.value` is replaced. Use `{ deep: true }`, a getter (`() => user.value.name`) or a `reactive` object (watched deeply).", "note": "computed-and-watchers"},
+  {"front": "A parent and its child both use `onMounted`. Which runs first?", "back": "The child's. A parent only counts as mounted once all its children are in the DOM.", "note": "lifecycle-and-template-refs"},
+  {"front": "When do components that call the same composable share its state?", "back": "Only when the refs are created outside the function (module level). Refs created inside the function are new for every call.", "note": "composables"}
 ]

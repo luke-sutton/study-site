@@ -50,7 +50,7 @@ git reset --soft HEAD~3     # squash the last 3 commits into one: then git commi
 git reset --hard origin/main   # make my branch exactly match the remote ⚠️
 ```
 
-`HEAD~1` (also written `HEAD^`) = one commit before HEAD; `HEAD~3` = three before; `HEAD^2` = the second parent of a merge.
+`HEAD~1` (also written `HEAD^`) = one commit before HEAD; `HEAD~3` = three before; `HEAD^2` = the second parent of a merge (see [Referring to earlier commits](/notes/git/everyday-commands#referring-to-earlier-commits)).
 
 ## revert
 

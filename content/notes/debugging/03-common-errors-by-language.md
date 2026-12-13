@@ -31,6 +31,19 @@ The value you expected isn't there: a function returned nothing, a lookup failed
 | Python | check `if value is None:`, `dict.get(key, default)`, type hints with `Optional` and a checker such as mypy |
 | C# | nullable reference types (`string?`), `?.`, `??`, and the compiler's nullable warnings |
 
+### A key of the wrong type
+
+Sometimes the key **is** there, but the lookup still finds nothing because the key you're using is a different **type**. Values from a URL, a form, a command line or a CSV file arrive as **text**, so `"1"` doesn't match a key that's the number `1`:
+
+```python
+stock = {1: "tea", 2: "cake"}
+item_id = "1"                   # e.g. read from a URL
+print(stock.get(item_id))       # None: "1" and 1 are different keys
+print(stock.get(int(item_id)))  # tea
+```
+
+**Fix:** convert the input once, where it comes in (`int(...)`, `Number(...)`, `int.Parse(...)`). C# catches most of these when it compiles; a JavaScript `Map` has the same problem as Python (but a plain object turns every key into text, so `obj[1]` and `obj["1"]` are the same).
+
 ## Errors that aren't errors
 
 Some bugs never throw anything; the program just gives the wrong answer. Watch for these values, which often mean something went wrong earlier:
@@ -81,6 +94,22 @@ copy.Add(4);
 Console.WriteLine(string.Join(", ", original));   // 1, 2, 3, 4
 ```
 
+## Surprising changes to lists and strings
+
+Three more "wrong answer, no error" bugs come from changes that **don't happen** when you expect them to, or **keep happening** when you don't. Each is explained in full in Reading Code:
+
+- **Ignoring a returned value.** Strings can't be changed, so `name.Trim()` (C#), `name.strip()` (Python) and `name.trim()` (JavaScript) return a **new** string. Calling one on its own line throws the result away: write `name = name.Trim();`. See [Ignoring a return value](/notes/reading-code/spotting-bugs#ignoring-a-return-value).
+- **Removing items from a list while looping over it.** Each removal shifts the later items left, so the loop skips the next one: removing every `2` from `[1, 2, 2, 3]` leaves `[1, 2, 3]`. Build a new list instead. See [Changing a list while looping over it](/notes/reading-code/spotting-bugs#changing-a-list-while-looping-over-it).
+- **A list as a default argument (Python).** `def add_item(item, basket=[])` creates the list **once**, so every call adds to the same basket. Default to `None` and create the list inside. See [Default lists are shared in Python](/notes/reading-code/reading-functions-and-recursion#default-lists-are-shared-in-python).
+
+```csharp
+string name = " Ann ";
+name.Trim();                        // result thrown away
+Console.WriteLine($"[{name}]");     // [ Ann ]
+name = name.Trim();
+Console.WriteLine($"[{name}]");     // [Ann]
+```
+
 ## Don't hide errors
 
 An empty `catch` (or `except: pass`) makes the error disappear, but not the bug. The program carries on with bad data and fails later, somewhere harder to trace, with no message to help you.
@@ -115,6 +144,8 @@ try {
 - Missing values, out-of-range indexes, missing keys, wrong types and misspelt names cause most errors.
 - JavaScript often gives `undefined` or `NaN` instead of an error, so the bug appears later.
 - Watch for logic bugs: off-by-one, a missing `await`, two names sharing one list, whole-number division, exact decimal comparisons.
+- A lookup can fail because the key is text (`"1"`) and the dictionary's keys are numbers (`1`).
+- Keep the result of `Trim()` and friends, don't remove from a list you're looping over, and don't use a list as a Python default.
 - Don't swallow errors with an empty `catch`; catch only what you can handle, and log the rest.
 - Each language has tools that prevent missing-value bugs; use them.
 - `ECONNREFUSED`, `EADDRINUSE`, `ENOENT` and HTTP status codes point outside your code.

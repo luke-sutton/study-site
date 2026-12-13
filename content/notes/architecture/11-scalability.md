@@ -40,6 +40,18 @@ Browser cache → CDN → Reverse proxy → App cache (in-memory / Redis) → Da
 - **Indexes** and **query tuning** usually come first — they're cheap.
 - **Connection pooling** — reuse DB connections.
 
+### Choosing a shard key
+
+A good shard key spreads both the data **and the traffic** evenly. A bad one creates a **hot spot**: one shard does most of the work while the others sit idle.
+
+| Shard key | What happens |
+|---|---|
+| Signup date or created time | All new rows (and most reads of recent data) go to the newest shard: a hot spot |
+| Country | A few big countries overload their shards |
+| Customer ID (or a hash of it) | Customers spread evenly, and one customer's data stays together |
+
+Also pick a key that most queries include, so each query can go to a single shard instead of asking all of them.
+
 ## A typical scaling path
 
 1. Measure: find the slow endpoint or query.
@@ -56,3 +68,4 @@ Browser cache → CDN → Reverse proxy → App cache (in-memory / Redis) → Da
 - Load balancers spread traffic and remove unhealthy instances.
 - Cache-aside with TTLs; invalidation and stampedes are the hard parts.
 - Indexes first, then replicas, then partitioning and sharding.
+- A shard key must spread writes evenly: sharding by date sends every new row to one hot shard.

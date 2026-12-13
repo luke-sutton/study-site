@@ -2,6 +2,7 @@
 // Run on its own with: npm run validate
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { marked } from 'marked'
 
 const root = new URL('../content/', import.meta.url).pathname
 const topics = JSON.parse(readFileSync(join(root, 'topics.json'), 'utf8'))
@@ -18,7 +19,42 @@ for (const g of groups) {
 for (const t of topics) {
   if (!groupIds.has(t.group)) errors.push(`topics.json: "${t.id}" needs a "group" that is one of: ${[...groupIds].join(', ')}`)
 }
+// Heading ids exactly as the site makes them (src/lib/markdown.ts: inline Markdown rendered, tags stripped,
+// entities decoded, slugified, repeats numbered -1, -2…). The page's first # title isn't rendered.
+const decode = (t) => t.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16))).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+const slugify = (t) => decode(t.replace(/<[^>]+>/g, '')).toLowerCase().replace(/[^a-z0-9#\s-]/g, '').trim().replace(/\s+/g, '-')
+function headingIds(raw) {
+  const body = raw.replace(/^#\s+.+$/m, '')
+  const used = new Map()
+  const ids = new Set()
+  let inCode = false
+  for (const line of body.split('\n')) {
+    if (/^\s*```/.test(line)) inCode = !inCode
+    const m = !inCode && line.match(/^(#{1,6})\s+(.+?)\s*#*\s*$/)
+    if (!m) continue
+    let id = slugify(marked.parseInline(m[2].replace(/[<>]/g, ''))) || 'section'
+    const n = used.get(id) ?? 0
+    used.set(id, n + 1)
+    if (n) id = `${id}-${n}`
+    ids.add(id)
+  }
+  return ids
+}
+/** For each topic: notes page slug → its heading ids */
+const noteHeadings = new Map()
+function pageHeadings(topic) {
+  if (!noteHeadings.has(topic)) {
+    const dir = join(root, 'notes', topic)
+    const pages = new Map()
+    if (existsSync(dir)) for (const f of readdirSync(dir).filter((f) => f.endsWith('.md'))) pages.set(f.replace(/\.md$/, '').replace(/^\d+[-_ ]?/, ''), headingIds(readFileSync(join(dir, f), 'utf8')))
+    noteHeadings.set(topic, pages)
+  }
+  return noteHeadings.get(topic)
+}
+
 let total = 0
+const MIN_PER_LEVEL = 50
+const LEVEL_NAMES = { 1: 'easy', 2: 'medium', 3: 'hard' }
 let choiceTotal = 0
 let answerLongest = 0 // correct answer is the longest option (should be ~1 in 6)
 const stats = []
@@ -53,19 +89,50 @@ for (const file of readdirSync(join(root, 'questions'))) {
     } else if (q.type === 'text') {
       if (!Array.isArray(q.answers) || !q.answers.length) errors.push(`${where}: "answers" must be a non-empty array`)
     } else errors.push(`${where}: type must be "choice" or "text"`)
+    // Optional "note": the notes page (and section) that teaches this, e.g. "loops" or "loops#which-loop-should-i-use"
+    if (q.note !== undefined) {
+      // Only the first "#" splits page from section: heading ids can contain "#" (e.g. "switch-expression-c#-8")
+      const note = String(q.note)
+      const page = note.split('#')[0]
+      const section = note.includes('#') ? note.slice(note.indexOf('#') + 1) : undefined
+      const pages = pageHeadings(topic)
+      if (!pages.has(page)) errors.push(`${where}: "note" must start with a notes page slug in notes/${topic}/ (got "${q.note}")`)
+      else if (section !== undefined && !pages.get(page).has(section)) errors.push(`${where}: "note" section "#${section}" isn't a heading on notes/${topic}/${page}`)
+    }
     d[q.difficulty]++
     d[q.type]++
   })
+  // Every quiz needs at least MIN_PER_LEVEL questions at each difficulty (see CLAUDE.md)
+  const short = [1, 2, 3].filter((level) => d[level] < MIN_PER_LEVEL)
+  if (short.length) {
+    errors.push(
+      `questions/${file}: needs at least ${MIN_PER_LEVEL} questions at each difficulty; has ` +
+        short.map((level) => `${d[level]} ${LEVEL_NAMES[level]}`).join(', '),
+    )
+  }
+  let fileChoice = 0
+  let fileLongest = 0
   for (const q of list) {
     if (q.type !== 'choice' || !Array.isArray(q.wrong)) continue
     choiceTotal++
-    if (q.answer.length > Math.max(...q.wrong.map((w) => w.length))) answerLongest++
+    fileChoice++
+    if (q.answer.length > Math.max(...q.wrong.map((w) => w.length))) {
+      answerLongest++
+      fileLongest++
+    }
   }
+  // The correct answer shouldn't usually be the longest option, in each file as well as overall
+  const filePct = fileChoice ? Math.round((fileLongest / fileChoice) * 100) : 0
+  if (filePct >= 25) errors.push(`questions/${file}: the correct answer is the longest option in ${filePct}% of its choice questions (keep it under 25%, ideally ~17%)`)
   total += list.length
   stats.push(`${topic.padEnd(18)} ${String(list.length).padStart(4)}  (easy ${d[1]}, medium ${d[2]}, hard ${d[3]} | choice ${d.choice}, text ${d.text})`)
 }
 
 for (const t of topics) {
+  // /notes/<topic>/summary is the topic summary page, so no notes page may use that slug
+  if (existsSync(join(root, 'notes', t.id)) && readdirSync(join(root, 'notes', t.id)).some((f) => /^\d+[-_ ]?summary\.md$/.test(f)))
+    errors.push(`notes/${t.id}/: "summary" is reserved for the topic summary page; rename that notes page`)
+  if (!existsSync(join(root, 'questions', `${t.id}.json`))) errors.push(`questions/${t.id}.json is missing (every topic needs a quiz)`)
   const dir = join(root, 'notes', t.id)
   if (!existsSync(dir) || !readdirSync(dir).some((f) => f.endsWith('.md'))) errors.push(`notes/${t.id}/ has no .md files`)
 }

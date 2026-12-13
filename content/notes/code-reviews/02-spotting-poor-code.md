@@ -108,6 +108,44 @@ Some patterns are worth a closer look because they're common sources of **bugs**
 - **Resources**: files, connections or subscriptions that are opened but never closed.
 - **Error paths**: what happens if the API call fails half-way? Is the data left half-updated?
 
+## Language traps to look for in a diff
+
+A few small-looking lines are wrong far more often than they look. When you see one of these in a diff, stop and check it:
+
+| Language | Looks fine | What actually happens | Suggest |
+|---|---|---|---|
+| C# | `double percent = done / total * 100;` | `done / total` is **whole-number** division, so 3 / 4 is 0 and the result is 0 | `100.0 * done / total` (or cast one side to `double`) |
+| Python | `DAYS.get(method) or 7` | `or` treats `0` as missing, so a real 0 becomes 7 | `DAYS.get(method, 7)` |
+| Python | `def add_tag(tag, tags=[]):` | the default list is created **once** and shared by every call | `tags=None`, then `if tags is None: tags = []` |
+| JavaScript | `prices.sort()` | sorts numbers **as text**: `[25, 100, 9]` becomes `[100, 25, 9]` | `prices.sort((a, b) => a - b)` |
+
+```csharp
+int done = 3;
+int total = 4;
+Console.WriteLine(done / total * 100);      // 0
+Console.WriteLine(100.0 * done / total);    // 75
+```
+
+Each of these is explained in full in Reading Code: [Integer division](/notes/reading-code/spotting-bugs#integer-division), [Combining conditions](/notes/reading-code/following-control-flow#combining-conditions-and-or-and-not), [Default lists are shared in Python](/notes/reading-code/reading-functions-and-recursion#default-lists-are-shared-in-python) and [Sorting numbers as text](/notes/reading-code/spotting-bugs#sorting-numbers-as-text).
+
+## Money: check the business rule
+
+Code that handles money can be perfectly written and still **wrong**, because it does the steps in a different order from the business rule. The order matters:
+
+| A £100 basket, 20% VAT and a £5 voucher | Calculation | Total |
+|---|---|---|
+| Voucher **before** VAT | (100 − 5) × 1.2 | **£114** |
+| Voucher **after** VAT | 100 × 1.2 − 5 | **£115** |
+
+Neither is wrong in itself; only the business (or the finance team) can say which is right. When a PR touches prices, discounts, VAT or refunds, check:
+
+- the **order** of the steps: discounts, VAT, delivery charges;
+- **rounding**: when it happens (per item or on the total) and how (to the nearest penny);
+- the **type**: `decimal` in C#, or whole pence, rather than floating-point numbers;
+- that a **test** pins the rule down with a real example, such as "£100 basket, £5 voucher → £114".
+
+If the PR doesn't say which rule it follows, ask: "Should the voucher come off before or after VAT? This gives £114; the old code gave £115."
+
 ## Signs of security problems
 
 Keep an eye out for (see [Security](/notes/security)):
@@ -134,5 +172,7 @@ A smell is a reason to **ask**, not to demand. Sometimes there's a good reason: 
 - Poor code often works; the problem is how hard it is to read, change and trust.
 - Look for unclear names, long functions, deep nesting, duplication, magic numbers, flag arguments, side effects, swallowed errors and dead code.
 - Look for likely bugs: edge cases, off-by-one, async, mutation, time, error paths.
+- Check the classic traps: C# whole-number division, Python `or` defaults and default lists, JavaScript's text `sort()`.
+- For money, check the business rule (the order of discounts and VAT, rounding), not just the code.
 - Look for security risks: built-up queries and commands, raw HTML, missing permission checks, secrets.
 - A smell is a reason to ask, with a specific suggestion; there may be a good reason.

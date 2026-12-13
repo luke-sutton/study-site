@@ -17,6 +17,22 @@ onUnmounted(() => {
 
 Order: `setup` → `onBeforeMount` → `onMounted` → (`onBeforeUpdate` → `onUpdated`)* → `onBeforeUnmount` → `onUnmounted`.
 
+### Parent and child order
+
+A parent isn't mounted until all its children are in the DOM, so **children's `onMounted` runs first**, then the parent's.
+
+```ts
+// Child.vue
+onMounted(() => console.log('child mounted'))
+// Parent.vue (renders <Child />)
+onMounted(() => console.log('parent mounted'))
+
+// child mounted
+// parent mounted
+```
+
+This means a parent's `onMounted` can safely use template refs to its children.
+
 ## Template refs
 
 ```vue
@@ -43,5 +59,6 @@ onMounted(() => input.value?.focus())
 ## Quick recap
 
 - `onMounted` for DOM work and starting timers/listeners; `onUnmounted` to clean them up.
+- Children's `onMounted` runs before the parent's.
 - `useTemplateRef('name')` (or a matching `ref`) to reach an element after mount.
 - Built-ins: `<Transition>`, `<KeepAlive>`, `<Teleport>`, `<Suspense>`.
