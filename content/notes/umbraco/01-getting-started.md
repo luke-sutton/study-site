@@ -62,6 +62,8 @@ Northwind.Web/
     models/                  generated C# models (when Models Builder writes them to disk)
 ```
 
+[Folder Structure](/notes/umbraco/folder-structure) shows where everything else goes (controllers, services, composers, block views) as the site grows.
+
 `Program.cs` is short. Umbraco adds itself to the normal ASP.NET Core pipeline:
 
 ```csharp

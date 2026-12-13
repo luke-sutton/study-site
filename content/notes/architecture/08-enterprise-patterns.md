@@ -71,7 +71,7 @@ public class GreetingService(IClock clock)          // the dependency is injecte
 var service = new GreetingService(new SystemClock());
 ```
 
-See [Dependency Injection & Middleware](/notes/dotnet/dependency-injection-and-middleware) in the .NET notes.
+See [Dependency Injection & Middleware](/notes/dotnet-api/dependency-injection-and-middleware) in the .NET notes.
 
 ## CQRS (Command Query Responsibility Segregation)
 

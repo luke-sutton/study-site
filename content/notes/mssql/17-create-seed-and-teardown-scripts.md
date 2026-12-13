@@ -448,7 +448,7 @@ To start again from nothing, remove the container: `docker rm -f shop-sql`.
 | Database snapshot | After seeding, `CREATE DATABASE … AS SNAPSHOT OF ShopTest`; reset with `RESTORE DATABASE ShopTest FROM DATABASE_SNAPSHOT = …` | Very fast rollback to the seeded state |
 | Testcontainers | Start a throwaway SQL Server container from the test code | Real database, fully isolated |
 
-See [Integration & End-to-End Tests](/notes/testing/integration-and-end-to-end-tests) and [Testing](/notes/dotnet/testing) in the .NET notes.
+See [Integration & End-to-End Tests](/notes/testing/integration-and-end-to-end-tests) and [Testing](/notes/dotnet-api/testing) in the .NET notes.
 
 ## Scripts vs migrations
 
@@ -459,7 +459,7 @@ See [Integration & End-to-End Tests](/notes/testing/integration-and-end-to-end-t
 | Used for | Local development, tests, demos | Every environment | Every environment |
 | Tools | sqlcmd, SSMS, shell scripts | EF Core migrations, DbUp, Flyway | `.sqlproj`, SqlPackage |
 
-Many projects use both: migrations or SSDT define the schema, and seed scripts add development data on top. EF Core can also seed data with `HasData` or `UseSeeding` (see [Entity Framework Core](/notes/dotnet/entity-framework-core)).
+Many projects use both: migrations or SSDT define the schema, and seed scripts add development data on top. EF Core can also seed data with `HasData` or `UseSeeding` (see [Entity Framework Core](/notes/dotnet-api/entity-framework-core)).
 
 ## Quick recap
 

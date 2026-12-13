@@ -33,7 +33,7 @@ Tools that help:
 |---|---|
 | Node.js | **Supertest** (call your Express/Fastify app without a real server), Vitest |
 | Python | FastAPI's / Flask's / Django's **test client**, pytest fixtures |
-| .NET | **WebApplicationFactory** (see [.NET Testing](/notes/dotnet/testing)) |
+| .NET | **WebApplicationFactory** (see [.NET Testing](/notes/dotnet-api/testing)) |
 | Any | **Testcontainers**: start a real database in Docker for the test run |
 
 Keep integration tests **independent**: give each test its own data (or wrap each one in a transaction that's rolled back), so the order they run in never matters.

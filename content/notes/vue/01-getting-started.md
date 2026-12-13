@@ -38,6 +38,8 @@ my-app/
   package.json        dependencies and scripts
 ```
 
+[Folder Structure](/notes/vue/folder-structure) explains what each folder is for and where new code goes as the app grows.
+
 ## A Single-File Component (SFC)
 
 ```vue

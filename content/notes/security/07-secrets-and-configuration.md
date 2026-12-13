@@ -96,7 +96,7 @@ Where the value comes from depends on where the code runs:
 | A server or container | Environment variables set by the platform (App Service settings, Kubernetes Secrets, Docker secrets) |
 | Larger systems | A **vault**: Azure Key Vault, AWS Secrets Manager, Google Secret Manager, HashiCorp Vault |
 
-See [Environment Variables & PATH](/notes/command-line/environment-variables-and-path) for how environment variables work, and [Configuration & Environment Variables](/notes/dotnet/configuration-and-environment-variables) for ASP.NET Core.
+See [Environment Variables & PATH](/notes/command-line/environment-variables-and-path) for how environment variables work, and [Configuration & Environment Variables](/notes/dotnet-api/configuration-and-environment-variables) for ASP.NET Core.
 
 ### Why a vault?
 

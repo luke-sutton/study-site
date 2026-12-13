@@ -111,7 +111,7 @@ Using random IDs (GUIDs/UUIDs) instead of 1, 2, 3 makes IDOR **harder to find**,
 
 Most apps use **roles or permissions** for "can this person use this feature?" and **resource-based** checks for "is this record theirs?". Checking a permission (`orders.refund`) rather than a role (`admin`) means you can create new roles later without changing code.
 
-Frameworks help: ASP.NET Core has `[Authorize(Policy = "…")]` and `IAuthorizationService` for resource checks (see [.NET Security & Authentication](/notes/dotnet/security-and-authentication)); Django has permissions and decorators; Express apps usually add middleware.
+Frameworks help: ASP.NET Core has `[Authorize(Policy = "…")]` and `IAuthorizationService` for resource checks (see [.NET Security & Authentication](/notes/dotnet-api/security-and-authentication)); Django has permissions and decorators; Express apps usually add middleware.
 
 ## Deny by default
 
@@ -138,7 +138,7 @@ const safe = { ...user, name: body.name }
 console.log(safe.role)     // 'customer'
 ```
 
-The fix in every language is the same: accept a **DTO** with only the editable fields (see [Input Validation](/notes/dotnet/input-validation)).
+The fix in every language is the same: accept a **DTO** with only the editable fields (see [Input Validation](/notes/dotnet-api/input-validation)).
 
 ## Never trust the client with business values
 

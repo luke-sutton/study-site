@@ -109,7 +109,7 @@ my-app/
 - [ ] {frontend} {backend} {!database} Build a **walking skeleton**: one page that calls one endpoint, all the way through
 - [ ] Get it **running locally with one command** per project, and write that command in the README
 
-**Read:** [Git: Getting Started](/notes/git/getting-started) · [Everyday Commands](/notes/git/everyday-commands) · [Remotes & Collaboration](/notes/git/remotes-and-collaboration) · [Branching & Merging](/notes/git/branching-and-merging) · [Comments & Formatting](/notes/clean-code/comments-and-formatting) · [Code Reviews](/notes/code-reviews/getting-started) · {frontend} [Getting Started (Vue)](/notes/vue/getting-started) · {frontend} [TypeScript: Getting Started](/notes/typescript/getting-started) · {backend} [Getting Started (.NET)](/notes/dotnet/getting-started) · {backend} [Dependency Injection & Middleware](/notes/dotnet/dependency-injection-and-middleware) · {!frontend} [Minimal APIs](/notes/dotnet/minimal-apis) · {frontend} {backend} [MVC Apps](/notes/dotnet/mvc-apps) · [Running Programs & Package Managers](/notes/command-line/running-programs-and-package-managers)
+**Read:** [Git: Getting Started](/notes/git/getting-started) · [Everyday Commands](/notes/git/everyday-commands) · [Remotes & Collaboration](/notes/git/remotes-and-collaboration) · [Branching & Merging](/notes/git/branching-and-merging) · [Comments & Formatting](/notes/clean-code/comments-and-formatting) · [Code Reviews](/notes/code-reviews/getting-started) · {frontend} [Getting Started (Vue)](/notes/vue/getting-started) · {frontend} [TypeScript: Getting Started](/notes/typescript/getting-started) · {!frontend} [Getting Started (.NET API)](/notes/dotnet-api/getting-started) · {frontend} {backend} [Getting Started (.NET MVC)](/notes/dotnet-mvc/getting-started) · {backend} [Dependency Injection & Middleware](/notes/dotnet-api/dependency-injection-and-middleware) · {!frontend} [Minimal APIs](/notes/dotnet-api/minimal-apis) · {frontend} {backend} [Controllers & Routing (.NET MVC)](/notes/dotnet-mvc/controllers-and-routing) · [Running Programs & Package Managers](/notes/command-line/running-programs-and-package-managers)
 
 ## 3. Automate builds, tests and deploys from day one
 
@@ -124,7 +124,7 @@ A pipeline that builds, tests and deploys the walking skeleton on every merge is
 - [ ] The walking skeleton is **deployed automatically** from `main` to a host with a public HTTPS address
 - [ ] {later} Builds produce a versioned **artifact** (a published app, a container image or a folder of static files)
 
-**Read:** [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) · [Builds & Configuration](/notes/devops/builds-and-configuration) · [Hosting Options](/notes/devops/hosting-options) · [Testing: Getting Started](/notes/testing/getting-started) · {frontend} [Deployment & DevOps (Vue)](/notes/vue/deployment-and-devops) · {backend} [Deployment & DevOps (.NET)](/notes/dotnet/deployment-and-devops)
+**Read:** [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) · [Builds & Configuration](/notes/devops/builds-and-configuration) · [Hosting Options](/notes/devops/hosting-options) · [Testing: Getting Started](/notes/testing/getting-started) · {frontend} [Deployment & DevOps (Vue)](/notes/vue/deployment-and-devops) · {backend} [Deployment & DevOps (.NET API)](/notes/dotnet-api/deployment-and-devops)
 
 ## 4. Configuration, environments and secrets
 
@@ -143,7 +143,7 @@ In a front-end app, everything in the build is downloaded by every visitor. Sett
 - [ ] {frontend} Front-end variables are treated as **public**: no secrets in the browser
 - [ ] {later} Separate **development, staging and production** environments, each with its own settings and keys
 
-**Read:** {backend} [Configuration & Environment Variables (.NET)](/notes/dotnet/configuration-and-environment-variables) · {frontend} [Environment Variables & Configuration (Vue)](/notes/vue/environment-variables-and-configuration) · [Secrets & Configuration](/notes/security/secrets-and-configuration) · [Environment Variables & PATH](/notes/command-line/environment-variables-and-path)
+**Read:** {backend} [Configuration & Environment Variables (.NET API)](/notes/dotnet-api/configuration-and-environment-variables) · {frontend} [Environment Variables & Configuration (Vue)](/notes/vue/environment-variables-and-configuration) · [Secrets & Configuration](/notes/security/secrets-and-configuration) · [Environment Variables & PATH](/notes/command-line/environment-variables-and-path)
 
 ## 5. Design the database
 
@@ -159,7 +159,7 @@ Code is easy to change; data with years of history isn't. Design it carefully.
 - [ ] {later} {database} The app connects with a **least-privilege** database user
 - [ ] {later} {database} {personal} Mark which columns hold **personal data**
 
-**Read:** [Getting Started (PostgreSQL)](/notes/postgres/getting-started) · [Create, Seed & Teardown Scripts](/notes/postgres/create-seed-and-teardown-scripts) · [Tables & Data Types (SQL Server)](/notes/mssql/tables-and-data-types) · [Keys, Relationships & Normalisation](/notes/mssql/keys-relationships-normalisation) · [Selecting & Filtering Rows](/notes/mssql/selecting-and-filtering) · [Indexes](/notes/mssql/indexes) · [Entity Framework Core](/notes/dotnet/entity-framework-core) · [Calling Stored Procedures](/notes/dotnet/calling-stored-procedures) · [Transactions & Concurrency](/notes/mssql/transactions-and-concurrency)
+**Read:** [Getting Started (PostgreSQL)](/notes/postgres/getting-started) · [Create, Seed & Teardown Scripts](/notes/postgres/create-seed-and-teardown-scripts) · [Tables & Data Types (SQL Server)](/notes/mssql/tables-and-data-types) · [Keys, Relationships & Normalisation](/notes/mssql/keys-relationships-normalisation) · [Selecting & Filtering Rows](/notes/mssql/selecting-and-filtering) · [Indexes](/notes/mssql/indexes) · [Entity Framework Core](/notes/dotnet-api/entity-framework-core) · [Calling Stored Procedures](/notes/dotnet-api/calling-stored-procedures) · [Transactions & Concurrency](/notes/mssql/transactions-and-concurrency)
 
 ## 6. Build the features
 
@@ -196,7 +196,7 @@ This is the heart of a front-end app: build the screens one user story at a time
 - [ ] {frontend} **Responsive** layouts that work on phones first
 - [ ] {frontend} Dates and numbers converted and formatted correctly
 
-**Read:** {backend} [Minimal APIs](/notes/dotnet/minimal-apis) · {backend} [Controller APIs](/notes/dotnet/controller-apis) · {frontend} {backend} [MVC Apps](/notes/dotnet/mvc-apps) · {backend} [APIs & Real-time (.NET)](/notes/dotnet/apis-and-real-time) · {backend} [Serialisation & Deserialisation (.NET)](/notes/dotnet/serialisation-and-deserialisation) · {backend} [API Versioning](/notes/dotnet/api-versioning) · {backend} [HTTP Requests & Responses](/notes/web-fundamentals/http-requests-and-responses) · {backend} [Design Patterns](/notes/architecture/design-patterns) · {backend} [Enterprise Patterns](/notes/architecture/enterprise-patterns) · {frontend} [Components](/notes/vue/components) · {frontend} [Reactivity](/notes/vue/reactivity) · {frontend} [Composables](/notes/vue/composables) · {frontend} [Vue Router](/notes/vue/vue-router) · {frontend} [Pinia](/notes/vue/pinia) · {api} [APIs & Real-time (Vue)](/notes/vue/apis-and-real-time) · {api} [Serialisation & Deserialisation (Vue)](/notes/vue/serialisation-and-deserialisation) · {api} [Asynchronous Programming (JavaScript)](/notes/javascript/asynchronous-programming) · {frontend} [Page Layout & Semantic Elements](/notes/html/page-layout-and-semantic-elements) · {frontend} [Accessibility](/notes/html/accessibility) · {frontend} [ARIA](/notes/html/aria) · {frontend} [Flexbox](/notes/css/flexbox) · {frontend} [Grid](/notes/css/grid) · {frontend} [Responsive Design](/notes/css/responsive-design) · {frontend} [Units & Sizing](/notes/css/units-and-sizing)
+**Read:** {backend} [Minimal APIs](/notes/dotnet-api/minimal-apis) · {backend} [Controller APIs](/notes/dotnet-api/controller-apis) · {frontend} {backend} [Controllers & Routing (.NET MVC)](/notes/dotnet-mvc/controllers-and-routing) · {backend} [APIs & Real-time (.NET API)](/notes/dotnet-api/apis-and-real-time) · {backend} [Serialisation & Deserialisation (.NET API)](/notes/dotnet-api/serialisation-and-deserialisation) · {backend} [API Versioning](/notes/dotnet-api/api-versioning) · {backend} [HTTP Requests & Responses](/notes/web-fundamentals/http-requests-and-responses) · {backend} [Design Patterns](/notes/architecture/design-patterns) · {backend} [Enterprise Patterns](/notes/architecture/enterprise-patterns) · {frontend} [Components](/notes/vue/components) · {frontend} [Reactivity](/notes/vue/reactivity) · {frontend} [Composables](/notes/vue/composables) · {frontend} [Vue Router](/notes/vue/vue-router) · {frontend} [Pinia](/notes/vue/pinia) · {api} [APIs & Real-time (Vue)](/notes/vue/apis-and-real-time) · {api} [Serialisation & Deserialisation (Vue)](/notes/vue/serialisation-and-deserialisation) · {api} [Asynchronous Programming (JavaScript)](/notes/javascript/asynchronous-programming) · {frontend} [Page Layout & Semantic Elements](/notes/html/page-layout-and-semantic-elements) · {frontend} [Accessibility](/notes/html/accessibility) · {frontend} [ARIA](/notes/html/aria) · {frontend} [Flexbox](/notes/css/flexbox) · {frontend} [Grid](/notes/css/grid) · {frontend} [Responsive Design](/notes/css/responsive-design) · {frontend} [Units & Sizing](/notes/css/units-and-sizing)
 
 ## 7. Validate every input
 
@@ -216,7 +216,7 @@ Checks in the browser give users quick, friendly feedback, but anyone can get ro
 - [ ] {frontend} Forms check required fields, lengths and formats as the user types, with a clear message next to each field
 - [ ] {api} Errors returned by the API are shown next to the right fields
 
-**Read:** {backend} [Input Validation (.NET)](/notes/dotnet/input-validation) · {frontend} {backend} [Forms & Validation (MVC)](/notes/dotnet/forms-and-validation) · {frontend} [Form & Input Validation (Vue)](/notes/vue/form-and-input-validation) · {frontend} [HTML Forms](/notes/html/forms) · {frontend} [Form Controls & Validation](/notes/html/form-controls-and-validation)
+**Read:** {backend} [Input Validation (.NET API)](/notes/dotnet-api/input-validation) · {frontend} {backend} [Forms & Validation (.NET MVC)](/notes/dotnet-mvc/forms-and-validation) · {frontend} [Form & Input Validation (Vue)](/notes/vue/form-and-input-validation) · {frontend} [HTML Forms](/notes/html/forms) · {frontend} [Form Controls & Validation](/notes/html/form-controls-and-validation)
 
 ## 8. Handle errors consistently
 
@@ -231,7 +231,7 @@ Decide once how failures look, so every part of the app behaves the same way.
 - [ ] {later} {api} API calls have a **timeout**, and a failed call shows a message with a way to try again
 - [ ] {backend} {!database} Calls to the APIs it depends on have **timeouts and retries**, and a failure there returns a clear error (such as 502 or 503)
 
-**Read:** {backend} [Dependency Injection & Middleware (global error handling)](/notes/dotnet/dependency-injection-and-middleware) · {frontend} [Logging & Error Handling (Vue)](/notes/vue/logging-and-error-handling) · {backend} [Error Handling (C#)](/notes/csharp/error-handling) · {backend} {!database} [Calling Other APIs (.NET)](/notes/dotnet/apis-and-real-time) · {frontend} [Error Handling (TypeScript)](/notes/typescript/error-handling)
+**Read:** {backend} [Dependency Injection & Middleware (global error handling)](/notes/dotnet-api/dependency-injection-and-middleware) · {frontend} [Logging & Error Handling (Vue)](/notes/vue/logging-and-error-handling) · {backend} [Error Handling (C#)](/notes/csharp/error-handling) · {backend} {!database} [Calling Other APIs (.NET API)](/notes/dotnet-api/apis-and-real-time) · {frontend} [Error Handling (TypeScript)](/notes/typescript/error-handling)
 
 ## 9. Add authentication and authorisation
 
@@ -256,7 +256,7 @@ With no server of your own, sign-in goes through a hosted **identity provider** 
 - [ ] {auth} {frontend} **Route guards** and hidden buttons for pages a user can't use, for a smoother experience only (the API still checks every request)
 - [ ] {auth} {backend} Tests proving one user can't reach another user's data
 
-**Read:** [Passwords & Authentication](/notes/security/passwords-and-authentication) · [Authorisation & Access Control](/notes/security/authorisation-and-access-control) · {backend} [Security & Authentication (.NET)](/notes/dotnet/security-and-authentication) · {frontend} [Security & Authentication (Vue)](/notes/vue/security-and-authentication) · {frontend} [Cookies, Sessions & Storage](/notes/web-fundamentals/cookies-sessions-and-storage)
+**Read:** [Passwords & Authentication](/notes/security/passwords-and-authentication) · [Authorisation & Access Control](/notes/security/authorisation-and-access-control) · {backend} [Security & Authentication (.NET API)](/notes/dotnet-api/security-and-authentication) · {frontend} {backend} [Security & Authentication (.NET MVC)](/notes/dotnet-mvc/security-and-authentication) · {frontend} [Security & Authentication (Vue)](/notes/vue/security-and-authentication) · {frontend} [Cookies, Sessions & Storage](/notes/web-fundamentals/cookies-sessions-and-storage)
 
 ## 10. Logging, monitoring and health checks
 
@@ -272,7 +272,7 @@ Make the app **observable** before it goes live, so you can answer "what happene
 - [ ] {later} {!backend} An **uptime check** that alerts you if the site goes down
 - [ ] {later} {backend} **Metrics, traces** and **alerts** on error rate, latency and failing health checks
 
-**Read:** {backend} [Logging (.NET)](/notes/dotnet/logging) · {frontend} [Logging & Error Handling (Vue)](/notes/vue/logging-and-error-handling) · [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) · {backend} [Deployment & DevOps (.NET)](/notes/dotnet/deployment-and-devops) · [Logging, Monitoring & Incident Response](/notes/security/logging-monitoring-and-incident-response)
+**Read:** {backend} [Logging (.NET API)](/notes/dotnet-api/logging) · {frontend} [Logging & Error Handling (Vue)](/notes/vue/logging-and-error-handling) · [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) · {backend} [Deployment & DevOps (.NET API)](/notes/dotnet-api/deployment-and-devops) · [Logging, Monitoring & Incident Response](/notes/security/logging-monitoring-and-incident-response)
 
 ## 11. Fill in the tests
 
@@ -289,7 +289,7 @@ Tests have been growing since you set up CI. Now make sure every level of the py
 - [ ] Tests for the **unhappy paths**: invalid input, missing data, failures
 - [ ] Every bug fix comes with a test that would have caught it
 
-**Read:** [Writing Unit Tests](/notes/testing/writing-unit-tests) · [Mocks, Stubs & Fakes](/notes/testing/mocks-stubs-and-fakes) · [Integration & End-to-End Tests](/notes/testing/integration-and-end-to-end-tests) · [Coverage & What to Test](/notes/testing/coverage-and-what-to-test) · {backend} [Testing (.NET)](/notes/dotnet/testing) · {frontend} [Testing (Vue)](/notes/vue/testing)
+**Read:** [Writing Unit Tests](/notes/testing/writing-unit-tests) · [Mocks, Stubs & Fakes](/notes/testing/mocks-stubs-and-fakes) · [Integration & End-to-End Tests](/notes/testing/integration-and-end-to-end-tests) · [Coverage & What to Test](/notes/testing/coverage-and-what-to-test) · {backend} [Testing (.NET API)](/notes/dotnet-api/testing) · {frontend} {backend} [Testing (.NET MVC)](/notes/dotnet-mvc/testing) · {frontend} [Testing (Vue)](/notes/vue/testing)
 
 ## 12. Harden security
 
@@ -322,7 +322,7 @@ Security has been part of every stage. Now go through the common weaknesses deli
 - [ ] {later} {backend} The app is **stateless**, so you can run more than one copy behind a load balancer
 - [ ] {later} {backend} A load test for the busiest journeys if the requirements call for it
 
-**Read:** {frontend} [Web Performance](/notes/web-fundamentals/web-performance) · {frontend} [Tooling & Performance (Vue)](/notes/vue/tooling-and-performance) · {backend} [Caching (.NET)](/notes/dotnet/caching) · {api} [Caching Data (Vue)](/notes/vue/caching-data) · {database} [Entity Framework Core](/notes/dotnet/entity-framework-core) · {database} [Query Performance (PostgreSQL)](/notes/postgres/query-performance) · {backend} [Scalability](/notes/architecture/scalability) · [Big O](/notes/algorithms/big-o)
+**Read:** {frontend} [Web Performance](/notes/web-fundamentals/web-performance) · {frontend} [Tooling & Performance (Vue)](/notes/vue/tooling-and-performance) · {backend} [Caching (.NET API)](/notes/dotnet-api/caching) · {api} [Caching Data (Vue)](/notes/vue/caching-data) · {database} [Entity Framework Core](/notes/dotnet-api/entity-framework-core) · {database} [Query Performance (PostgreSQL)](/notes/postgres/query-performance) · {backend} [Scalability](/notes/architecture/scalability) · [Big O](/notes/algorithms/big-o)
 
 ## 14. Background work, files and email
 
@@ -337,7 +337,7 @@ Most real apps send email, accept uploads and do work that shouldn't make the us
 - [ ] {later} {backend} {database} Calls to **other APIs** go through one client class each, with timeouts and retries
 - [ ] {later} {backend} **Real-time** updates (WebSockets or Server-Sent Events) if the app needs them
 
-**Read:** [Background Services](/notes/dotnet/background-services) · [Files & Email](/notes/dotnet/files-and-email) · [APIs & Real-time (.NET)](/notes/dotnet/apis-and-real-time)
+**Read:** [Background Services](/notes/dotnet-api/background-services) · [Files & Email](/notes/dotnet-api/files-and-email) · [APIs & Real-time (.NET API)](/notes/dotnet-api/apis-and-real-time)
 
 ## 15. Privacy and data protection
 
@@ -367,7 +367,7 @@ The skeleton has been deploying since day one. Now make deployments boring: auto
 - [ ] {database} **Database migrations** applied as a deliberate step in the pipeline
 - [ ] {later} Same build promoted through environments; configuration supplied per environment
 
-**Read:** {backend} [Docker & Containers](/notes/devops/docker-and-containers) · [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) · [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) · {backend} [Deployment & DevOps (.NET)](/notes/dotnet/deployment-and-devops) · {frontend} [Deployment & DevOps (Vue)](/notes/vue/deployment-and-devops)
+**Read:** {backend} [Docker & Containers](/notes/devops/docker-and-containers) · [CI/CD Pipelines](/notes/devops/ci-cd-pipelines) · [Monitoring & Rollbacks](/notes/devops/monitoring-and-rollbacks) · {backend} [Deployment & DevOps (.NET API)](/notes/dotnet-api/deployment-and-devops) · {frontend} [Deployment & DevOps (Vue)](/notes/vue/deployment-and-devops)
 
 ## 17. Backups and disaster recovery
 

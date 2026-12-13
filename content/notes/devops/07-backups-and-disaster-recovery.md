@@ -22,7 +22,7 @@ A nightly backup gives an RPO of up to **24 hours**. If that's not good enough, 
 | Thing | How | Notes |
 |---|---|---|
 | **Database** | Automated backups with point-in-time restore | The most important one |
-| **Uploaded files** | Object storage with **versioning** and **soft delete**, or replication to another region | See [Files & Email](/notes/dotnet/files-and-email) |
+| **Uploaded files** | Object storage with **versioning** and **soft delete**, or replication to another region | See [Files & Email](/notes/dotnet-api/files-and-email) |
 | **Secrets and keys** | Your vault's backup / soft-delete features | Losing an encryption key can make other backups useless |
 | **Configuration and infrastructure** | **In Git** (infrastructure as code, pipeline files) | Rebuild servers rather than backing them up |
 | **The code** | Git, hosted remotely (GitHub, Azure DevOps) | Already distributed, but protect the main branch |

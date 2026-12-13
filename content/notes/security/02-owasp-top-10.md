@@ -69,7 +69,7 @@ Allowing unlimited password guesses, weak or breached passwords, session IDs in 
 
 Trusting something without checking that it hasn't been **tampered with**: auto-updates without signature checks, loading scripts from a CDN without integrity checks, or **insecure deserialisation**, where data from a user chooses which objects the server creates.
 
-**Defence:** signed packages and updates, Subresource Integrity (`integrity="sha384-…"`) on third-party scripts, and never deserialising untrusted data into arbitrary types (see [Serialisation & Deserialisation](/notes/dotnet/serialisation-and-deserialisation)).
+**Defence:** signed packages and updates, Subresource Integrity (`integrity="sha384-…"`) on third-party scripts, and never deserialising untrusted data into arbitrary types (see [Serialisation & Deserialisation](/notes/dotnet-api/serialisation-and-deserialisation)).
 
 ## A09: Security Logging & Alerting Failures
 

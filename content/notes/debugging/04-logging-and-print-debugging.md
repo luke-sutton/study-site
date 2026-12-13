@@ -89,7 +89,7 @@ INFO order placed: 1234
 WARNING stock low for tea
 ```
 
-In C#, ASP.NET Core gives you an `ILogger` (see [.NET](/notes/dotnet)). In Node.js, libraries such as **pino** write structured logs.
+In C#, ASP.NET Core gives you an `ILogger` (see [Logging (.NET API)](/notes/dotnet-api/logging)). In Node.js, libraries such as **pino** write structured logs.
 
 ## Good log messages
 

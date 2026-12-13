@@ -17,7 +17,8 @@ const rendered = computed(() => (note.value ? renderNote(note.value.body) : null
 // links to the page with the same slug in the other topics of its group.
 const LANGUAGES = ['javascript', 'typescript', 'python', 'csharp']
 const DATABASES = ['mssql', 'postgres']
-const COMPARE_GROUPS = [LANGUAGES, DATABASES]
+const DOTNET = ['dotnet-api', 'dotnet-mvc']
+const COMPARE_GROUPS = [LANGUAGES, DATABASES, DOTNET]
 const related = computed(() => {
   const group = COMPARE_GROUPS.find((g) => g.includes(topicId.value))
   return note.value && group
