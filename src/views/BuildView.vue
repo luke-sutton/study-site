@@ -41,9 +41,9 @@ function readSaved(key: string): unknown {
   }
 }
 
-// ---- Type of app: frontend only, backend only or full stack (the default) ----
+// ---- Type of app: frontend only (the default), backend only or full stack ----
 const savedType = readSaved(APP_TYPE_KEY)
-const appType = ref<AppType>(APP_TYPES.some((t) => t.id === savedType) ? (savedType as AppType) : 'fullstack')
+const appType = ref<AppType>(APP_TYPES.some((t) => t.id === savedType) ? (savedType as AppType) : 'frontend')
 watch(appType, (t) => localStorage.setItem(APP_TYPE_KEY, JSON.stringify(t)))
 const appTypeInfo = computed(() => APP_TYPES.find((t) => t.id === appType.value)!)
 

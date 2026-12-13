@@ -158,9 +158,9 @@ export const quizTopics: Topic[] = topics.filter((t) => questionCount(t.id) > 0)
 /** The "Type of app" choice on the Build an App page */
 export type AppType = 'frontend' | 'backend' | 'fullstack'
 export const APP_TYPES: { id: AppType; label: string; hint: string }[] = [
-  { id: 'fullstack', label: 'Full-stack', hint: 'A front end and a back end: SPA + API, or server-rendered pages.' },
   { id: 'frontend', label: 'Frontend', hint: 'Runs in the browser with no server of its own, e.g. a single-page app on a static host.' },
   { id: 'backend', label: 'Backend', hint: 'An API (and usually a database), with no user interface of its own.' },
+  { id: 'fullstack', label: 'Full-stack', hint: 'A front end and a back end: SPA + API, or server-rendered pages.' },
 ]
 
 /** The follow-up questions asked for each type of app (a Frontend app is asked about sign-in only once it calls an API) */

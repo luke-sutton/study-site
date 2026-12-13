@@ -7,7 +7,7 @@ This page doesn't describe one particular app. It's the **order of work** for an
 The steps apply whatever language or framework you use. The linked notes show them in practice.
 
 - **Checklist:** choose **Personal project** to hide the items marked *Later*. They matter once real users and real data arrive, but a learning or portfolio project can skip them for now. Choose **Production app** to see everything.
-- **Type of app:** choose **Full-stack** (a front end and a back end), **Frontend** (runs in the browser, with no server of its own) or **Backend** (an API with no user interface).
+- **Type of app:** choose **Frontend** (runs in the browser, with no server of its own), **Backend** (an API with no user interface) or **Full-stack** (a front end and a back end).
 - **What does it need?** answer a couple of quick questions (does it call an API, have its own database, store personal data?). The stages, checklists and reading links then only show what your app needs.
 
 > **Note:** The order is a guide, not a waterfall. Some things never stop: **tests**, **code reviews** and **security** start on day one and grow with every feature. You'll also revisit stages as you learn. What matters is that nothing on this list is left until "just before launch".

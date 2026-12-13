@@ -6,11 +6,10 @@ import { topics, groupTopics, notesForTopic, questionCount, notes, questions, ch
 <template>
   <main class="page home">
     <section class="hero">
-      <h1>Dev Notes.</h1>
+      <h1>Dev Study.</h1>
       <p class="lead">
-        Plain-English notes on the things a web developer needs, a quiz that picks random questions from the
-        topics you choose, flashcards to drill the key facts, coding challenges to get you interview-ready, and a
-        step-by-step guide to building a complete, production-ready web app.
+        Learn web development with clear notes, then test yourself with quizzes, flashcards and coding challenges.
+        When you're ready, follow the step-by-step guide to build a complete web app.
       </p>
       <div class="hero-actions">
         <RouterLink to="/notes" class="btn btn-primary">Read the notes</RouterLink>

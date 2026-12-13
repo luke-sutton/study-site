@@ -5,8 +5,8 @@ import { theme, toggleTheme } from './lib/theme'
 
 const sections = [
   { to: '/notes', label: 'Notes' },
-  { to: '/quiz', label: 'Quiz' },
   { to: '/flashcards', label: 'Flashcards' },
+  { to: '/quiz', label: 'Quiz' },
   { to: '/challenges', label: 'Challenges' },
   { to: '/build', label: 'Build an App' },
 ]
