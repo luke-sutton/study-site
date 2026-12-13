@@ -13,8 +13,8 @@ import { topics, groupTopics, notesForTopic, questionCount, notes, questions, ch
       </p>
       <div class="hero-actions">
         <RouterLink to="/notes" class="btn btn-primary">Read the notes</RouterLink>
-        <RouterLink to="/quiz" class="btn">Take a quiz</RouterLink>
         <RouterLink to="/flashcards" class="btn">Flip some flashcards</RouterLink>
+        <RouterLink to="/quiz" class="btn">Take a quiz</RouterLink>
         <RouterLink to="/challenges" class="btn">Solve a challenge</RouterLink>
         <RouterLink to="/build" class="btn">Build an app</RouterLink>
       </div>
