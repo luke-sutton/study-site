@@ -1487,7 +1487,7 @@ pre.code code {
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--heading);
 }
 .chips-help {
   margin: -0.3rem 0 0.9rem;
